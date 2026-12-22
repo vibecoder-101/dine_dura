@@ -1,0 +1,345 @@
+'use client';
+
+import Image from 'next/image';
+import Link from 'next/link';
+import { useState } from 'react';
+import {
+  Check,
+  ChevronDown,
+  Leaf,
+  Minus,
+  Plus,
+  ShoppingBag,
+  Truck,
+  ZoomIn,
+  ZoomOut,
+} from 'lucide-react';
+import type { PieceInfo } from '@/lib/catalogue';
+import { formatINR, lookupPincode } from '@/lib/domain';
+import { studioPiece } from '@/lib/studio';
+import { useCart } from './CartContext';
+import { usePieceCart } from './Catalogue';
+import { Explore3D } from './Explore3D';
+
+export function Gallery({
+  p,
+  studio = studioPiece(p.sku),
+  caption,
+}: {
+  p: Pick<PieceInfo, 'sku' | 'name' | 'photo' | 'reference'>;
+  studio?: string;
+  caption?: string;
+}) {
+  const [raw, setRaw] = useState(false);
+  const [zoom, setZoom] = useState(false);
+  return (
+    <div className="pieceGallery">
+      <div className="largePhoto">
+        <button
+          type="button"
+          aria-label={zoom ? 'Zoom out photo' : 'Zoom in photo'}
+          aria-pressed={zoom}
+          onClick={() => setZoom(!zoom)}
+          onPointerMove={(e) => {
+            if (e.pointerType !== 'mouse') return;
+            const r = e.currentTarget.getBoundingClientRect();
+            e.currentTarget.style.setProperty(
+              '--focus',
+              ((e.clientX - r.left) / r.width) * 100 +
+                '% ' +
+                ((e.clientY - r.top) / r.height) * 100 +
+                '%',
+            );
+          }}
+        >
+          <span className="photoScale">
+            <Image
+              fill
+              priority
+              unoptimized
+              src={raw ? p.photo : studio || p.photo}
+              alt={p.name}
+              className={raw ? 'object-contain' : 'object-cover'}
+            />
+          </span>
+          <span className="zoomIcon">{zoom ? <ZoomOut /> : <ZoomIn />}</span>
+        </button>
+        <Explore3D sku={p.sku} />
+      </div>
+      <div className="studioCaption">
+        <span>
+          {raw
+            ? p.reference || 'Original photo'
+            : caption ||
+              (studio
+                ? studio.endsWith('.svg')
+                  ? 'Illustration'
+                  : 'AI studio illustration'
+                : p.reference || 'Product photo')}
+        </span>
+        {studio && !studio.endsWith('.svg') && p.photo && (
+          <button
+            onClick={() => {
+              setRaw(!raw);
+              setZoom(false);
+            }}
+          >
+            {raw
+              ? 'Back to studio view'
+              : p.reference
+                ? 'See reference photo'
+                : 'See original photo'}
+          </button>
+        )}
+      </div>
+    </div>
+  );
+}
+
+function DeliveryCheck() {
+  const { pincode, setPincode } = useCart();
+  const [input, setInput] = useState<string>();
+  const [message, setMessage] = useState('');
+  return (
+    <form
+      className="pieceDelivery"
+      onSubmit={(e) => {
+        e.preventDefault();
+        const code = input ?? pincode;
+        const result = lookupPincode(code);
+        if (result.serviceable) setPincode(code);
+        setMessage(result.message);
+      }}
+    >
+      <label htmlFor="delivery">
+        <Truck size={19} />
+        Check delivery
+      </label>
+      <div>
+        <input
+          id="delivery"
+          inputMode="numeric"
+          autoComplete="postal-code"
+          maxLength={6}
+          placeholder="6-digit PIN"
+          value={input ?? pincode}
+          onChange={(e) => {
+            setMessage('');
+            setInput(e.target.value.replace(/\D/g, ''));
+          }}
+        />
+        <button>Check</button>
+      </div>
+      <p role="status">{message}</p>
+    </form>
+  );
+}
+
+export function PieceDetail({
+  piece: p,
+  choices,
+}: {
+  piece: PieceInfo;
+  choices: PieceInfo[];
+}) {
+  const { add, remaining, inCart } = usePieceCart(p);
+  const [amount, setAmount] = useState(String(Math.min(10, remaining)));
+  const [added, setAdded] = useState(0);
+  const qty = Number(amount);
+  const valid = Number.isInteger(qty) && qty >= 1 && qty <= remaining;
+  function change(value: string) {
+    setAmount(value);
+    setAdded(0);
+  }
+  return (
+    <div className="pieceDetail">
+      <Gallery p={p} />
+      <div className="pieceInfo">
+        <div className="detailMeta">
+          <span>
+            <Leaf size={16} />
+            {p.material}
+          </span>
+          <span>{p.available ? 'In stock' : 'Out of stock'}</span>
+        </div>
+        <h1>{p.name}</h1>
+        <p className="pieceUse">{p.guidance}</p>
+        <div className="unitCost">
+          <strong>{formatINR(p.price)}</strong> per {p.unit}
+          <span>GST and delivery calculated at checkout</span>
+        </div>
+        <div className="pieceChoices">
+          <b>{p.category === 'cup' ? 'Cup size and style' : 'Size'}</b>
+          {choices.length > 1 ? (
+            <div>
+              {choices.map((c) => (
+                <Link
+                  key={c.id}
+                  href={'/products/' + c.slug}
+                  aria-current={p.id === c.id ? 'page' : undefined}
+                >
+                  {c.size}
+                  {c.category === 'cup'
+                    ? c.sku === 'DD-CUP-210-RIP'
+                      ? ' · Ripple'
+                      : ' · Double wall'
+                    : ''}
+                </Link>
+              ))}
+            </div>
+          ) : (
+            <span>{p.size}</span>
+          )}
+        </div>
+        <div className="qtyHeader">
+          <label htmlFor="qty">Quantity</label>
+          <span>
+            {inCart ? inCart + ' in cart · ' : ''}
+            {p.available <= 20 ? p.available + ' available' : ''}
+          </span>
+        </div>
+        <div className="purchaseRow">
+          <div className="pieceStepper">
+            <button
+              aria-label="Decrease quantity"
+              disabled={qty <= 1}
+              onClick={() => change(String(qty - 1))}
+            >
+              <Minus size={17} />
+            </button>
+            <input
+              id="qty"
+              inputMode="numeric"
+              value={amount}
+              maxLength={4}
+              disabled={!remaining}
+              onChange={(e) => change(e.target.value.replace(/\D/g, ''))}
+              onBlur={() => {
+                if (!amount) change(String(Math.min(1, remaining)));
+              }}
+            />
+            <button
+              aria-label="Increase quantity"
+              disabled={qty >= remaining}
+              onClick={() => change(String(qty + 1))}
+            >
+              <Plus size={17} />
+            </button>
+          </div>
+          <button
+            className="buyPiece"
+            disabled={!valid}
+            onClick={() => {
+              add(qty);
+              setAdded(qty);
+              setAmount(String(Math.min(qty, remaining - qty)));
+            }}
+          >
+            <ShoppingBag size={18} />
+            {!p.available
+              ? 'Sold out'
+              : !remaining
+                ? 'Limit reached'
+                : 'Add to cart'}
+            {valid ? ' · ' + formatINR(qty * p.price) : ''}
+          </button>
+        </div>
+        {!valid && p.available > 0 && (
+          <p className="quantityNote">
+            {remaining
+              ? 'Enter a quantity from 1 to ' + remaining + '.'
+              : 'Your cart contains the maximum available quantity.'}
+          </p>
+        )}
+        <div role="status">
+          {added > 0 && (
+            <div className="addedPiece">
+              <Check size={17} />
+              {added} added<Link href="/cart">View cart →</Link>
+            </div>
+          )}
+        </div>
+        <details>
+          <summary>
+            Delivery estimate <ChevronDown />
+          </summary>
+          <DeliveryCheck />
+        </details>
+        <details>
+          <summary>
+            Product specifications <ChevronDown />
+          </summary>
+          <dl>
+            <div>
+              <dt>Material</dt>
+              <dd>
+                {p.materialSlug ? (
+                  <Link href={'/materials#' + p.materialSlug}>
+                    {p.material}
+                  </Link>
+                ) : (
+                  p.material
+                )}
+              </dd>
+            </div>
+            <div>
+              <dt>Dimensions / size</dt>
+              <dd>{p.size}</dd>
+            </div>
+            {p.capacity && p.capacity !== p.size && (
+              <div>
+                <dt>Capacity</dt>
+                <dd>{p.capacity}</dd>
+              </div>
+            )}
+            {!!p.compartments && (
+              <div>
+                <dt>Compartments</dt>
+                <dd>{p.compartments}</dd>
+              </div>
+            )}
+            <div>
+              <dt>Product code</dt>
+              <dd>{p.sku}</dd>
+            </div>
+          </dl>
+          {p.pending && !p.coating && (
+            <p>
+              Material verification is pending.{' '}
+              {p.materialSlug && (
+                <Link href={'/materials#' + p.materialSlug}>
+                  Review material notes
+                </Link>
+              )}
+            </p>
+          )}
+          {p.coating && (
+            <p>
+              {p.coating}{' '}
+              {p.materialSlug && (
+                <Link href={'/materials#' + p.materialSlug}>
+                  Material notes
+                </Link>
+              )}
+            </p>
+          )}
+        </details>
+        <details>
+          <summary>
+            After use <ChevronDown />
+          </summary>
+          <p>{p.disposal}</p>
+        </details>
+        <details>
+          <summary>
+            Bulk & custom orders <ChevronDown />
+          </summary>
+          <p>
+            Need different quantities or a mix of pieces?{' '}
+            <Link href="/build-your-pack">Request a custom pack</Link>.
+          </p>
+        </details>
+      </div>
+    </div>
+  );
+}

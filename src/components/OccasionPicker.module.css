@@ -1,0 +1,228 @@
+.picker {
+  display: grid;
+  grid-template-columns: 37% 1fr;
+  grid-template-rows: auto 1fr;
+  gap: clamp(20px, 2vw, 36px) 5%;
+  max-width: 1700px;
+  margin: auto;
+  padding: clamp(50px, 5vw, 94px) 5%;
+  color: #163727;
+  scroll-margin-top: 78px;
+}
+.picker header,
+.picker header a,
+.caption,
+.caption > span {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.picker header h2 {
+  font:
+    500 clamp(25px, 2.28vw, 40px)/1.18 var(--font-inter),
+    sans-serif;
+  letter-spacing: -0.045em;
+}
+.picker header a {
+  gap: 5px;
+  font-size: 14px;
+  white-space: nowrap;
+}
+.picker header a:hover {
+  text-decoration: underline;
+  text-underline-offset: 5px;
+}
+.menu {
+  display: grid;
+  grid-auto-rows: 1fr;
+  border-bottom: 1px solid #d8dbce;
+}
+.menu button {
+  display: grid;
+  align-items: center;
+  grid-template-columns: auto 1fr auto auto;
+  gap: clamp(10px, 1.2vw, 22px);
+  text-align: left;
+  border-top: 1px solid #d8dbce;
+  padding: clamp(11px, 1vw, 18px) 0;
+  font-size: clamp(17px, 1.35vw, 23px);
+  font-weight: 500;
+  letter-spacing: -0.025em;
+}
+.menu img {
+  width: clamp(54px, 4.3vw, 74px);
+  aspect-ratio: 1;
+  object-fit: cover;
+  border-radius: 5px;
+}
+.menu small,
+.price {
+  font-size: clamp(13px, 0.92vw, 16px);
+  letter-spacing: 0;
+}
+.menu small {
+  display: block;
+  margin-top: 3px;
+  color: #596357;
+  font-weight: 400;
+}
+.menu svg {
+  color: #899082;
+}
+.menu button[aria-pressed='true'] img {
+  outline: 1.5px solid #284e30;
+  outline-offset: 3px;
+}
+.menu button[aria-pressed='true'] svg,
+.menu button:hover svg {
+  color: #143521;
+  stroke-width: 2.5;
+}
+.menu button[aria-pressed='true'] > span:first-of-type {
+  font-weight: 650;
+}
+.frame {
+  grid-column: 2;
+  grid-row: 1/3;
+  position: relative;
+  overflow: hidden;
+  border-radius: 8px;
+  isolation: isolate;
+  background: #344733;
+}
+.frame img {
+  object-fit: cover;
+  object-position: 55% 50%;
+  transition:
+    opacity 0.55s ease,
+    transform 1s ease;
+}
+.frame img[aria-hidden='true'] {
+  opacity: 0;
+  transform: scale(1.035);
+}
+.caption {
+  position: absolute;
+  inset: auto 0 0;
+  color: #fffdf4;
+  padding: 16% 5% 5%;
+  background: linear-gradient(transparent, rgba(12, 19, 8, 0.78));
+  gap: 10px;
+}
+.caption strong {
+  font: 400 clamp(32px, 3.2vw, 58px)/1.1 var(--display);
+  letter-spacing: -0.015em;
+}
+.caption small {
+  display: none;
+}
+.caption > span {
+  color: #153722;
+  background: #fffdf4;
+  padding: 15px 22px;
+  border-radius: 4px;
+  font-size: 15px;
+  font-weight: 550;
+  gap: 18px;
+}
+.frame:hover .caption > span {
+  background: #ecf3c9;
+}
+@media (max-width: 1120px) {
+  .caption {
+    background: linear-gradient(
+      transparent,
+      rgba(10, 20, 8, 0.64) 49%,
+      rgba(10, 20, 8, 0.84)
+    );
+  }
+  .picker {
+    grid-template-columns: 41% 1fr;
+    column-gap: 3%;
+  }
+  .caption {
+    align-items: start;
+    flex-direction: column;
+    gap: 16px;
+  }
+}
+@media (max-width: 850px) {
+  .picker {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+    padding: 38px 5%;
+  }
+  .menu {
+    display: flex;
+    justify-content: space-between;
+    overflow-x: auto;
+    border: 0;
+    padding: 5px;
+    gap: 8px;
+  }
+  .menu button {
+    display: flex;
+    flex-direction: column;
+    padding: 0;
+    border: none;
+    font-size: 14px;
+    gap: 10px;
+  }
+  .menu img {
+    width: clamp(47px, 14vw, 82px);
+  }
+  .menu small,
+  .price,
+  .menu svg,
+  .suffix {
+    display: none;
+  }
+  .frame {
+    aspect-ratio: 1.4;
+  }
+  .caption small {
+    display: block;
+    margin-top: 7px;
+    font-size: 14px;
+  }
+  .caption {
+    align-items: center;
+    flex-direction: row;
+  }
+}
+@media (max-width: 580px) {
+  .frame {
+    aspect-ratio: 0.95;
+  }
+  .caption {
+    align-items: start;
+    flex-direction: column;
+    padding: 32% 6% 6%;
+    background: linear-gradient(
+      transparent,
+      rgba(10, 20, 8, 0.67) 46%,
+      rgba(10, 20, 8, 0.86)
+    );
+    gap: 14px;
+  }
+  .caption > span {
+    font-size: 14px;
+    padding: 11px 16px;
+  }
+  .picker header a {
+    font-size: 12px;
+    gap: 2px;
+  }
+  .picker header h2 {
+    font-size: clamp(21px, 6vw, 28px);
+  }
+  .menu button {
+    font-size: 13px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .frame img {
+    transition: none;
+  }
+}

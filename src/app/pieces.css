@@ -1,0 +1,695 @@
+.piecesPage,
+.pieceWrap {
+  background: var(--paper);
+  color: #173728;
+}
+.piecesIntro,
+.piecesIntro a,
+.pieceFilters,
+.pieceFilters label,
+.pieceSort,
+.priceRow,
+.priceRow a,
+.priceRow button,
+.pieceCrumbs,
+.photoViews,
+.detailMeta,
+.detailMeta span,
+.unitCost,
+.pieceChoices > div,
+.qtyHeader,
+.purchaseRow,
+.pieceStepper,
+.buyPiece,
+.pieceDelivery,
+.pieceDelivery label,
+.pieceDelivery > div,
+.pieceInfo summary,
+.pieceInfo dl div,
+.addedPiece,
+.piecePacks a,
+.noPieces button {
+  display: flex;
+  align-items: center;
+}
+.piecesIntro,
+.pieceWrap {
+  padding-inline: 4.7%;
+}
+.piecesIntro {
+  padding-block: clamp(36px, 3.5vw, 74px);
+  justify-content: space-between;
+  color: #fffdf4;
+}
+.piecesIntro h1 {
+  line-height: 1.06;
+  margin: 12px 0;
+}
+.piecesIntro p {
+  color: #edefdf;
+}
+.piecesIntro .eyeline {
+  color: #e0ecb7;
+}
+.piecesIntro a,
+.noPieces button {
+  gap: 12px;
+  border-bottom: 1px solid;
+  padding-block: 5px;
+}
+.pieceWrap {
+  padding-bottom: 72px;
+}
+.pieceFilters {
+  justify-content: space-between;
+  border-bottom: 1px solid #dcded1;
+  gap: 22px;
+}
+.categoryTabs {
+  display: flex;
+  gap: clamp(16px, 2.3vw, 50px);
+  overflow: auto;
+  scrollbar-width: none;
+}
+.categoryTabs button {
+  padding: 26px 0 22px;
+  border-bottom: 3px solid transparent;
+  white-space: nowrap;
+  font-size: 15px;
+  color: #58655c;
+}
+.categoryTabs button[aria-pressed='true'] {
+  color: var(--pine);
+  border-color: var(--pine);
+  font-weight: 650;
+}
+.pieceFilters label {
+  border: 1px solid #cdd3c6;
+  border-radius: 5px;
+  padding: 10px 14px;
+  gap: 12px;
+  font-size: 14px;
+}
+.pieceFilters label:focus-within {
+  outline: 2px solid var(--pine);
+}
+.pieceFilters input {
+  width: 155px;
+  outline: none;
+}
+.pieceSort {
+  padding: 22px 0;
+  gap: 24px;
+  font-size: 14px;
+}
+.pieceSort span {
+  margin-right: auto;
+  color: #566657;
+}
+.pieceSort select {
+  max-width: 38%;
+  cursor: pointer;
+  padding: 4px 0;
+}
+.pieceGrid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 44px 1.6vw;
+}
+.pieceCard {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+.pieceTile,
+.largePhoto,
+.photoViews button {
+  position: relative;
+  overflow: hidden;
+  border-radius: 7px;
+  background: radial-gradient(ellipse at 38% 25%, #f6f3e9, #e6e3d8);
+}
+.pieceTile {
+  aspect-ratio: 1.12;
+}
+.pieceCard:nth-child(4n + 2) .pieceTile,
+.pieceCard:nth-child(4n + 3) .pieceTile {
+  background: radial-gradient(ellipse at 38% 25%, #edf0e2, #dce1cf);
+}
+.pieceTile .productPhoto {
+  transition: transform 0.4s;
+}
+.pieceCard > a:hover .productPhoto {
+  transform: scale(1.055);
+}
+.openPiece,
+.zoomIcon {
+  position: absolute;
+  right: 14px;
+  top: 14px;
+  background: #fffdf5ed;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  width: 38px;
+  height: 38px;
+}
+.pieceTile small {
+  position: absolute;
+  bottom: 8px;
+  left: 10px;
+  background: var(--paper);
+  padding: 3px 6px;
+  font-size: 11px;
+}
+.pieceLabel,
+.detailMeta span:first-child {
+  display: block;
+  letter-spacing: 0.13em;
+  text-transform: uppercase;
+  font-size: 11px;
+  color: #516443;
+  font-weight: 650;
+}
+.pieceLabel {
+  margin: 18px 0 6px;
+}
+.pieceCard h2 {
+  font-size: clamp(17px, 1.28vw, 24px);
+  letter-spacing: -0.03em;
+  font-weight: 550;
+  line-height: 1.32;
+}
+.priceRow,
+.detailMeta,
+.qtyHeader,
+.pieceInfo summary,
+.pieceDelivery,
+.pieceInfo dl div {
+  justify-content: space-between;
+}
+.priceRow {
+  margin-top: 10px;
+  gap: 6px;
+  flex-wrap: wrap;
+  font-size: 13px;
+  color: #57665b;
+}
+.priceRow b {
+  font-size: 18px;
+  color: var(--pine);
+}
+.priceRow button,
+.priceRow a {
+  gap: 5px;
+  border: 1px solid #bfc9b8;
+  padding: 8px 13px;
+  border-radius: 5px;
+  color: var(--pine);
+  font-weight: 600;
+}
+.priceRow button:hover,
+.priceRow a:hover {
+  background: #e3e8d8;
+}
+.noPieces {
+  padding: 64px 0;
+  text-align: center;
+}
+.noPieces h2,
+.piecePacks h2,
+.relatedPieces h2,
+.pieceInfo h1 {
+  font-family: var(--display);
+  font-size: clamp(36px, 3.5vw, 72px);
+  line-height: 1.04;
+  letter-spacing: -0.018em;
+}
+.noPieces button {
+  margin: 20px auto;
+}
+.detailWrap {
+  max-width: 1780px;
+  margin: auto;
+}
+.pieceCrumbs {
+  padding: 28px 0;
+  gap: 10px;
+  font-size: 14px;
+  color: #596959;
+  white-space: nowrap;
+}
+.pieceCrumbs svg {
+  width: 14px;
+  flex-shrink: 0;
+}
+.pieceCrumbs span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.pieceCrumbs a:hover,
+.piecePacks a:hover {
+  text-decoration: underline;
+}
+.pieceDetail {
+  display: grid;
+  grid-template-columns: 1.08fr 1fr;
+  gap: 6%;
+  align-items: start;
+}
+.pieceGallery {
+  position: sticky;
+  top: 102px;
+}
+.largePhoto {
+  aspect-ratio: 1.08;
+  background: radial-gradient(ellipse at top left, #eef0e4, #dadfcf);
+}
+.largePhoto > button:first-child,
+.photoScale {
+  display: block;
+  width: 100%;
+  height: 100%;
+  position: relative;
+  cursor: zoom-in;
+}
+.photoScale {
+  transform-origin: var(--focus, center);
+  transition: transform 0.2s;
+}
+.largePhoto > button[aria-pressed='true'] .photoScale {
+  transform: scale(1.95);
+  cursor: zoom-out;
+}
+.largePhoto .viewBtn {
+  position: absolute;
+  right: 20px;
+  bottom: 20px;
+  box-shadow: 0 4px 14px #1b382213;
+}
+.zoomIcon {
+  top: 20px;
+  right: 20px;
+  width: 44px;
+  height: 44px;
+}
+.zoomIcon svg {
+  width: 20px;
+}
+.photoViews {
+  gap: 12px;
+  margin-top: 15px;
+}
+.photoViews button {
+  width: 76px;
+  aspect-ratio: 1;
+  border: 2px solid transparent;
+}
+.photoViews button[aria-pressed='true'] {
+  border-color: var(--pine);
+}
+.photoViews .productPhoto .piece {
+  filter: none;
+}
+.photoViews span {
+  font-size: 13px;
+  color: #516050;
+  margin-left: 5px;
+}
+.pieceInfo {
+  padding-top: 6px;
+  font-size: 15px;
+}
+.detailMeta span:first-child {
+  display: flex;
+  gap: 7px;
+}
+.detailMeta span:last-child {
+  font-size: 13px;
+  gap: 7px;
+}
+.detailMeta span:last-child:before {
+  content: '';
+  background: #628445;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+}
+.pieceInfo h1 {
+  font-size: clamp(44px, 4.1vw, 82px);
+  margin: 15px 0;
+}
+.pieceUse {
+  line-height: 1.6;
+  color: #526055;
+  font-size: 16px;
+}
+.unitCost {
+  gap: 8px;
+  flex-wrap: wrap;
+  color: #576355;
+  border-bottom: 1px solid #daddcf;
+  padding: 20px 0;
+  font-size: 14px;
+}
+.unitCost strong {
+  font-weight: 600;
+  font-size: 30px;
+  color: var(--pine);
+}
+.unitCost span {
+  margin-left: auto;
+  font-size: 12px;
+}
+.pieceChoices,
+.qtyHeader {
+  margin-top: 22px;
+}
+.pieceChoices b,
+.qtyHeader label,
+.pieceDelivery label {
+  font-weight: 600;
+}
+.pieceChoices span {
+  margin-left: 14px;
+}
+.pieceChoices > div {
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 10px;
+}
+.pieceChoices a,
+.pieceStepper,
+.pieceDelivery > div {
+  border: 1px solid #ccd2c3;
+  border-radius: 5px;
+  background: #fffef9;
+}
+.pieceChoices a {
+  padding: 11px 17px;
+  font-size: 14px;
+}
+.pieceChoices a[aria-current],
+.pieceChoices a:hover {
+  background: #e7ecde;
+  border-color: var(--pine);
+}
+.qtyHeader span {
+  font-size: 13px;
+  color: #566657;
+}
+.purchaseRow {
+  gap: 14px;
+  margin-top: 10px;
+}
+.pieceStepper,
+.buyPiece {
+  height: 54px;
+}
+.pieceStepper button {
+  height: 100%;
+  padding: 0 15px;
+}
+.pieceStepper input {
+  width: 48px;
+  text-align: center;
+  font-weight: 600;
+}
+.buyPiece {
+  justify-content: center;
+  gap: 10px;
+  background: var(--pine);
+  color: white;
+  flex: 1;
+  border-radius: 5px;
+  font-weight: 600;
+  font-size: 16px;
+}
+.buyPiece:hover {
+  background: #275638;
+}
+.pieceWrap button:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+.addedPiece,
+.quantityNote {
+  padding: 12px;
+  margin-top: 10px;
+  background: #e6ebdd;
+  gap: 8px;
+  font-size: 14px;
+}
+.addedPiece a {
+  margin-left: auto;
+  text-decoration: underline;
+}
+.pieceDelivery {
+  padding: 24px 0;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.pieceDelivery label {
+  gap: 10px;
+}
+.pieceDelivery input {
+  padding: 10px;
+  width: 120px;
+  letter-spacing: 0.05em;
+}
+.pieceDelivery button {
+  font-size: 14px;
+  font-weight: 600;
+  padding: 0 14px;
+  border-left: 1px solid #ccd2c3;
+}
+.pieceDelivery p {
+  width: 100%;
+  font-size: 14px;
+}
+.pieceDelivery p:empty {
+  display: none;
+}
+.pieceInfo details {
+  border-top: 1px solid #daddcf;
+}
+.pieceInfo details:last-child {
+  border-bottom: 1px solid #daddcf;
+}
+.pieceInfo summary {
+  cursor: pointer;
+  padding: 19px 0;
+  font-size: 17px;
+  font-weight: 550;
+  list-style: none;
+}
+.pieceInfo summary::-webkit-details-marker {
+  display: none;
+}
+.pieceInfo summary svg {
+  width: 18px;
+}
+.pieceInfo details[open] svg {
+  transform: rotate(180deg);
+}
+.pieceInfo dl,
+.pieceInfo details p {
+  margin-bottom: 17px;
+  font-size: 14px;
+  line-height: 1.65;
+  color: #515f54;
+}
+.pieceInfo dl div {
+  padding: 4px 0;
+  gap: 20px;
+}
+.pieceInfo dd {
+  text-align: right;
+  color: #162f21;
+  font-weight: 500;
+}
+.pieceInfo details a {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.piecePacks {
+  display: grid;
+  grid-template-columns: 1fr 1.6fr;
+  background: #e4e9d9;
+  margin-top: 60px;
+  padding: 3.6vw;
+  gap: 24px;
+  align-items: center;
+}
+.piecePacks a {
+  display: inline-flex;
+  gap: 7px;
+  margin: 15px 24px 0 0;
+  font-weight: 600;
+}
+.relatedPieces {
+  margin-top: 60px;
+}
+@media (max-width: 1050px) {
+  .pieceGrid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .pieceDetail {
+    gap: 4%;
+  }
+  .pieceFilters {
+    flex-direction: column-reverse;
+    align-items: stretch;
+    gap: 0;
+    padding-top: 20px;
+  }
+  .pieceFilters input {
+    width: 100%;
+  }
+  .unitCost span {
+    margin-left: 8px;
+  }
+}
+@media (max-width: 800px) {
+  .pieceDetail {
+    display: block;
+  }
+  .pieceGallery {
+    position: static;
+    max-width: 540px;
+    margin: auto;
+  }
+  .pieceInfo {
+    margin-top: 24px;
+  }
+  .pieceGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 30px 14px;
+  }
+  .piecePacks {
+    grid-template-columns: 1fr;
+    padding: 26px;
+  }
+  .piecesIntro {
+    display: block;
+  }
+  .piecesIntro a {
+    margin-top: 18px;
+    width: max-content;
+  }
+  .relatedPieces h2 {
+    font-size: 32px;
+  }
+  .pieceCrumbs {
+    padding: 15px 0;
+    font-size: 12px;
+  }
+}
+@media (max-width: 560px) {
+  .piecesIntro h1 {
+    font-size: 40px;
+  }
+  .piecesIntro p,
+  .piecesIntro a {
+    font-size: 14px;
+  }
+  .pieceSort {
+    font-size: 12px;
+    gap: 10px;
+    padding: 14px 0;
+  }
+  .categoryTabs button {
+    padding: 18px 0 14px;
+    font-size: 14px;
+  }
+  .pieceTile {
+    aspect-ratio: 1;
+  }
+  .openPiece {
+    width: 26px;
+    height: 26px;
+    top: 8px;
+    right: 8px;
+  }
+  .openPiece svg {
+    width: 16px;
+  }
+  .pieceLabel {
+    font-size: 10px;
+    margin-top: 12px;
+  }
+  .pieceCard h2 {
+    font-size: 15px;
+  }
+  .priceRow button,
+  .priceRow a {
+    width: 100%;
+    justify-content: center;
+  }
+  .largePhoto {
+    aspect-ratio: 1.18;
+  }
+  .largePhoto .viewBtn {
+    min-height: 36px;
+    font-size: 13px;
+    padding: 0 12px;
+    right: 12px;
+    bottom: 12px;
+  }
+  .photoViews button {
+    width: 54px;
+    flex-shrink: 0;
+  }
+  .photoViews span {
+    font-size: 12px;
+  }
+  .photoViews {
+    margin-top: 10px;
+  }
+  .pieceInfo h1 {
+    font-size: 40px;
+  }
+  .unitCost {
+    padding: 12px 0;
+  }
+  .unitCost span {
+    width: 100%;
+    margin: 0;
+  }
+  .purchaseRow {
+    gap: 9px;
+  }
+  .pieceStepper button {
+    padding: 0 9px;
+  }
+  .pieceStepper input {
+    width: 35px;
+  }
+  .buyPiece {
+    font-size: 14px;
+    gap: 6px;
+  }
+  .pieceDelivery input {
+    width: 85px;
+  }
+  .pieceDelivery button {
+    padding: 0 9px;
+  }
+  .piecePacks,
+  .relatedPieces {
+    margin-top: 32px;
+  }
+  .relatedPieces h2 {
+    font-size: 29px;
+  }
+  .relatedPieces .sectionHeading a {
+    font-size: 12px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .pieceTile .productPhoto,
+  .photoScale {
+    transition: none;
+  }
+}
+

@@ -1,0 +1,198 @@
+.pieceWrap,
+.piecesIntro {
+  max-width: 1570px;
+  margin-inline: auto;
+}
+.pieceWrap.detailWrap {
+  max-width: 1440px;
+}
+.pieceInfo h1,
+.catalogBanner h1,
+.pieceWrap .relatedPieces h2,
+.piecePacks h2 {
+  font-family: var(--font-inter), sans-serif;
+  font-size: clamp(30px, 2.8vw, 41px);
+  letter-spacing: -0.04em;
+  font-weight: 500;
+  line-height: 1.15;
+}
+.pieceWrap .relatedPieces h2,
+.piecePacks h2 {
+  font-size: 26px;
+}
+.piecesPage .pieceCard h2 {
+  font-family: inherit;
+  font-size: clamp(15px, 1.18vw, 18px);
+  font-weight: 520;
+  line-height: 1.4;
+  letter-spacing: -0.018em;
+  margin: 16px 0 0;
+}
+.pieceTile,
+.largePhoto {
+  aspect-ratio: 1;
+  border-radius: 5px;
+}
+.priceRow b,
+.unitCost strong {
+  font-weight: 550;
+}
+.priceRow b {
+  font-size: 16px;
+}
+.priceRow button,
+.priceRow a {
+  padding: 6px 11px;
+  border-radius: 24px;
+  font-weight: 500;
+}
+.piecesPage .piecesIntro {
+  background: none;
+  color: var(--pine);
+  padding-bottom: 22px;
+}
+.piecesIntro p {
+  color: #596959;
+}
+.piecesIntro .eyeline {
+  display: none;
+}
+.pieceInfo .unitCost strong {
+  font-size: 25px;
+}
+.pieceInfo .unitCost {
+  padding: 21px 0 26px;
+}
+.pieceInfo .pieceUse {
+  max-width: 52ch;
+  text-wrap: pretty;
+}
+.pieceInfo .pieceChoices,
+.pieceInfo .qtyHeader {
+  margin-top: 26px;
+}
+.pieceInfo .pieceChoices button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  background: transparent;
+  border: 1px solid #cbd0c4;
+  padding: 13px 16px;
+  border-radius: 5px;
+  font-size: 14px;
+  flex: auto;
+}
+.pieceInfo .pieceChoices button[aria-pressed='true'] {
+  border-color: var(--pine);
+  background: #ebefe3;
+}
+.pieceInfo .pieceChoices button:hover {
+  border-color: var(--pine);
+}
+.pieceInfo details:first-of-type {
+  margin-top: 32px;
+}
+.pieceInfo details summary {
+  font-size: 16px;
+  font-weight: 520;
+  padding: 21px 0;
+}
+.pieceInfo details[open] .pieceStepper svg {
+  transform: none;
+}
+.packEyebrow {
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: 0.15em;
+  font-weight: 600;
+  color: #536c45;
+}
+.studioCaption {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 16px;
+  margin-top: 13px;
+  color: #5d685a;
+  font-size: 12px;
+}
+.studioCaption button,
+.packLine a:hover,
+.materialCaution a {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.studioCaption button {
+  flex-shrink: 0;
+}
+.packLine {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+  font-size: 14px;
+  padding: 9px 0;
+}
+.packLine:last-child {
+  padding-bottom: 24px;
+}
+.packLine img {
+  border-radius: 4px;
+}
+.packLine > :last-child {
+  margin-left: auto;
+  white-space: nowrap;
+  font-weight: 500;
+}
+.packLine .pieceStepper {
+  height: 38px;
+}
+.materialCaution {
+  margin-top: 18px;
+  font-size: 13px;
+  line-height: 1.6;
+  color: #774819;
+}
+@media (min-width: 960px) {
+  .pieceDetail {
+    grid-template-columns: 1.12fr 1fr;
+    gap: 7%;
+  }
+  .pieceGallery {
+    max-width: 80vh;
+    width: 100%;
+  }
+}
+@media (max-width: 560px) {
+  .studioCaption {
+    font-size: 11px;
+  }
+  .pieceInfo .pieceChoices button {
+    font-size: 13px;
+    padding: 12px 7px;
+  }
+  .pieceInfo .buyPiece {
+    font-size: 13px;
+  }
+  .packLine .pieceStepper button {
+    padding: 0 8px;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .pieceTile img {
+    transition: transform 0.55s ease;
+  }
+  .pieceCard a:hover img {
+    transform: scale(1.045);
+  }
+}
+
+.pieceInfo details .packLine a:not(:hover) {
+  text-decoration: none;
+}
+.packLine img {
+  flex-shrink: 0;
+}
+.pieceInfo .packLine span {
+  font-variant-numeric: tabular-nums;
+}
