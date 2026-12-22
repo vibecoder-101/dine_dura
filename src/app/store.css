@@ -141,12 +141,10 @@ button {
   font-weight: 520;
   border-bottom: 1px solid #22352114;
 }
-.wordmark {
-  font: 400 39px/1 var(--display);
-  letter-spacing: -0.035em;
-  gap: 7px;
-  white-space: nowrap;
-}
+.wordmark {gap: 5%;width:clamp(178px,15vw,224px)}
+.wordmark img{width:21%;height:auto}
+.wordmark svg{width:74%;height:auto}
+.shopFooter .wordmark img{background:var(--paper);padding:3px;border-radius:50%}
 .storeHeader > a {
   position: absolute;
   left: 50%;
@@ -453,13 +451,7 @@ button {
   .storeHeader {
     height: 66px;
   }
-  .wordmark {
-    font-size: 31px;
-    gap: 4px;
-  }
-  .wordmark svg {
-    width: 27px;
-  }
+  .wordmark {width:min(48vw,165px)}
   .tools {
     gap: 14px;
   }
@@ -534,9 +526,7 @@ button {
   .tools {
     gap: 9px;
   }
-  .wordmark {
-    font-size: 28px;
-  }
+
   .heroActions {
     gap: 15px;
   }

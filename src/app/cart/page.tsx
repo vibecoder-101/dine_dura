@@ -1,5 +1,7 @@
 'use client';
 
+import {deliveryBox} from '@/lib/packaging';
+import Image from 'next/image';
 import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
 import {
@@ -107,10 +109,10 @@ export default function CartPage() {
               return (
                 <div key={item.id} className="rounded-lg bg-white border border-[#E6DFD2] overflow-hidden shadow-none">
                   <div className="p-5 flex flex-col sm:flex-row sm:items-center gap-4">
-                    <img
-                      src={item.image}
+                    <Image width={100} height={80} unoptimized
+                      src={deliveryBox(item.packageVariantId)||item.image}
                       alt={item.name}
-                      className="w-20 h-20 rounded-lg object-cover bg-[#FAF6EE] border border-[#ECE6DA] shrink-0"
+                      className="w-24 h-20 rounded-lg object-contain bg-[#FAF6EE] border border-[#ECE6DA] shrink-0"
                     />
                     <div className="flex-1 min-w-0">
                       <div className="flex items-start justify-between gap-3">

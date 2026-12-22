@@ -1,5 +1,6 @@
 'use client';
 
+import { deliveryBox } from '@/lib/packaging';
 import Image from 'next/image';
 import { Gallery } from './PieceDetail';
 import { descriptions, packView, studioPiece } from '@/lib/studio';
@@ -90,6 +91,7 @@ export function PackageDetailClient({
   const studio = view
     ? '/images/atelier/' + view + '.webp'
     : '/images/editorial/' + pkg.occasionSlug + '.jpg';
+  const packaging = deliveryBox(selectedVariant.id);
   const original =
     view && !['individual', 'family', 'function'].includes(view)
       ? '/images/real/pack-' + view + '.jpg'
@@ -143,7 +145,7 @@ export function PackageDetailClient({
       servesCount: selectedVariant.servesCount,
       unitPrice: selectedVariant.basePrice,
       quantity: packCount,
-      image: studio,
+      image: packaging || studio,
       linerSummary: linerLine
         ? `${linerLine.quantityPerPack}× ${linerLine.name} included per pack`
         : 'Dustbin liner included',
@@ -220,7 +222,8 @@ export function PackageDetailClient({
         </nav>
         <div className="pieceDetail">
           <Gallery
-            key={studio}
+            key={packaging || studio}
+            packaging={packaging}
             studio={studio}
             caption={
               view

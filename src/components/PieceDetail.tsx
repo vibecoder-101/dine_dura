@@ -25,16 +25,26 @@ export function Gallery({
   p,
   studio = studioPiece(p.sku),
   caption,
+  packaging,
 }: {
   p: Pick<PieceInfo, 'sku' | 'name' | 'photo' | 'reference'>;
   studio?: string;
   caption?: string;
+  packaging?: string;
 }) {
-  const [raw, setRaw] = useState(false);
+  const [view, setView] = useState<'box' | 'studio' | 'original'>(
+    packaging ? 'box' : 'studio',
+  );
+  const raw = view === 'original';
+  const box = view === 'box' && packaging;
+  function show(next: typeof view) {
+    setView(next);
+    setZoom(false);
+  }
   const [zoom, setZoom] = useState(false);
   return (
     <div className="pieceGallery">
-      <div className="largePhoto">
+      <div className={packaging ? 'largePhoto boxedGallery' : 'largePhoto'}>
         <button
           type="button"
           aria-label={zoom ? 'Zoom out photo' : 'Zoom in photo'}
@@ -57,31 +67,57 @@ export function Gallery({
               fill
               priority
               unoptimized
-              src={raw ? p.photo : studio || p.photo}
-              alt={p.name}
-              className={raw ? 'object-contain' : 'object-cover'}
+              src={box || (raw ? p.photo : studio || p.photo)}
+              alt={
+                box
+                  ? 'Dine Dura Travel Pack delivery box for four with meal trays, spoons, forks and napkins'
+                  : p.name
+              }
+              className={raw || packaging ? 'object-contain' : 'object-cover'}
             />
           </span>
           <span className="zoomIcon">{zoom ? <ZoomOut /> : <ZoomIn />}</span>
         </button>
         <Explore3D sku={p.sku} />
       </div>
+      {packaging && (
+        <div className="packSwitch">
+          <button aria-pressed={!!box} onClick={() => show('box')}>
+            <Image unoptimized src={packaging} width={52} height={35} alt="" />
+            Delivery box
+          </button>
+          <button
+            aria-pressed={view === 'studio'}
+            onClick={() => show('studio')}
+          >
+            <Image
+              unoptimized
+              src={studio || p.photo}
+              width={40}
+              height={40}
+              alt=""
+            />
+            Inside the box
+          </button>
+        </div>
+      )}
       <div className="studioCaption">
         <span>
-          {raw
-            ? p.reference || 'Original photo'
-            : caption ||
-              (studio
-                ? studio.endsWith('.svg')
-                  ? 'Illustration'
-                  : 'AI studio illustration'
-                : p.reference || 'Product photo')}
+          {box
+            ? 'Delivery packaging for the four-person tray edition'
+            : raw
+              ? p.reference || 'Original photo'
+              : caption ||
+                (studio
+                  ? studio.endsWith('.svg')
+                    ? 'Illustration'
+                    : 'AI studio illustration'
+                  : p.reference || 'Product photo')}
         </span>
-        {studio && !studio.endsWith('.svg') && p.photo && (
+        {!box && studio && !studio.endsWith('.svg') && p.photo && (
           <button
             onClick={() => {
-              setRaw(!raw);
-              setZoom(false);
+              show(raw ? 'studio' : 'original');
             }}
           >
             {raw

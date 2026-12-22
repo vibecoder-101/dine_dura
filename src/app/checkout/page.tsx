@@ -1,5 +1,7 @@
 'use client';
 
+import {deliveryBox} from '@/lib/packaging';
+import Image from 'next/image';
 import React, { Suspense, useEffect, useState } from 'react';
 import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
@@ -286,7 +288,8 @@ function CheckoutFormContent() {
             <div className="space-y-2.5 text-xs">
               {items.map((item) => (
                 <div key={item.id} className="flex justify-between gap-2 pb-2 border-b border-[#F2ECE2]">
-                  <div>
+                  {deliveryBox(item.packageVariantId)&&<Image width={86} height={58} className="self-start rounded shrink-0" unoptimized src={deliveryBox(item.packageVariantId)!} alt="Travel Pack delivery box"/>}
+                  <div className="flex-1">
                     <div className="font-semibold text-[#173A24]">
                       {item.quantity}× {item.name}
                     </div>

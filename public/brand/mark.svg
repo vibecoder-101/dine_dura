@@ -1,0 +1,10 @@
+﻿<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 242 250">
+<defs>
+<linearGradient id="stem" x2="0" y2="1"><stop stop-color="#386517"/><stop offset=".52" stop-color="#053c0c"/><stop offset="1" stop-color="#08340d"/></linearGradient>
+<linearGradient id="leaf" x1="0" y1="1" x2="1" y2="0"><stop stop-color="#064019"/><stop offset="1" stop-color="#97ac15"/></linearGradient>
+</defs>
+<path fill="url(#stem)" d="M213 44C168 3 104 7 59 47C-5 103 6 195 83 226C23 191 14 125 51 82C7 170 77 246 165 237C62 272-36 165 25 62C66-7 163-18 213 44Z"/>
+<path fill="url(#stem)" d="M79 51H144V58C130 58 130 61 130 72V185Q130 197 137 201L134 206H82V201Q101 201 101 187V72Q101 57 79 58Z"/>
+<path fill="#5a230c" d="M144 51H156C255 51 266 210 148 210L157 202C227 191 229 58 153 58H144Z"/>
+<path fill="url(#leaf)" d="M99 220Q125 231 140 205Q150 184 180 162Q150 181 139 200C132 171 160 146 198 143Q190 195 151 204Q131 238 99 220Z"/>
+</svg>
