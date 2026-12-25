@@ -1,186 +1,100 @@
-﻿import Link from 'next/link';
+﻿import Image from 'next/image';
+import Link from 'next/link';
 import { ArrowRight, ArrowUpRight } from 'lucide-react';
-import {
-  HairlineDraw,
-  MediaCurtain,
-  ParallaxFrame,
-  Reveal,
-  StaggerGroup,
-  StaggerItem,
-} from '@/components/MotionPrimitives';
-import { CertificationsStrip } from '@/components/CertificationsShowcase';
+import { PlayOnView } from '@/components/PlayOnView';
 import s from './about.module.css';
 
-const TABLEWARE_LINEUP = [
-  { src: '/images/catalog/ARE-12-PLT.webp', label: 'Areca palm leaf plate', note: 'Fallen palm sheath', href: '/products?material=areca' },
-  { src: '/images/catalog/BAG-10-3CT.webp', label: 'Sugarcane meal tray', note: 'Sugarcane bagasse', href: '/products?material=bagasse' },
-  { src: '/images/catalog/ARE-4-BWL.webp', label: 'Areca palm leaf bowl', note: 'Prasad & sides', href: '/products?material=areca' },
-  { src: '/images/catalog/BAG-180-BWL.webp', label: 'Sugarcane bowl', note: 'Gravies & desserts', href: '/products?material=bagasse' },
-  { src: '/images/catalog/CUT-SPN-140.webp', label: 'Wooden spoon', note: 'Smooth edge finish', href: '/products?category=cutlery' },
-  { src: '/images/catalog/CUP-210-RIP.webp', label: 'Ripple paper cup', note: 'Insulated kraft', href: '/products?category=cup' },
+export const metadata = {
+  title: 'About Dine Dura',
+  description: 'Meet Dine Dura, discover our areca palm and sugarcane tableware, and see how we put together occasion packs for Indian gatherings.',
+};
+
+const materials = [
+  {
+    name: 'Areca palm leaf',
+    image: 'ARE-12-PLT',
+    alt: 'Warm brown streaks across a round areca plate',
+    text: 'Each plate begins as a fallen leaf sheath. Cleaning, drying and pressing it into shape leaves the natural grain visible. Look closely and you’ll see how it varies from plate to plate.',
+    filter: 'areca',
+  },
+  {
+    name: 'Sugarcane bagasse',
+    image: 'BAG-10-3CT',
+    alt: 'Pale moulded sugarcane tray with three compartments',
+    text: 'After the juice is pressed from sugarcane, the fibre left behind is called bagasse. It can be moulded into shapes like this tray, with separate spaces for rice, dal and a side.',
+    filter: 'bagasse',
+  },
 ];
 
 export default function AboutPage() {
   return (
     <div className={s.page}>
-      {/* 1. Calm Two-Column Editorial Hero */}
-      <section className={s.hero} aria-labelledby="vision-heading">
-        <div className={s.heroCopy}>
-          <Reveal y={10}>
-            <span className={s.eyebrow}>Our Vision</span>
-          </Reveal>
-
-          <Reveal y={14} delay={0.05} className="mt-[22px]">
-            <h1 id="vision-heading" className={`${s.headline} !mt-0`}>
-              A Greener Tomorrow, <em>One Dining Moment at a Time.</em>
-            </h1>
-          </Reveal>
-
-          <Reveal delay={0.14} y={16}>
-            <p className={s.lead}>
-              Driven by a simple vision to make sustainable dining more
-              accessible, convenient and thoughtfully organised, DINE DURA brings
-              together nature-inspired materials, thoughtful design and
-              convenient dining solutions for modern lifestyles.
-            </p>
-          </Reveal>
-
-          <Reveal delay={0.22} y={14}>
-            <div className={s.actions}>
-              <Link href="/packs" className="btn btn-primary">
-                Explore packages <ArrowRight size={17} />
-              </Link>
-              <Link href="/materials" className="link">
-                Our materials <ArrowUpRight size={15} />
-              </Link>
-            </div>
-          </Reveal>
-
-          <HairlineDraw delay={0.26} className="h-px w-full bg-line mt-11" />
-          <Reveal delay={0.3} y={12}>
-            <div className={`${s.signature} !mt-5 !pt-0 !border-t-0`}>
-              <strong>Dr. Uma Devi</strong>
-              <span>Founder &middot; Dine Dura</span>
-            </div>
-          </Reveal>
+      <section className={s.hero} aria-labelledby="about-title">
+        <div className={s.intro}>
+          <span className={s.label}>About Dine Dura</span>
+          <h1 id="about-title">More time at<br /><em>the table.</em></h1>
+          <p>We put together tableware for Indian gatherings, from a picnic for four to a pooja for fifty. We count the plates, bowls and cutlery so the host can sit down with everyone else.</p>
+          <Link className="link" href="/packs">Explore occasion packs <ArrowRight size={17} /></Link>
         </div>
-
-        <MediaCurtain immediate delay={0.08} className={s.heroMedia}>
-          <img
-            src="/images/atelier/meal-mixed.webp"
-            alt="Arranged Dine Dura Areca palm-leaf plate, sugarcane bagasse plate and bowl, kraft ripple cups, and wooden cutlery on folded linen"
-          />
-        </MediaCurtain>
+        <div className={s.photo}>
+          <Image src="/images/editorial/about-lunch.webp" alt="Hands passing a palm leaf plate of rice across a family lunch table" fill preload sizes="(max-width: 760px) 100vw, (min-width: 1600px) 800px, 50vw" />
+        </div>
       </section>
 
-      {/* 2. Full-Bleed Editorial Motto Band */}
-      <section className={s.mottoBand} aria-label="Brand motto">
-        <Reveal y={24}>
-          <blockquote>
-            &ldquo;Thoughtful Choices. A Better Way to Dine. A Better Tomorrow.&rdquo;
-          </blockquote>
-        </Reveal>
-        <Reveal delay={0.14} y={12}>
-          <p>Dr. Uma Devi &middot; Founder, Dine Dura</p>
-        </Reveal>
-      </section>
+      <figure className={s.quote}>
+        <PlayOnView className={s.reveal}>
+          <blockquote>“Thoughtful Choices. A Better Way to Dine. <em>A Better Tomorrow.”</em></blockquote>
+        </PlayOnView>
+        <figcaption>Dr. Uma Devi <span>Founder, Dine Dura</span></figcaption>
+      </figure>
 
-      {/* 3. Flush Studio Product Collection */}
-      <section className={s.collection}>
-        <div className={`${s.sectionHead} !border-b-0 !pb-6`}>
+      <section className={s.section} aria-labelledby="materials-title">
+        <div className={s.heading}>
           <div>
-            <Reveal y={12}>
-              <span className={s.eyebrow}>What we serve</span>
-            </Reveal>
-            <Reveal y={18} delay={0.06}>
-              <h2>Honest tableware, clearly packed.</h2>
-            </Reveal>
+            <span className={s.label}>Our materials</span>
+            <h2 id="materials-title">From leaf and fibre.</h2>
           </div>
-          <Reveal delay={0.12} y={12}>
-            <Link href="/products" className="link">
-              View all products <ArrowUpRight size={16} />
-            </Link>
-          </Reveal>
+          <Link className="link" href="/products">All tableware <ArrowUpRight size={16} /></Link>
         </div>
-        <HairlineDraw className="h-px w-full bg-line mb-8" />
-
-        <StaggerGroup className={s.productGrid} stagger={0.055}>
-          {TABLEWARE_LINEUP.map((item) => (
-            <StaggerItem key={item.label}>
-              <Link href={item.href} className={s.productTile}>
-                <div className={s.tilePhoto}>
-                  <img src={item.src} alt={item.label} />
+        <div className={s.pair}>
+          {materials.map(item => (
+            <PlayOnView className={s.reveal} key={item.filter}>
+              <Link href={'/products?material=' + item.filter} className={s.material}>
+                <div className={s.detail}>
+                  <Image src={'/images/atelier/' + item.image + '.webp'} alt={item.alt} fill sizes="(max-width: 760px) 100vw, (min-width: 1600px) 680px, 44vw" />
                 </div>
-                <div className={s.tileTitle}>{item.label}</div>
-                <div className={s.tileMeta}>{item.note}</div>
+                <h3>{item.name}<ArrowUpRight size={22} /></h3>
               </Link>
-            </StaggerItem>
+              <p>{item.text}</p>
+            </PlayOnView>
           ))}
-        </StaggerGroup>
-      </section>
-
-      {/* 4. Three Service Pillars — Hairline Draw + Stagger */}
-      <StaggerGroup className={s.pillars} stagger={0.09}>
-        {[
-          {
-            num: '01',
-            title: 'Ready-to-use occasion packs',
-            desc: 'From a travel meal for four to a pooja or function for fifty, every box arrives pre-counted so you never guess quantities.',
-          },
-          {
-            num: '02',
-            title: 'Waste bag always included',
-            desc: 'Every published package carries a sized waste disposal bag inside the set so post-meal cleanup is planned from the start.',
-          },
-          {
-            num: '03',
-            title: 'Material clarity first',
-            desc: 'We separate sugarcane bagasse fibre from areca palm-leaf items and list exact sizes, materials and counts before you order.',
-          },
-        ].map((p, idx) => (
-          <StaggerItem key={p.num} className={`${s.pillar} !border-t-0 !pt-0`}>
-            <HairlineDraw delay={idx * 0.08} className="h-px w-full bg-line mb-5" />
-            <span className={s.pillarNum}>{p.num}</span>
-            <h3>{p.title}</h3>
-            <p>{p.desc}</p>
-          </StaggerItem>
-        ))}
-      </StaggerGroup>
-
-      {/* 5. Real Meal Scene — Continuous Parallax */}
-      <section className={s.inUseBand}>
-        <ParallaxFrame offset={26} className={s.inUseMedia}>
-          <img
-            src="/images/atelier/scene-meal.webp"
-            alt="Pulao, raita and grilled skewers served on a Dine Dura Areca palm-leaf plate and bowl alongside a kraft cup and wooden cutlery"
-            className="w-full h-full object-cover"
-          />
-        </ParallaxFrame>
-        <div className={s.inUseCopy}>
-          <Reveal y={12}>
-            <span className={s.eyebrow}>Made for real meals</span>
-          </Reveal>
-          <Reveal y={18} delay={0.06}>
-            <h2>Planned around the people coming to your table.</h2>
-          </Reveal>
-          <Reveal delay={0.14} y={14}>
-            <p>
-              Compare Classic bagasse, Elite areca, or Eco Fusion editions for your
-              occasion — or build a custom kit for larger gatherings and bulk
-              events with exact counts calculated automatically.
-            </p>
-            <div className={s.actions}>
-              <Link href="/build-your-pack" className="btn btn-primary">
-                Build a custom pack <ArrowRight size={17} />
-              </Link>
-              <Link href="/packs" className="link">
-                Browse all packs
-              </Link>
-            </div>
-          </Reveal>
+        </div>
+        <div className={s.note}>
+          <span>Food-contact testing for our areca pieces is still pending.</span>
+          <Link className="link" href="/materials#certifications">Materials and certifications <ArrowUpRight size={16} /></Link>
         </div>
       </section>
-      <CertificationsStrip />
+
+      <section className={s.example} aria-labelledby="travel-title">
+        <PlayOnView className={s.reveal}>
+          <div className={s.travelPhoto}>
+            <Image src="/images/occasions/travel-3ct.webp" alt="A family sharing a roadside picnic with compartment trays" fill sizes="(max-width: 760px) 100vw, (min-width: 1600px) 800px, 50vw" />
+          </div>
+        </PlayOnView>
+        <div className={s.copy}>
+          <span className={s.label}>Inside a pack</span>
+          <h2 id="travel-title">Lunch for four, <em>on the road.</em></h2>
+          <p>For a family picnic, we pack four three-compartment trays with a wooden fork and spoon for each person. A pocket pack of 15 tissues and a waste bag take care of the little spills and the clean-up.</p>
+          <Link className="link" href="/pack/dd-travel-pack?variant=DD-TRV-4-3CT">See the Travel Pack <ArrowRight size={17} /></Link>
+        </div>
+      </section>
+      <section className={s.close}>
+        <h2>How many are coming?</h2>
+        <div>
+          <Link className="btn btn-primary" href="/build-your-pack">Build your pack <ArrowRight size={17} /></Link>
+          <Link className="link" href="/catalog">Browse the catalog <ArrowUpRight size={16} /></Link>
+        </div>
+      </section>
     </div>
   );
 }

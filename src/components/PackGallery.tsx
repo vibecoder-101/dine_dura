@@ -1,13 +1,20 @@
 'use client';
 
 import Image from 'next/image';
-import { useRef, useState } from 'react';
-import { ChevronLeft, ChevronRight, Grid2X2, Maximize2, X } from 'lucide-react';
+import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
+import { Pause, Play, ChevronLeft, ChevronRight, Grid2X2, Maximize2, X } from 'lucide-react';
 import { occasionPhotos, type OccasionPhoto } from '@/lib/occasionPhotos';
 import { shopName } from '@/lib/catalogNames';
 import { studioPiece } from '@/lib/studio';
 import type { ComputedPackageItem } from '@/lib/types';
 import s from './PackGallery.module.css';
+
+const motionQuery = '(prefers-reduced-motion: reduce)';
+function subscribeMotion(onChange: () => void) {
+  const media = window.matchMedia(motionQuery);
+  media.addEventListener('change', onChange);
+  return () => media.removeEventListener('change', onChange);
+}
 
 export default function PackGallery({ name, poster, packaging, view, variant }: {
   name: string;
@@ -16,7 +23,9 @@ export default function PackGallery({ name, poster, packaging, view, variant }: 
   view?: string;
   variant: { servesCount: number; breakdown: ComputedPackageItem[] };
 }) {
+  const artwork = view ? '/images/occasion-posters/' + view + '.webp' : undefined;
   const photos: OccasionPhoto[] = [
+    ...(artwork ? [{ src: artwork, caption: 'Pack overview', alt: name + ' occasion poster' }] : []),
     ...occasionPhotos(view),
     { src: poster, caption: 'Full set', alt: name + ' tableware set' },
   ];
@@ -26,7 +35,29 @@ export default function PackGallery({ name, poster, packaging, view, variant }: 
   const photo = photos[index];
   const dialog = useRef<HTMLDialogElement>(null);
   const touch = useRef<{ x: number; y: number } | null>(null);
-  const move = (delta: number) => setIndex((i) => (i + delta + count) % count);
+  const reducedMotion = useSyncExternalStore(
+    subscribeMotion,
+    () => window.matchMedia(motionQuery).matches,
+    () => false,
+  );
+  const [playing, setPlaying] = useState(true);
+  const [hovered, setHovered] = useState(false);
+  const rotating = playing && !reducedMotion && photos.length > 1;
+
+  useEffect(() => {
+    if (!rotating || hovered) return;
+    const timer = window.setInterval(() => {
+      if (!document.hidden) setIndex((i) => (i + 1) % photos.length);
+    }, 6000);
+    return () => window.clearInterval(timer);
+  }, [rotating, hovered, photos.length]);
+
+  function select(next: number) {
+    setPlaying(false);
+    setIndex(next);
+  }
+
+  const move = (delta: number) => select((index + delta + count) % count);
 
   return (
     <section
@@ -41,11 +72,24 @@ export default function PackGallery({ name, poster, packaging, view, variant }: 
     >
       <div className={s.controls}>
         <button aria-label="Previous photo" onClick={() => move(-1)}><ChevronLeft /></button>
-        <span aria-live="polite">{photo?.caption ?? 'Pack contents'} &nbsp; {index + 1} / {count}</span>
+        <span aria-live={rotating ? "off" : "polite"}>{photo?.caption ?? 'Pack contents'} &nbsp; {index + 1} / {count}</span>
+        {!reducedMotion && photos.length > 1 && (
+          <button
+            aria-label={playing ? 'Pause slideshow' : 'Play slideshow'}
+            onClick={() => {
+              if (!photo) setIndex(0);
+              setPlaying(!playing);
+            }}
+          >
+            {playing ? <Pause /> : <Play />}
+          </button>
+        )}
         <button aria-label="Next photo" onClick={() => move(1)}><ChevronRight /></button>
       </div>
       <div
         className={s.stage}
+        onPointerEnter={(event) => setHovered(event.pointerType === 'mouse')}
+        onPointerLeave={() => setHovered(false)}
         onTouchStart={({ touches }) => {
           touch.current = touches.length === 1 ? { x: touches[0].clientX, y: touches[0].clientY } : null;
         }}
@@ -62,18 +106,21 @@ export default function PackGallery({ name, poster, packaging, view, variant }: 
           <button
             className={s.enlarge}
             aria-label={'Enlarge ' + photo.caption}
-            onClick={() => dialog.current?.showModal()}
+            onClick={() => { setPlaying(false); dialog.current?.showModal(); }}
           >
-            <Image
-              key={photo.src}
-              src={photo.src}
-              alt={photo.alt}
-              unoptimized
-              priority
-              fill
-              draggable={false}
-              className={photo.src === poster ? s.poster : s.scene}
-            />
+            {photos.map((item, i) => (
+              <Image
+                key={item.src}
+                src={item.src}
+                alt={index === i ? item.alt : ''}
+                aria-hidden={index !== i}
+                unoptimized
+                priority={i === 0}
+                fill
+                draggable={false}
+                className={s.fullPhoto}
+              />
+            ))}
             <Maximize2 size={18} />
           </button>
         ) : (
@@ -96,11 +143,11 @@ export default function PackGallery({ name, poster, packaging, view, variant }: 
       </div>
       <div className={s.thumbs}>
         {photos.map((item, i) => (
-          <button key={item.src} aria-label={item.caption} aria-pressed={index === i} onClick={() => setIndex(i)}>
-            <Image src={item.src} width={120} height={90} alt="" className={item.src === poster ? s.poster : s.scene} />
+          <button key={item.src} aria-label={item.caption} aria-pressed={index === i} onClick={() => select(i)}>
+            <Image src={item.src} width={120} height={90} alt="" className={item.src === artwork || item.src === poster ? s.poster : s.scene} />
           </button>
         ))}
-        <button aria-pressed={!photo} onClick={() => setIndex(photos.length)}>
+        <button aria-pressed={!photo} onClick={() => select(photos.length)}>
           <Grid2X2 size={18} /> Items
         </button>
       </div>

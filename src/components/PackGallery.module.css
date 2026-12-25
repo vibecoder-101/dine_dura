@@ -17,13 +17,15 @@
   position: relative;
   display: block;
   width: 100%;
-  aspect-ratio: 1.52;
+  aspect-ratio: 1.14;
   cursor: zoom-in;
 }
-.enlarge:has(.poster) { aspect-ratio: 5 / 4; }
+.enlarge img[aria-hidden=true] { opacity: 0; }
+.enlarge img[aria-hidden=false] { opacity: 1; }
+.enlarge img { pointer-events: none; }
 .enlarge:focus-visible { outline-offset: -4px; }
 .scene { object-fit: cover; }
-.poster { object-fit: cover; }
+.poster, .fullPhoto { object-fit: contain; }
 .enlarge svg, .dialog button {
   position: absolute;
   bottom: 12px;
@@ -35,18 +37,19 @@
   border-radius: 50%;
   color: var(--color-pine);
 }
-.enlarge svg { top: 12px; bottom: auto; }
+.enlarge svg { bottom: 8px; right: 8px; }
 .controls, .controls button, .thumbs button {
   display: flex;
   align-items: center;
   justify-content: center;
 }
 .controls {
-  justify-content: space-between;
+  gap: 10px;
   padding-bottom: 12px;
   font-size: 14px;
   font-weight: 550;
 }
+.controls span { flex: 1; text-align: center; }
 .controls button {
   border: 1px solid var(--color-line);
   border-radius: 50%;
@@ -105,10 +108,14 @@
 .dialog img { width: auto; height: auto; max-height: 90dvh; max-width: 94vw; object-fit: contain; }
 .dialog button { top: 10px; padding: 9px; }
 @media (prefers-reduced-motion: no-preference) {
-  .enlarge img, .inventory { animation: slideIn .3s ease-out; }
+  .enlarge img { transition: opacity .55s ease-in-out; }
+  .inventory { animation: slideIn .3s ease-out; }
   @keyframes slideIn { from { opacity: .45; transform: translateX(10px); } }
 }
 @media (max-width: 480px) {
+  .controls { gap: 5px; font-size: 13px; }
+  .enlarge { aspect-ratio: 1.05; }
+  .thumbs button { font-size: 11px; padding: 1px; }
   .inventory ul { gap: 13px 7px; }
   .inventory li { font-size: 12px; width: calc((100% - 14px) / 3); }
 }
