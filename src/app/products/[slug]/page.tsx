@@ -1,7 +1,9 @@
-﻿import { notFound } from 'next/navigation';
+import { notFound } from 'next/navigation';
 import Link from 'next/link';
 import { ArrowRight, ChevronRight } from 'lucide-react';
+import { shopName } from '@/lib/catalogNames';
 import { catalogue } from '@/lib/catalogue';
+import { groupPieces } from '@/lib/pieceGroups';
 import { readDb } from '@/lib/store';
 import { PieceCard } from '@/components/Catalogue';
 import { PieceDetail } from '@/components/PieceDetail';
@@ -11,7 +13,7 @@ type Props = { params: Promise<{ slug: string }> };
 
 export async function generateMetadata({ params }: Props) {
   const { slug } = await params;
-  const piece = catalogue().find((p) => p.slug === slug);
+  const piece = (await catalogue()).find((p) => p.slug === slug);
   return {
     title: (piece?.name || 'Product') + ' | Dine Dura',
     description: piece?.guidance,
@@ -20,25 +22,18 @@ export async function generateMetadata({ params }: Props) {
 
 export default async function Detail({ params }: Props) {
   const { slug } = await params;
-  const all = catalogue();
+  const all = await catalogue();
   const p = all.find((item) => item.slug === slug);
   if (!p) notFound();
-  const choices = all
-    .filter(
-      (a) =>
-        a.category === p.category &&
-        a.material === p.material &&
-        ['plate', 'cup', 'dustbin-liner'].includes(p.category),
-    )
-    .sort((a, b) => parseInt(a.size) - parseInt(b.size));
-  const related = all
-    .filter((a) => a.id !== p.id && !choices.includes(a))
-    .sort(
-      (a, b) =>
-        Number(b.material === p.material) - Number(a.material === p.material),
-    )
+  const groups = groupPieces(all);
+  const group = groups.find((g) => g.options.some((o) => o.piece.id === p.id))!;
+  const sameMaterial = (g: typeof group) =>
+    Number(g.options[0].piece.material === p.material);
+  const related = groups
+    .filter((g) => g !== group)
+    .sort((a, b) => sameMaterial(b) - sameMaterial(a))
     .slice(0, 4);
-  const packs = readDb().packages.filter(
+  const packs = (await readDb()).packages.filter(
     (pack) =>
       pack.publishStatus === 'published' &&
       pack.variants.some(
@@ -55,7 +50,7 @@ export default async function Detail({ params }: Props) {
         <ChevronRight />
         <span>{p.name}</span>
       </nav>
-      <PieceDetail key={p.id} piece={p} choices={choices} />
+      <PieceDetail key={p.id} piece={p} group={group} />
       {packs.length > 0 && (
         <section className="piecePacks">
           <h2>Find it in a pack</h2>
@@ -66,7 +61,7 @@ export default async function Detail({ params }: Props) {
             </p>
             {packs.map((pack) => (
               <Link key={pack.slug} href={'/pack/' + pack.slug}>
-                {pack.shortName} <ArrowRight size={16} />
+                {shopName(pack.name)} <ArrowRight size={16} />
               </Link>
             ))}
           </div>
@@ -80,8 +75,8 @@ export default async function Detail({ params }: Props) {
           </Link>
         </div>
         <div className="pieceGrid">
-          {related.map((item) => (
-            <PieceCard key={item.id} piece={item} />
+          {related.map((g) => (
+            <PieceCard key={g.key} group={g} />
           ))}
         </div>
       </section>

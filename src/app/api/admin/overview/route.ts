@@ -1,20 +1,23 @@
+import { guard } from '@/lib/admin-access';
 import { NextResponse } from 'next/server';
 import { computePackageBreakdown, getAvailableStock } from '@/lib/domain';
 import { readDb } from '@/lib/store';
 
-export async function GET() {
-  const db = readDb();
+export async function GET(req: Request) {
+  const denied = await guard(req);
+  if (denied) return denied;
+  const db = await readDb(true);
 
   const totalRevenue = db.orders
-    .filter((o) => o.paymentStatus === 'paid')
+    .filter((o) => o.paymentStatus === 'paid' && o.paymentMethod === 'cod')
     .reduce((sum, o) => sum + o.totalAmount, 0);
 
   const pendingOrders = db.orders.filter(
-    (o) => o.status === 'Pending Payment' || o.status === 'Paid / Confirmed' || o.status === 'Picking'
+    (o) => !['Delivered', 'Cancelled', 'Refunded'].includes(o.status),
   ).length;
 
   const lowStockProducts = db.products.filter(
-    (p) => getAvailableStock(p) <= p.reorderThreshold
+    (p) => getAvailableStock(p) <= p.reorderThreshold,
   );
 
   const packagesSummary = db.packages.map((pkg) => ({
@@ -39,7 +42,8 @@ export async function GET() {
       pendingOrders,
       lowStockCount: lowStockProducts.length,
       openQuotes: db.quotes.filter((q) => q.status === 'submitted').length,
-      pendingDocs: db.complianceDocs.filter((d) => d.status === 'pending').length,
+      pendingDocs: db.complianceDocs.filter((d) => d.status === 'pending')
+        .length,
     },
     packages: packagesSummary,
     products: db.products.map((p) => ({
@@ -47,7 +51,12 @@ export async function GET() {
       availableStock: getAvailableStock(p),
       material: db.materials.find((m) => m.id === p.materialId)?.name,
     })),
-    orders: db.orders,
+    orders: [...db.orders].sort((a, b) =>
+      a.orderNumber.localeCompare(b.orderNumber, undefined, {
+        numeric: true,
+        sensitivity: 'base',
+      }),
+    ),
     quotes: db.quotes,
     complianceDocs: db.complianceDocs,
     materials: db.materials,

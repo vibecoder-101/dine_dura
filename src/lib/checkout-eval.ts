@@ -16,7 +16,7 @@ export const cartItemSchema = z.object({
 });
 
 export const validateCheckoutSchema = z.object({
-  items: z.array(cartItemSchema).min(1),
+  items: z.array(cartItemSchema).min(1).max(100),
   pincode: z.string(),
   couponCode: z.string().optional(),
 });
@@ -25,7 +25,7 @@ export function evaluateCart(
   db: DatabaseState,
   items: z.infer<typeof cartItemSchema>[],
   pincode: string,
-  couponCode?: string
+  couponCode?: string,
 ) {
   const errors: string[] = [];
   const skuDemand = new Map<string, number>();
@@ -57,7 +57,9 @@ export function evaluateCart(
       let variant;
       let parent;
       for (const p of db.packages) {
-        const f = p.variants.find((v) => v.id === item.packageVariantId && v.active);
+        const f = p.variants.find(
+          (v) => v.id === item.packageVariantId && v.active,
+        );
         if (f) {
           variant = f;
           parent = p;
@@ -65,15 +67,31 @@ export function evaluateCart(
         }
       }
       if (!variant || !parent || parent.publishStatus !== 'published') {
-        errors.push(`Package variant "${item.packageVariantId}" is unavailable.`);
+        errors.push(
+          `Package variant "${item.packageVariantId}" is unavailable.`,
+        );
         continue;
       }
       const breakdown = computePackageBreakdown(db, variant, item.quantity);
+      if (
+        breakdown.missingSkus.length ||
+        breakdown.items.some(
+          (c) => !db.products.find((p) => p.id === c.productVariantId)?.active,
+        )
+      ) {
+        errors.push('One or more package components are unavailable.');
+        continue;
+      }
       if (!breakdown.hasMandatoryLiner) {
-        errors.push(`Package "${parent.name} — ${variant.label}" is missing a mandatory dustbin liner.`);
+        errors.push(
+          `Package "${parent.name} — ${variant.label}" is missing a mandatory dustbin liner.`,
+        );
       }
       for (const c of breakdown.items) {
-        skuDemand.set(c.productVariantId, (skuDemand.get(c.productVariantId) ?? 0) + c.totalQuantity);
+        skuDemand.set(
+          c.productVariantId,
+          (skuDemand.get(c.productVariantId) ?? 0) + c.totalQuantity,
+        );
       }
       resolvedLines.push({
         lineType: 'package',
@@ -97,9 +115,13 @@ export function evaluateCart(
         })),
       });
     } else if (item.lineType === 'addon' && item.productVariantId) {
-      const prod = db.products.find((p) => p.id === item.productVariantId && p.active);
+      const prod = db.products.find(
+        (p) => p.id === item.productVariantId && p.active,
+      );
       if (!prod) {
-        errors.push(`Add-on product "${item.productVariantId}" is unavailable.`);
+        errors.push(
+          `Add-on product "${item.productVariantId}" is unavailable.`,
+        );
         continue;
       }
       const mat = db.materials.find((m) => m.id === prod.materialId);
@@ -139,7 +161,7 @@ export function evaluateCart(
     const available = getAvailableStock(prod);
     if (available < needed) {
       errors.push(
-        `Insufficient stock for ${prod.name}${prod.category === 'dustbin-liner' ? ' (mandatory liner)' : ''}: needed ${needed}, available ${available}.`
+        `Insufficient stock for ${prod.name}${prod.category === 'dustbin-liner' ? ' (mandatory liner)' : ''}: needed ${needed}, available ${available}.`,
       );
     }
   }

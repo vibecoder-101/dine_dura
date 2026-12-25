@@ -6,18 +6,25 @@ import {
   ArrowRight,
   CheckCircle2,
   Lock,
+  Minus,
+  Plus,
   ShoppingCart,
-  Sparkles,
   Trash2,
   Users,
 } from 'lucide-react';
 import { useCart } from '@/components/CartContext';
+import { Field } from '@/components/Field';
 import { formatINR } from '@/lib/domain';
-import { ProductVariant } from '@/lib/types';
+import { shopName, soldInPacksOf } from '@/lib/catalogNames';
+import type { PublicProduct } from '@/lib/publicProduct';
+import { studioPiece } from '@/lib/studio';
 
-interface ProdOption extends ProductVariant {
+interface ProdOption extends PublicProduct {
   availableStock: number;
 }
+
+const picture = (p: ProdOption) =>
+  studioPiece(p.sku) || p.realImage || p.image;
 
 export default function BuildYourPackPage() {
   const router = useRouter();
@@ -30,7 +37,7 @@ export default function BuildYourPackPage() {
   const [contactName, setContactName] = useState('');
   const [phone, setPhone] = useState('');
   const [email, setEmail] = useState('');
-  const [pincode, setPincode] = useState('500033');
+  const [pincode, setPincode] = useState('');
   const [eventDate, setEventDate] = useState('');
   const [notes, setNotes] = useState('');
   const [submitting, setSubmitting] = useState(false);
@@ -41,7 +48,10 @@ export default function BuildYourPackPage() {
     fetch('/api/products')
       .then((r) => r.json())
       .then((d) => {
-        const list: ProdOption[] = d.products || [];
+        const list: ProdOption[] = (d.products || []).map((p: ProdOption) => ({
+          ...p,
+          name: shopName(p.name),
+        }));
         setProducts(list);
         // Smart starter recommendation for 30 guests
         setQuantities({
@@ -69,7 +79,7 @@ export default function BuildYourPackPage() {
     });
   };
 
-  // Mandatory auto-scaled dustbin liner calculation
+  // A waste bag is always added, scaled to the number of guests
   const linerProduct =
     products.find((p) => p.id === 'sku-lin-lrg') ||
     products.find((p) => p.category === 'dustbin-liner');
@@ -100,21 +110,21 @@ export default function BuildYourPackPage() {
         lineType: 'addon',
         productVariantId: line.product.id,
         name: line.product.name,
-        variantLabel: `Custom Pack (${occasion}) · ${line.product.sizeLabel}`,
+        variantLabel: `Custom pack, ${occasion.toLowerCase()}`,
         unitPrice: line.product.unitPrice,
         quantity: line.qty,
-        image: line.product.realImage || line.product.image,
+        image: picture(line.product),
       });
     }
     if (linerProduct) {
       addItem({
         lineType: 'addon',
         productVariantId: linerProduct.id,
-        name: `${linerProduct.name} (Mandatory Cleanup Liner)`,
-        variantLabel: `Auto-included for ${guestCount} guests`,
+        name: linerProduct.name,
+        variantLabel: `Sized for ${guestCount} guest${guestCount > 1 ? 's' : ''}`,
         unitPrice: linerProduct.unitPrice,
         quantity: autoLinerCount,
-        image: linerProduct.realImage || linerProduct.image,
+        image: picture(linerProduct),
       });
     }
     router.push('/cart');
@@ -159,17 +169,17 @@ export default function BuildYourPackPage() {
   };
 
   return (
-    <div className="bg-[#faf9f3] min-h-screen pb-16">
-      <div className="w-full bg-[#0E1812] text-[#FBF9F5] catalogBanner py-14 border-b border-white/10">
+    <div className="bg-paper min-h-screen pb-16">
+      <div className="w-full bg-forest text-cream catalogBanner py-14 border-b border-white/10">
         <div className="w-full px-5 sm:px-8 lg:px-12 xl:px-16">
-          <span className="inline-flex items-center gap-1.5 rounded-full bg-white/10 text-[#E0ECB7] px-3 py-1 text-[10px] font-bold uppercase tracking-[0.18em]">
-            <Sparkles className="w-3 h-3" /> Build Your Own & Bulk Orders
+          <span className="eyebrow eyebrow-light">
+            Build your own & bulk orders
           </span>
-          <h1 className="font-display text-3xl sm:text-5xl mt-3">
-            Create Your Custom Tableware Pack
+          <h1 className="title-page mt-2">
+            Create your custom tableware pack
           </h1>
-          <p className="mt-2 text-sm text-[#CFD9CA] max-w-2xl">
-            Planning a non-standard gathering, wedding, temple annadanam, or corporate lunch? Pick your guest count and mix Sugarcane Bagasse & Areca items. We automatically lock in the right number of waste disposal bags.
+          <p className="mt-2 text-base text-cream-muted max-w-2xl">
+            Planning a non-standard gathering, wedding, temple annadanam, or corporate lunch? Pick your guest count and mix Sugarcane Bagasse & Areca items. We add the right number of waste bags for you.
           </p>
         </div>
       </div>
@@ -177,15 +187,16 @@ export default function BuildYourPackPage() {
       <div className="w-full px-5 sm:px-8 lg:px-12 xl:px-16 mt-8 grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
         {/* LEFT: Step 1 & 2 Builder */}
         <div className="lg:col-span-8 space-y-6">
-          <div className="rounded-lg bg-white border border-[#E6DFD2] p-6 shadow-none">
-            <h2 className="font-display text-2xl text-[#173A24]">1. Occasion & Guest Count</h2>
+          <div className="card p-6">
+            <h2 className="title-card text-ink">1. Occasion & guest count</h2>
             <div className="mt-4 grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>
-                <label className="text-xs font-bold text-[#3B443A]">Occasion Type</label>
+                <label htmlFor="occasion-type" className="field-label">Occasion</label>
                 <select
+                  id="occasion-type"
                   value={occasion}
                   onChange={(e) => setOccasion(e.target.value)}
-                  className="mt-1.5 w-full rounded-md border border-[#D7CFC0] bg-[#FAF7F1] px-3.5 py-2.5 text-sm"
+                  className="field mt-1.5 w-full"
                 >
                   <option>Travel / Picnic</option>
                   <option>Individual Meal Prep</option>
@@ -197,16 +208,17 @@ export default function BuildYourPackPage() {
                 </select>
               </div>
               <div>
-                <label className="text-xs font-bold text-[#3B443A] flex items-center gap-1.5">
-                  <Users className="w-3.5 h-3.5 text-[#24532E]" /> Expected Guests: <strong>{guestCount}</strong>
+                <label htmlFor="guest-count" className="field-label flex items-center gap-1.5">
+                  <Users className="w-4 h-4 text-leaf" /> Expected guests: <strong>{guestCount}</strong>
                 </label>
                 <input
+                  id="guest-count"
                   type="range"
                   min={1}
                   max={250}
                   value={guestCount}
                   onChange={(e) => applyPresetRatio(Number(e.target.value))}
-                  className="mt-3 w-full accent-[#173A24]"
+                  className="mt-3 w-full accent-pine"
                 />
                 <div className="flex flex-wrap gap-1.5 mt-2">
                   {[1, 6, 15, 25, 50, 100, 200].map((n) => (
@@ -214,11 +226,8 @@ export default function BuildYourPackPage() {
                       key={n}
                       type="button"
                       onClick={() => applyPresetRatio(n)}
-                      className={`rounded-full px-3 py-1 text-[11px] font-semibold transition ${
-                        guestCount === n
-                          ? 'bg-[#173A24] text-white'
-                          : 'bg-[#FAF7F1] border border-[#DFD7C8] text-[#3B443A]'
-                      }`}
+                      aria-pressed={guestCount === n}
+                      className="chip"
                     >
                       {n} {n === 1 ? 'person' : 'guests'}
                     </button>
@@ -228,79 +237,92 @@ export default function BuildYourPackPage() {
             </div>
           </div>
 
-          <div className="rounded-lg bg-white border border-[#E6DFD2] p-6 shadow-none">
-            <h2 className="font-display text-2xl text-[#173A24]">2. Choose Plates, Bowls, Cups & Cutlery</h2>
-            <p className="text-xs text-[#5A6358] mt-1">
-              Quantities auto-scaled to {guestCount} guests. Adjust any item individually below.
+          <div className="card p-6">
+            <h2 className="title-card text-ink">2. Choose plates, bowls, cups & cutlery</h2>
+            <p className="text-sm text-muted mt-1">
+              We’ve filled in quantities for {guestCount} guest{guestCount > 1 ? 's' : ''}. Change any item below.
             </p>
-            <div className="mt-4 divide-y divide-[#EFEAE0]">
+            <div className="mt-4 divide-y divide-line">
               {selectableProducts.map((prod) => {
-                const qty = quantities[prod.id] || 0;
+                const pack = soldInPacksOf(prod.id);
+                const qty = Math.ceil((quantities[prod.id] || 0) / pack);
+                const most = Math.floor(prod.availableStock / pack);
+                const step = pack > 1 ? 1 : 5;
+                const setQty = (n: number) =>
+                  setQuantities((p) => ({
+                    ...p,
+                    [prod.id]: Math.max(0, n) * pack,
+                  }));
                 return (
-                  <div key={prod.id} className="py-3.5 flex items-center justify-between gap-4">
+                  <div key={prod.id} className="py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-x-4 gap-y-2.5">
                     <div className="flex items-center gap-3 min-w-0">
                       <img
-                        src={prod.realImage || prod.image}
-                        alt={prod.name}
-                        className="w-12 h-12 rounded-md object-cover shrink-0 border border-[#E5DED0]"
+                        src={picture(prod)}
+                        alt=""
+                        className="w-12 h-12 rounded-md object-cover shrink-0 border border-line"
                       />
                       <div className="min-w-0">
-                        <div className="text-sm font-semibold text-[#173A24] truncate">{prod.name}</div>
-                        <div className="text-[11px] text-[#5A6358]">
-                          {prod.sizeLabel} · {formatINR(prod.unitPrice)}/{prod.unitLabel} · {prod.availableStock} in stock
+                        <div className="text-sm font-semibold text-ink">{prod.name}</div>
+                        <div className="text-xs text-muted">
+                          {formatINR(prod.unitPrice * pack)} / {pack > 1 ? 'pack' : prod.unitLabel} · {most} in stock
                         </div>
                       </div>
                     </div>
-                    <div className="flex items-center gap-2 shrink-0">
+                    <div className="flex items-center gap-2 shrink-0 pl-15 sm:pl-0">
                       <button
                         type="button"
-                        onClick={() => setQuantities((p) => ({ ...p, [prod.id]: Math.max(0, qty - 5) }))}
-                        className="w-7 h-7 rounded-full border border-[#D7CFC0] text-xs font-bold text-[#173A24]"
+                        onClick={() => setQty(qty - step)}
+                        aria-label={`Remove ${step} of ${prod.name}`}
+                        disabled={qty === 0}
+                        className="icon-btn border border-line"
                       >
-                        -
+                        <Minus className="w-4 h-4" />
                       </button>
                       <input
                         type="number"
                         min={0}
-                        max={prod.availableStock}
+                        max={most}
                         value={qty}
-                        onChange={(e) => setQuantities((p) => ({ ...p, [prod.id]: Math.max(0, Number(e.target.value) || 0) }))}
-                        className="w-16 text-center rounded-lg border border-[#D7CFC0] py-1 text-xs font-bold"
+                        onChange={(e) => setQty(Math.floor(Number(e.target.value)) || 0)}
+                        aria-label={`Quantity of ${prod.name}`}
+                        className="field w-16 min-h-10 px-1 text-center text-sm font-semibold"
                       />
                       <button
                         type="button"
-                        onClick={() => setQuantities((p) => ({ ...p, [prod.id]: Math.min(prod.availableStock, qty + 5) }))}
-                        className="w-7 h-7 rounded-full bg-[#173A24] text-white text-xs font-bold"
+                        onClick={() => setQty(Math.min(most, qty + step))}
+                        aria-label={`Add ${step} of ${prod.name}`}
+                        disabled={qty >= most}
+                        className="icon-btn border border-line"
                       >
-                        +
+                        <Plus className="w-4 h-4" />
                       </button>
                     </div>
                   </div>
                 );
               })}
 
-              {/* Mandatory Locked Liner Row */}
+              {/* The waste bag is always added, so it has no quantity control */}
               {linerProduct && (
-                <div className="py-4 px-3 -mx-3 mt-2 rounded-lg bg-[#F5EDE1] border border-[#E0CEB4] flex items-center justify-between gap-4">
+                <div className="py-4 px-3 -mx-3 mt-2 rounded-lg bg-clay-tint border border-clay-line flex items-center justify-between gap-4">
                   <div className="flex items-center gap-3">
-                    <span className="w-10 h-10 rounded-md bg-[#70401F] text-white flex items-center justify-center shrink-0">
+                    <span className="w-10 h-10 rounded-md bg-clay text-white flex items-center justify-center shrink-0">
                       <Trash2 className="w-5 h-5" />
                     </span>
                     <div>
                       <div className="flex items-center gap-2">
-                        <span className="text-sm font-bold text-[#173A24]">{linerProduct.name}</span>
-                        <span className="inline-flex items-center gap-1 rounded-full bg-[#70401F] text-white text-[9px] font-bold px-2 py-0.5 uppercase">
-                          <Lock className="w-2.5 h-2.5" /> Mandatory
+                        <span className="text-sm font-bold text-ink">{linerProduct.name}</span>
+                        <span className="badge bg-white text-clay">
+                          <Lock className="w-3 h-3" /> Always added
                         </span>
                       </div>
-                      <div className="text-[11px] text-[#5A4736]">
-                        Auto-sized: 1 large bag per 20 guests ({formatINR(linerProduct.unitPrice)} each). Cannot be removed.
+                      <div className="text-xs text-muted">
+                        1 large bag for every 20 guests, {formatINR(linerProduct.unitPrice)} each.
                       </div>
                     </div>
                   </div>
                   <div className="text-right shrink-0">
-                    <div className="text-sm font-bold text-[#70401F]">× {autoLinerCount}</div>
-                    <div className="text-[11px] font-semibold text-[#173A24]">{formatINR(linerTotal)}</div>
+                    <div className="text-sm font-bold text-clay">× {autoLinerCount}</div>
+                    <div className="text-xs font-semibold text-ink">{formatINR(linerTotal)}</div>
                   </div>
                 </div>
               )}
@@ -310,108 +332,120 @@ export default function BuildYourPackPage() {
 
         {/* RIGHT: Live Summary + Instant Add OR Bulk Enquiry */}
         <div className="lg:col-span-4 lg:sticky lg:top-24 space-y-5">
-          <div className="rounded-lg bg-[#132619] text-[#F6F0E4] p-6 shadow-lg">
-            <h3 className="font-display text-2xl">Custom Pack Summary</h3>
-            <p className="text-xs text-[#C5D0BE] mt-1">
+          <div className="rounded-xl bg-forest text-cream p-6">
+            <h3 className="title-card">Custom pack summary</h3>
+            <p className="text-sm text-cream-muted mt-1">
               {occasion} · {guestCount} guest{guestCount > 1 ? 's' : ''}
             </p>
-            <div className="mt-4 space-y-2 text-xs max-h-56 overflow-y-auto pr-1">
+            <div className="mt-4 space-y-2 text-sm max-h-64 overflow-y-auto pr-1">
               {itemLines.map((l) => (
-                <div key={l.product.id} className="flex justify-between gap-2 text-[#E5ECE0]">
-                  <span className="truncate">{l.qty}× {l.product.name}</span>
+                <div key={l.product.id} className="flex justify-between gap-2 text-cream">
+                  <span>{l.qty / soldInPacksOf(l.product.id)}× {l.product.name}</span>
                   <span className="font-semibold shrink-0">{formatINR(l.total)}</span>
                 </div>
               ))}
               {linerProduct && (
-                <div className="flex justify-between gap-2 text-[#E0ECB7] pt-2 border-t border-white/10">
-                  <span>{autoLinerCount}× Dustbin Liner (Mandatory)</span>
+                <div className="flex justify-between gap-2 text-lime pt-2 border-t border-white/10">
+                  <span>{autoLinerCount}× {linerProduct.name}</span>
                   <span className="font-semibold">{formatINR(linerTotal)}</span>
                 </div>
               )}
             </div>
 
             <div className="mt-4 pt-4 border-t border-white/15 flex items-baseline justify-between">
-              <span className="text-xs text-[#C5D0BE]">Estimated Subtotal</span>
-              <span className="text-2xl font-bold text-[#E0ECB7]">{formatINR(estimatedSubtotal)}</span>
+              <span className="text-sm text-cream-muted">Estimated subtotal</span>
+              <span className="text-2xl font-bold text-lime">{formatINR(estimatedSubtotal)}</span>
             </div>
-            <p className="text-[10px] text-[#A9B6A2] mt-1">Excl. GST & pincode shipping. Validated server-side at checkout.</p>
+            <p className="text-xs text-cream-muted mt-1">GST and delivery are added at checkout.</p>
 
             <button
               type="button"
               onClick={addCustomToCart}
-              className="mt-5 w-full inline-flex items-center justify-center gap-2 rounded-full bg-[#E0ECB7] hover:bg-[#EDF4DA] text-[#112418] py-3 text-sm font-bold transition"
+              className="btn btn-light btn-lg mt-5 w-full"
             >
-              <ShoppingCart className="w-4 h-4" /> Add Custom Pack to Cart
+              <ShoppingCart className="w-4 h-4" /> Add custom pack to cart
             </button>
           </div>
 
-          <div className="rounded-lg bg-white border border-[#E6DFD2] p-6 shadow-none">
-            <h3 className="font-bold text-sm text-[#173A24]">Need Bulk Event Pricing / Invoice?</h3>
-            <p className="text-xs text-[#5A6358] mt-1">
-              Submit your build for an admin-reviewed wholesale quote.
+          <div className="card p-6">
+            <h3 className="title-card text-ink">Need bulk pricing or an invoice?</h3>
+            <p className="text-sm text-muted mt-1">
+              Send us this list and we’ll reply with a bulk price.
             </p>
             {submittedQuote ? (
-              <div className="mt-4 rounded-lg bg-[#EAF1E7] p-4 text-xs text-[#173A24] space-y-1">
+              <div className="mt-4 rounded-lg bg-sage p-4 text-sm text-ink space-y-1">
                 <div className="font-bold flex items-center gap-1.5">
-                  <CheckCircle2 className="w-4 h-4 text-[#24532E]" /> Enquiry Submitted!
+                  <CheckCircle2 className="w-4 h-4 text-leaf" /> Enquiry sent
                 </div>
                 <div>Reference: <strong className="font-mono">{submittedQuote.id}</strong></div>
                 <div>Est. Value: <strong>{formatINR(submittedQuote.estimatedTotal)}</strong></div>
-                <p className="text-[#4D5A4B] pt-1">Our bulk desk will respond shortly. Also visible in the Admin Console.</p>
+                <p className="text-muted pt-1">We’ll get in touch using the details you gave us.</p>
               </div>
             ) : (
-              <form onSubmit={submitQuoteEnquiry} className="mt-4 space-y-2.5 text-xs">
-                <input
-                  required
+              <form onSubmit={submitQuoteEnquiry} className="mt-4 space-y-3.5 text-xs">
+                <Field
+                  label="Your name"
+                  autoComplete="name"
+                  minLength={2}
                   value={contactName}
                   onChange={(e) => setContactName(e.target.value)}
-                  placeholder="Your Name *"
-                  className="w-full rounded-md border border-[#D7CFC0] px-3 py-2"
                 />
-                <input
-                  required
+                <Field
+                  label="Mobile number"
+                  type="tel"
+                  inputMode="numeric"
+                  autoComplete="tel-national"
                   maxLength={10}
+                  pattern="[0-9]{10}"
+                  title="Enter a 10-digit mobile number"
                   value={phone}
                   onChange={(e) => setPhone(e.target.value.replace(/\D/g, ''))}
-                  placeholder="10-digit Mobile *"
-                  className="w-full rounded-md border border-[#D7CFC0] px-3 py-2"
                 />
-                <input
+                <Field
+                  label="Email"
+                  optional
+                  type="email"
+                  autoComplete="email"
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
-                  placeholder="Email (optional)"
-                  className="w-full rounded-md border border-[#D7CFC0] px-3 py-2"
                 />
-                <div className="grid grid-cols-2 gap-2">
-                  <input
-                    required
-                    maxLength={6}
-                    value={pincode}
-                    onChange={(e) => setPincode(e.target.value.replace(/\D/g, ''))}
-                    placeholder="Pincode *"
-                    className="rounded-md border border-[#D7CFC0] px-3 py-2"
-                  />
-                  <input
-                    type="date"
-                    value={eventDate}
-                    onChange={(e) => setEventDate(e.target.value)}
-                    className="rounded-md border border-[#D7CFC0] px-3 py-2"
+                <Field
+                  label="Delivery pincode"
+                  inputMode="numeric"
+                  autoComplete="postal-code"
+                  maxLength={6}
+                  pattern="[0-9]{6}"
+                  title="Enter a 6-digit pincode"
+                  value={pincode}
+                  onChange={(e) => setPincode(e.target.value.replace(/\D/g, ''))}
+                />
+                <Field
+                  label="Event date"
+                  optional
+                  type="date"
+                  value={eventDate}
+                  onChange={(e) => setEventDate(e.target.value)}
+                />
+                <div>
+                  <label htmlFor="quote-notes" className="field-label mb-1.5">
+                    Notes <span className="font-normal text-muted">(optional)</span>
+                  </label>
+                  <textarea
+                    id="quote-notes"
+                    value={notes}
+                    onChange={(e) => setNotes(e.target.value)}
+                    placeholder="Branding, delivery time or GST invoice"
+                    rows={2}
+                    className="field w-full py-3"
                   />
                 </div>
-                <textarea
-                  value={notes}
-                  onChange={(e) => setNotes(e.target.value)}
-                  placeholder="Branding, delivery slot or GST invoice notes..."
-                  rows={2}
-                  className="w-full rounded-md border border-[#D7CFC0] px-3 py-2"
-                />
-                {error && <p className="text-red-700 text-[11px] font-medium">{error}</p>}
+                {error && <p className="text-danger text-sm font-medium">{error}</p>}
                 <button
                   type="submit"
                   disabled={submitting}
-                  className="w-full inline-flex items-center justify-center gap-1.5 rounded-full bg-[#173A24] hover:bg-[#24532E] text-white py-2.5 text-xs font-bold transition"
+                  className="btn btn-outline w-full"
                 >
-                  {submitting ? 'Submitting…' : 'Request Custom Quote'} <ArrowRight className="w-3.5 h-3.5" />
+                  {submitting ? 'Submitting…' : 'Request a quote'} <ArrowRight className="w-4 h-4" />
                 </button>
               </form>
             )}

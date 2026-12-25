@@ -10,11 +10,14 @@ import '../components/journey.css';
 import { CartProvider } from '@/components/CartContext';
 import { Header } from '@/components/Header';
 import { Footer } from '@/components/Footer';
+import { MotionProvider } from '@/components/MotionProvider';
+import { ScrollProgressBar } from '@/components/MotionPrimitives';
+import { NavProgress } from '@/components/NavProgress';
 
 export const metadata: Metadata = {
-  title: 'DINE DURA — Premium Eco Tableware Packages | Liner Included',
+  title: 'DINE DURA | Eco tableware packs and pieces',
   description:
-    'Occasion-led tableware packages crafted from Sugarcane Bagasse and Areca Palm-Leaf. Choose your occasion, pick your guest count, and receive a complete kit with a dustbin liner included.',
+    'Tableware packs in sugarcane and areca palm leaf. Choose your occasion and guest count, and get a complete set with a waste bag included.',
 };
 
 export default function RootLayout({
@@ -24,12 +27,16 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en" data-scroll-behavior="smooth">
-      <body className="min-h-screen flex flex-col bg-[#F6F0E4] text-[#1F271E]">
-        <CartProvider>
-          <Header />
-          <main className="flex-1">{children}</main>
-          <Footer />
-        </CartProvider>
+      <body className="min-h-screen flex flex-col bg-paper text-ink">
+        <MotionProvider>
+          <CartProvider>
+            <ScrollProgressBar />
+            <NavProgress />
+            <Header />
+            <main className="flex-1">{children}</main>
+            <Footer />
+          </CartProvider>
+        </MotionProvider>
       </body>
     </html>
   );

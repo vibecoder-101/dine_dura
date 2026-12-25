@@ -33,7 +33,7 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: 'Invalid quote request', details: parsed.error.flatten() }, { status: 400 });
     }
 
-    const db = readDb();
+    const db = await readDb();
     let variant;
     let parentPkg;
     for (const p of db.packages) {

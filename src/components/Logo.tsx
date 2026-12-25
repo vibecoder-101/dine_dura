@@ -6,25 +6,25 @@ export function DineDuraLogo({
   variant?: 'light' | 'dark';
 }) {
   const light = variant === 'light';
+  const greenInk = light ? '#fffbee' : '#123e1c';
+  const brownInk = light ? '#f3d5aa' : '#58250f';
+  const lineInk = light ? '#c9b88e' : '#58250f';
+
   return (
     <span
       className="wordmark"
       role="img"
-      aria-label="Dine Dura – Premium Eco Tableware"
+      aria-label="Dine Dura – Premium Eco Tableware. The art of nature, packed for every moment."
     >
       <Image
         unoptimized
         priority={!light}
         src="/brand/mark.svg"
-        width={50}
-        height={52}
+        width={52}
+        height={54}
         alt=""
       />
-      <svg
-        viewBox="0 0 570 177"
-        aria-hidden="true"
-        fill={light ? '#fffbee' : '#123e1c'}
-      >
+      <svg viewBox="0 0 570 218" aria-hidden="true" fill={greenInk}>
         <path
           fillRule="evenodd"
           d="M2 35H49C114 35 115 127 47 127H2V122Q13 122 13 112V49Q13 40 2 40ZM32 43V112Q32 120 44 120C91 120 87 43 47 43Z"
@@ -34,7 +34,7 @@ export function DineDuraLogo({
           fill={light ? '#c1dd82' : '#568512'}
           d="M108 49Q103 17 151 4Q147 49 111 52L137 22Q117 38 108 49Z"
         />
-        <g fill={light ? '#f3d5aa' : '#58250f'}>
+        <g fill={brownInk}>
           <path
             fillRule="evenodd"
             d="M283 35H330C395 35 396 127 328 127H283V122Q294 122 294 112V49Q294 40 283 40ZM313 43V112Q313 120 325 120C372 120 368 43 328 43Z"
@@ -51,7 +51,7 @@ export function DineDuraLogo({
         </g>
         <text
           x="285"
-          y="171"
+          y="168"
           textAnchor="middle"
           fontFamily="Arial,sans-serif"
           fontSize="24"
@@ -60,6 +60,36 @@ export function DineDuraLogo({
         >
           PREMIUM ECO TABLEWARE
         </text>
+        <line
+          x1="4"
+          y1="201"
+          x2="34"
+          y2="201"
+          stroke={lineInk}
+          strokeWidth="2.2"
+          strokeLinecap="round"
+        />
+        <text
+          x="285"
+          y="207"
+          textAnchor="middle"
+          fontFamily="Arial,sans-serif"
+          fontSize="17"
+          fontWeight="700"
+          letterSpacing="1.2"
+        >
+          <tspan fill={brownInk}>THE ART OF NATURE,</tspan>
+          <tspan fill={greenInk}> PACKED FOR EVERY MOMENT</tspan>
+        </text>
+        <line
+          x1="536"
+          y1="201"
+          x2="566"
+          y2="201"
+          stroke={lineInk}
+          strokeWidth="2.2"
+          strokeLinecap="round"
+        />
       </svg>
     </span>
   );

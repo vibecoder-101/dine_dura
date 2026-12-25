@@ -200,6 +200,7 @@ export interface OrderItem {
 
 export type OrderStatus =
   | 'Pending Payment'
+  | 'Confirmed'
   | 'Paid / Confirmed'
   | 'Picking'
   | 'Packed'
@@ -210,6 +211,7 @@ export type OrderStatus =
   | 'Refunded';
 
 export interface Order {
+  customerId?: string;
   id: string;
   orderNumber: string;
   createdAt: string;
@@ -218,6 +220,7 @@ export interface Order {
   paymentStatus: 'pending' | 'paid' | 'failed' | 'refunded';
   paymentMethod: 'upi' | 'card' | 'netbanking' | 'cod';
   paymentReference?: string;
+  simulated?: boolean;
   processedWebhookIds: string[];
   customer: {
     name: string;
@@ -278,7 +281,7 @@ export interface AuditLogEntry {
   actor: string;
   role: 'Super Admin' | 'Catalogue Manager' | 'Operations Manager' | 'Customer Support' | 'System';
   action: string;
-  entityType: 'package' | 'product' | 'inventory' | 'order' | 'compliance' | 'quote';
+  entityType: 'package' | 'product' | 'inventory' | 'material' | 'order' | 'compliance' | 'quote';
   entityId: string;
   summary: string;
 }

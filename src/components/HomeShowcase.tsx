@@ -1,14 +1,12 @@
-import { OccasionPicker } from './OccasionPicker';
+import { OccasionPicker, type OccasionPackData } from './OccasionPicker';
 import Link from 'next/link';
-import Image from 'next/image';
-import { ArrowRight, ArrowUpRight } from 'lucide-react';
-import { HeroFilm } from './HeroFilm';
+import { ArrowUpRight } from 'lucide-react';
+import { HeroShowcase } from './HeroShowcase';
 import { MaterialJourney } from './MaterialJourney';
+import { HairlineDraw, Reveal, ScrollDepthBand } from './MotionPrimitives';
+import { CertificationsStrip } from './CertificationsShowcase';
 import type { Story } from '@/lib/materialStories';
-import { Explore3D } from './Explore3D';
-import { ProductPhoto } from './TableSetting';
 
-type Pack = { slug: string; occasion: string; guests: string; price: string };
 type Occasion = { slug: string; shortTitle: string; image: string };
 
 export function HomeShowcase({
@@ -18,74 +16,43 @@ export function HomeShowcase({
 }: {
   pieces: Story[];
   occasions: Occasion[];
-  packs: Pack[];
+  packs: OccasionPackData[];
 }) {
   const featured = packs.find((p) => p.occasion === 'meal');
   return (
     <div className="storefront">
-      <section className="canopy gardenHero">
-        <Image
-          src="/images/editorial/garden.jpg"
-          alt=""
-          fill
-          unoptimized
-          priority
-          className="fronds"
-        />
-        <HeroFilm />
-        <div className="intro">
-          <span className="eyeline">Plant-based tableware</span>
-          <h1>
-            Gather around
-            <br />
-            <em>a greener table.</em>
-          </h1>
-          <p>
-            Tableware made from sugarcane fibre and fallen palm leaves. Choose a
-            ready-to-serve pack for your next gathering.
-          </p>
-          <div className="heroActions">
-            <Link href="/packs">
-              Shop packages <ArrowRight size={19} />
-            </Link>
-            <a href="#how-its-made" className="makingLink">
-              How it’s made <ArrowRight size={17} />
-            </a>
-          </div>
-        </div>
-        {featured && (
-          <Link className="heroPick" href={'/pack/' + featured.slug}>
-            <div className="pickPhoto">
-              <ProductPhoto
-                src="/images/real/plate-areca-12in.jpg"
-                name="Areca dinner plate"
-              />
-            </div>
-            <div>
-              <span>Meal party pack</span>
-              <small>
-                {featured.guests.replace('Persons', 'guests')} &nbsp; &middot;
-                &nbsp; {featured.price}
-              </small>
-            </div>
-            <ArrowUpRight size={22} />
-          </Link>
-        )}
-        <Explore3D family="areca-palm-leaf" />
-      </section>
+      <HeroShowcase
+        featured={
+          featured
+            ? {
+                slug: featured.slug,
+                guests: featured.guests,
+                price: featured.price,
+              }
+            : undefined
+        }
+      />
+      <HairlineDraw className="h-px w-full bg-line" />
       <OccasionPicker
         choices={occasions.map((o) => ({
           ...o,
           pack: packs.find((p) => p.occasion === o.slug),
         }))}
       />
+      <HairlineDraw className="h-px w-full bg-line" />
       {pieces.length > 0 && <MaterialJourney pieces={pieces} />}
-      <div className="bespoke" id="custom-pack">
-        <h2>Planning a larger gathering?</h2>
-        <Link href="/build-your-pack">
-          Build a custom pack <ArrowUpRight size={20} />
-        </Link>
-      </div>
+      <HairlineDraw className="h-px w-full bg-line" />
+      <ScrollDepthBand>
+        <Reveal className="bespoke" y={28}>
+          <div id="custom-pack" className="contents">
+            <h2>Planning a larger gathering?</h2>
+            <Link href="/build-your-pack" className="btn btn-primary">
+              Build a custom pack <ArrowUpRight size={20} />
+            </Link>
+          </div>
+        </Reveal>
+      </ScrollDepthBand>
+      <CertificationsStrip />
     </div>
   );
 }

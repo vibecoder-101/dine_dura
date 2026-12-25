@@ -1,100 +1,151 @@
-import { NextRequest, NextResponse } from 'next/server';
+import { writeError } from '@/lib/store';
 import { z } from 'zod';
-import { generateId, withDbTransaction } from '@/lib/store';
+import { guard } from '@/lib/admin-access';
+import { withDbTransaction, generateId } from '@/lib/store';
+import { nextStep, canCancel, collectible } from '@/lib/fulfilment';
+import { settleStock } from '@/lib/stock';
 
-const updateOrderSchema = z.object({
-  status: z
-    .enum([
-      'Pending Payment',
-      'Paid / Confirmed',
-      'Picking',
-      'Packed',
-      'Dispatched',
-      'Delivered',
-      'On Hold',
-      'Cancelled',
-      'Refunded',
-    ])
-    .optional(),
-  trackingRef: z.string().optional(),
-  togglePick: z
-    .object({
-      orderItemId: z.string(),
-      componentSku: z.string(),
-    })
-    .optional(),
-  note: z.string().optional(),
-  actorRole: z
-    .enum(['Super Admin', 'Catalogue Manager', 'Operations Manager', 'Customer Support'])
-    .optional()
-    .default('Operations Manager'),
-});
-
+const version = { updatedAt: z.string() };
+const schema = z.discriminatedUnion('action', [
+  z.object({
+    ...version,
+    action: z.literal('pick'),
+    line: z.string(),
+    sku: z.string(),
+    picked: z.boolean(),
+  }),
+  z.object({
+    ...version,
+    action: z.literal('advance'),
+    tracking: z.string().trim().max(100).optional(),
+  }),
+  z.object({
+    ...version,
+    action: z.literal('cancel'),
+    reason: z.string().trim().min(3).max(180),
+  }),
+  z.object({
+    ...version,
+    action: z.literal('collect'),
+    receipt: z.string().trim().min(3).max(80),
+    amount: z.number().positive(),
+  }),
+]);
 export async function PATCH(
-  req: NextRequest,
-  { params }: { params: Promise<{ id: string }> }
+  req: Request,
+  { params }: { params: Promise<{ id: string }> },
 ) {
+  const denied = await guard(req);
+  if (denied) return denied;
   const { id } = await params;
+  const parsed = schema.safeParse(await req.json().catch(() => null));
+  if (!parsed.success)
+    return Response.json(
+      { error: 'Check your order update and try again.' },
+      { status: 400 },
+    );
+  const input = parsed.data;
   try {
-    const body = await req.json();
-    const parsed = updateOrderSchema.safeParse(body);
-    if (!parsed.success) {
-      return NextResponse.json({ error: 'Invalid order update payload' }, { status: 400 });
-    }
-
-    if (
-      parsed.data.actorRole === 'Customer Support' &&
-      (parsed.data.status === 'Refunded' || parsed.data.status === 'Cancelled')
-    ) {
-      return NextResponse.json(
-        { error: 'Permission denied: Customer Support cannot issue refunds or cancellations.' },
-        { status: 403 }
-      );
-    }
-
-    const result = await withDbTransaction((db) => {
-      const order = db.orders.find((o) => o.id === id || o.orderNumber === id);
-      if (!order) return { ok: false as const, status: 404, error: 'Order not found' };
-
-      const now = new Date().toISOString();
-      if (parsed.data.togglePick) {
-        const line = order.items.find((l) => l.id === parsed.data.togglePick?.orderItemId);
-        const comp = line?.components.find((c) => c.sku === parsed.data.togglePick?.componentSku);
-        if (comp) {
-          comp.picked = !comp.picked;
+    const result = await withDbTransaction(
+      {
+        kind: 'order',
+        id,
+        stock: input.action === 'advance' || input.action === 'cancel',
+      },
+      (db) => {
+        const order = db.orders.find((o) => o.id === id);
+        if (!order || order.updatedAt !== input.updatedAt)
+          return {
+            ok: false,
+            error: 'Order changed. Refresh before continuing.',
+          };
+        const now = new Date(
+          Math.max(Date.now(), Date.parse(order.updatedAt) + 1),
+        ).toISOString();
+        let note = '';
+        switch (input.action) {
+          case 'pick': {
+            const component = order.items
+              .find((l) => l.id === input.line)
+              ?.components.find((c) => c.sku === input.sku);
+            if (!component || order.status !== 'Picking')
+              return {
+                ok: false,
+                error: 'Start picking before checking items.',
+              };
+            component.picked = input.picked;
+            note = (input.picked ? 'Picked ' : 'Unchecked ') + input.sku;
+            break;
+          }
+          case 'advance': {
+            const next = nextStep(order);
+            if (!next) return { ok: false, error: 'Order cannot advance.' };
+            if (
+              next === 'Packed' &&
+              order.items.some((l) => l.components.some((c) => !c.picked))
+            )
+              return {
+                ok: false,
+                error: 'Pick all components before packing.',
+              };
+            if (next === 'Dispatched') {
+              if (!input.tracking)
+                return { ok: false, error: 'Tracking reference required.' };
+              order.trackingRef = input.tracking;
+              if (
+                order.paymentMethod === 'cod' &&
+                order.paymentStatus === 'pending'
+              )
+                settleStock(db, order, 'sale');
+            }
+            order.status = next;
+            note = 'Moved to ' + next;
+            break;
+          }
+          case 'cancel':
+            if (!canCancel(order))
+              return {
+                ok: false,
+                error: 'Only undispatched, unpaid COD orders can be cancelled.',
+              };
+            settleStock(db, order, 'release');
+            order.status = 'Cancelled';
+            note = input.reason;
+            break;
+          case 'collect':
+            if (!collectible(order) || input.amount !== order.totalAmount)
+              return {
+                ok: false,
+                error: 'Check the delivery status and exact amount.',
+              };
+            order.paymentReference = input.receipt;
+            order.paymentStatus = 'paid';
+            note = 'Cash received against ' + input.receipt;
+            break;
         }
-      }
-      if (typeof parsed.data.trackingRef === 'string') {
-        order.trackingRef = parsed.data.trackingRef;
-      }
-      if (parsed.data.status && parsed.data.status !== order.status) {
-        order.status = parsed.data.status;
-        order.statusHistory.push({
-          status: parsed.data.status,
-          timestamp: now,
-          note: parsed.data.note || `Updated to ${parsed.data.status}`,
-          actor: parsed.data.actorRole,
-        });
+        order.updatedAt = now;
+        if (input.action !== 'pick')
+          order.statusHistory.push({
+            status: order.status,
+            timestamp: now,
+            actor: 'Owner',
+            note,
+          });
         db.auditLogs.unshift({
           id: generateId('aud'),
           timestamp: now,
-          actor: parsed.data.actorRole,
-          role: parsed.data.actorRole,
-          action: 'ORDER_STATUS',
+          actor: 'Owner',
+          role: 'Super Admin',
+          action: 'ORDER_' + input.action.toUpperCase(),
           entityType: 'order',
           entityId: order.orderNumber,
-          summary: `Order ${order.orderNumber} moved to "${parsed.data.status}".`,
+          summary: note,
         });
-      }
-      order.updatedAt = now;
-      return { ok: true as const, order };
-    });
-
-    if (!result.ok) {
-      return NextResponse.json({ error: result.error }, { status: result.status });
-    }
-    return NextResponse.json({ order: result.order });
-  } catch {
-    return NextResponse.json({ error: 'Malformed JSON' }, { status: 400 });
+        return { ok: true };
+      },
+    );
+    return Response.json(result, { status: result.ok ? 200 : 409 });
+  } catch (error) {
+    return writeError(error);
   }
 }

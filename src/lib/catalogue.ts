@@ -1,43 +1,41 @@
-﻿import { getAvailableStock } from './domain';
+import { shopMaterial, shopName, soldInPacksOf } from './catalogNames';
+import { customerText } from './customerCopy';
+import { getAvailableStock } from './domain';
 import { readDb } from './store';
+import { studioPiece } from './studio';
 
-export function catalogue() {
-  const db = readDb();
+export async function catalogue() {
+  const db = await readDb();
   return db.products
     .filter((p) => p.active)
     .map((p) => {
       const material = db.materials.find((m) => m.id === p.materialId);
-      const reference =
-        p.category === 'dustbin-liner'
-          ? 'Package reference • Liner not pictured'
-          : p.sku === 'DD-ARE-10-PLT'
-            ? '8 inch plate shown for material reference'
-            : p.category === 'napkin'
-              ? 'Representative napkin photo'
-              : undefined;
+      const paperCutlery = p.sku.endsWith('-PAP');
+      const packOf = soldInPacksOf(p.id);
       return {
         id: p.id,
         slug: p.slug,
         sku: p.sku,
-        name: p.name,
+        name: shopName(p.name),
         category: p.category,
-        size: p.sizeLabel,
+        size: packOf > 1 ? packOf + ' sheets in a pack' : p.sizeLabel,
         capacity: p.capacity,
         compartments: p.compartments,
-        unit: p.unitLabel,
-        price: p.unitPrice,
-        available: getAvailableStock(p),
-        photo: p.realImage || p.image,
-        reference,
-        material: p.sku.endsWith('-PAP')
+        unit: packOf > 1 ? 'pack' : p.unitLabel,
+        /** Stock units (sheets) in one selling unit; 1 for everything else. */
+        packOf,
+        price: p.unitPrice * packOf,
+        available: Math.floor(getAvailableStock(p) / packOf),
+        photo: studioPiece(p.sku) || p.realImage || p.image,
+        material: paperCutlery
           ? 'Paper'
-          : material?.shortName || 'Other',
-        materialSlug: p.sku.endsWith('-PAP') ? undefined : material?.slug,
-        guidance: p.useGuidance,
-        coating: p.coatingNote,
-        disposal: p.disposalNote,
+          : shopMaterial(material?.slug, material?.shortName),
+        materialSlug: paperCutlery ? undefined : material?.slug,
+        guidance: customerText(p.useGuidance),
+        coating: customerText(p.coatingNote),
+        disposal: customerText(p.disposalNote),
         pending: material?.verificationStatus !== 'verified',
       };
     });
 }
-export type PieceInfo = ReturnType<typeof catalogue>[number];
+export type PieceInfo = Awaited<ReturnType<typeof catalogue>>[number];

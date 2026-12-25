@@ -3,8 +3,14 @@
 import { deliveryBox } from '@/lib/packaging';
 import Image from 'next/image';
 import { Gallery } from './PieceDetail';
-import { descriptions, packView, studioPiece } from '@/lib/studio';
-import { stories } from '@/lib/materialStories';
+import {
+  descriptions,
+  packView,
+  settingImage,
+  studioPiece,
+} from '@/lib/studio';
+import { shopLabel, shopName } from '@/lib/catalogNames';
+import type { PublicProduct } from '@/lib/publicProduct';
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import {
@@ -16,13 +22,15 @@ import {
   Check,
 } from 'lucide-react';
 import { useCart } from './CartContext';
+import { customerText } from '@/lib/customerCopy';
 import { formatINR } from '@/lib/domain';
+import { KineticCounter } from './MotionPrimitives';
+import sel from './PackageDetailSelector.module.css';
 import {
   ComputedPackageItem,
   Material,
   PackageTemplate,
   PackageVariant,
-  ProductVariant,
 } from '@/lib/types';
 
 interface EnrichedVariant extends PackageVariant {
@@ -37,7 +45,7 @@ interface EnrichedPackage extends Omit<PackageTemplate, 'variants'> {
   variants: EnrichedVariant[];
 }
 
-interface AddonItem extends ProductVariant {
+interface AddonItem extends PublicProduct {
   availableStock: number;
   material?: Material;
 }
@@ -46,15 +54,23 @@ export function PackageDetailClient({
   pkg,
   addons,
   materials,
+  initialVariantSku,
 }: {
   pkg: EnrichedPackage;
   addons: AddonItem[];
   materials: Material[];
+  initialVariantSku?: string;
 }) {
   const { addItem, pincode, setPincode } = useCart();
 
+  const initialVariant = initialVariantSku
+    ? pkg.variants.find(
+        (v) => v.sku.toLowerCase() === initialVariantSku.toLowerCase()
+      )
+    : undefined;
+
   const [selectedVariantId, setSelectedVariantId] = useState(
-    pkg.variants[0]?.id,
+    initialVariant?.id ?? pkg.variants[0]?.id,
   );
   const [packCount, setPackCount] = useState(1);
   const [addonQty, setAddonQty] = useState<Record<string, number>>({});
@@ -88,14 +104,8 @@ export function PackageDetailClient({
     (b) => b.materialId === 'mat-areca',
   );
   const view = packView(pkg.occasionSlug, selectedVariant.edition);
-  const studio = view
-    ? '/images/atelier/' + view + '.webp'
-    : '/images/editorial/' + pkg.occasionSlug + '.jpg';
+  const setting = view ? settingImage(view) : pkg.studioImage;
   const packaging = deliveryBox(selectedVariant.id);
-  const original =
-    view && !['individual', 'family', 'function'].includes(view)
-      ? '/images/real/pack-' + view + '.jpg'
-      : '';
   // Server-authoritative live quote recalculation whenever variant, pack count or add-ons change
   useEffect(() => {
     const selectedAddons = Object.entries(addonQty)
@@ -134,23 +144,25 @@ export function PackageDetailClient({
     setDeliveryInfo(data);
   };
 
+  const title = shopName(pkg.name);
+
   const handleAddToCart = () => {
     const linerLine = selectedVariant.breakdown.find((b) => b.isLiner);
     addItem({
       lineType: 'package',
       packageVariantId: selectedVariant.id,
       slug: pkg.slug,
-      name: pkg.name,
-      variantLabel: selectedVariant.label,
+      name: title,
+      variantLabel: shopLabel(selectedVariant.label),
       servesCount: selectedVariant.servesCount,
       unitPrice: selectedVariant.basePrice,
       quantity: packCount,
-      image: packaging || studio,
+      image: packaging || setting,
       linerSummary: linerLine
-        ? `${linerLine.quantityPerPack}× ${linerLine.name} included per pack`
-        : 'Dustbin liner included',
+        ? `${linerLine.quantityPerPack}× ${shopName(linerLine.name).toLowerCase()} in each pack`
+        : 'Waste bag included',
       componentsPreview: selectedVariant.breakdown.map((b) => ({
-        name: b.name,
+        name: shopName(b.name),
         qtyPerPack: b.quantityPerPack,
         isLiner: b.isLiner,
       })),
@@ -163,8 +175,8 @@ export function PackageDetailClient({
           addItem({
             lineType: 'addon',
             productVariantId: prod.id,
-            name: prod.name,
-            variantLabel: `Add-on · ${prod.sizeLabel}`,
+            name: shopName(prod.name),
+            variantLabel: `Extra · ${prod.sizeLabel}`,
             unitPrice: prod.unitPrice,
             quantity: qty,
             image: studioPiece(prod.sku) || prod.realImage || prod.image,
@@ -193,7 +205,6 @@ export function PackageDetailClient({
     quoteData?.maxAvailablePacks ?? selectedVariant.maxAvailablePacks;
   const outOfStock = maxPacks <= 0;
 
-  const title = pkg.name.replace(/^DD /, '');
   const totalGuests = packCount * selectedVariant.servesCount;
   const extras = addons.filter((a) =>
     [
@@ -209,9 +220,6 @@ export function PackageDetailClient({
     (sum, a) => sum + a.unitPrice * (addonQty[a.id] || 0),
     0,
   );
-  const model = displayItems
-    .map((i) => addons.find((a) => a.id === i.productVariantId)?.sku)
-    .find((sku) => stories.some((story) => story.sku === sku));
   return (
     <div className="piecesPage">
       <div className="pieceWrap detailWrap">
@@ -222,20 +230,12 @@ export function PackageDetailClient({
         </nav>
         <div className="pieceDetail">
           <Gallery
-            key={packaging || studio}
+            key={packaging || setting}
+            wide
+            name={title}
+            image={setting}
             packaging={packaging}
-            studio={studio}
-            caption={
-              view
-                ? 'AI studio illustration · See exact quantities in pack contents'
-                : 'Occasion inspiration'
-            }
-            p={{
-              name: title,
-              photo: original,
-              sku: model || '',
-              reference: undefined,
-            }}
+            caption="Illustration of one place setting. Napkins and waste bags are not shown."
           />
           <div className="pieceInfo">
             <div className="packEyebrow">
@@ -250,52 +250,281 @@ export function PackageDetailClient({
               <strong>{formatINR(selectedVariant.basePrice)}</strong> per pack
               <span>Excludes GST and delivery</span>
             </div>
-            {pkg.variants.length > 1 && (
-              <div className="pieceChoices">
-                <b>
-                  {pkg.occasionSlug === 'travel'
-                    ? 'Place setting'
-                    : 'Pack size and style'}
-                </b>
-                <div>
-                  {pkg.variants.map((v) => {
-                    const active = selectedVariant.id === v.id;
-                    const label =
-                      pkg.occasionSlug === 'travel'
-                        ? v.edition?.startsWith('3CT')
-                          ? '3-compartment tray'
-                          : 'Round plate & bowl'
-                        : v.label.replace('Persons', 'guests');
-                    return (
-                      <button
-                        key={v.id}
-                        aria-pressed={active}
-                        onClick={() => {
-                          setSelectedVariantId(v.id);
-                          setPackCount(1);
-                          setAddedToast(false);
-                        }}
+            {pkg.variants.length > 1 && (() => {
+              const getStyleInfo = (v: EnrichedVariant) => {
+                const raw = (v.edition || v.label).toLowerCase();
+                if (pkg.occasionSlug === 'travel') {
+                  return raw.includes('circular') || raw.includes('round')
+                    ? {
+                        key: 'circular',
+                        title: 'Round plate and bowl',
+                        subtitle: '10 inch plate, 180 ml bowl',
+                        order: 1,
+                      }
+                    : {
+                        key: '3ct',
+                        title: 'Meal tray',
+                        subtitle: '10 inch, 3 compartments',
+                        order: 0,
+                      };
+                }
+                if (pkg.occasionSlug === 'snacks') {
+                  return raw.includes('elite')
+                    ? {
+                        key: 'elite',
+                        title: 'Elite',
+                        subtitle: 'Areca palm leaf',
+                        order: 1,
+                      }
+                    : {
+                        key: 'classic',
+                        title: 'Classic',
+                        subtitle: 'Sugarcane',
+                        order: 0,
+                      };
+                }
+                if (pkg.occasionSlug === 'meal') {
+                  if (raw.includes('elite'))
+                    return {
+                      key: 'elite',
+                      title: 'Elite',
+                      subtitle: 'Areca palm leaf',
+                      order: 1,
+                    };
+                  if (raw.includes('mixed') || raw.includes('fusion'))
+                    return {
+                      key: 'mixed',
+                      title: 'Mixed',
+                      subtitle: 'Areca and sugarcane',
+                      order: 2,
+                    };
+                  return {
+                    key: 'classic',
+                    title: 'Classic',
+                    subtitle: 'Sugarcane',
+                    order: 0,
+                  };
+                }
+                return {
+                  key: 'standard',
+                  title: v.edition || title,
+                  subtitle: v.materialSummary
+                    .replace(/\s*\(Provisional\)/gi, '')
+                    .split('+')[0]
+                    .trim(),
+                  order: 0,
+                };
+              };
+
+              const styleGroups = new Map<
+                string,
+                {
+                  key: string;
+                  title: string;
+                  subtitle: string;
+                  thumb: string;
+                  order: number;
+                  variants: EnrichedVariant[];
+                }
+              >();
+
+              for (const v of pkg.variants) {
+                const info = getStyleInfo(v);
+                const thumbKey = packView(pkg.occasionSlug, v.edition || v.label);
+                const thumb = thumbKey ? settingImage(thumbKey) : setting;
+                const existing = styleGroups.get(info.key);
+                if (existing) {
+                  existing.variants.push(v);
+                } else {
+                  styleGroups.set(info.key, {
+                    key: info.key,
+                    title: info.title,
+                    subtitle: info.subtitle,
+                    thumb,
+                    order: info.order,
+                    variants: [v],
+                  });
+                }
+              }
+
+              const orderedStyles = [...styleGroups.values()].sort(
+                (a, b) => a.order - b.order,
+              );
+              const hasMultipleStyles = orderedStyles.length > 1;
+              const activeStyleKey = getStyleInfo(selectedVariant).key;
+              const activeStyleGroup =
+                orderedStyles.find((g) => g.key === activeStyleKey) ??
+                orderedStyles[0];
+              const allGuestCounts = [
+                ...new Set(pkg.variants.map((v) => v.servesCount)),
+              ].sort((a, b) => a - b);
+              const hasMultipleSizes = allGuestCounts.length > 1;
+
+              const selectVariant = (next: EnrichedVariant) => {
+                setSelectedVariantId(next.id);
+                setPackCount(1);
+                setAddedToast(false);
+              };
+
+              return (
+                <div className={sel.wrapper}>
+                  {hasMultipleStyles && (
+                    <div className={sel.step}>
+                      <div className={sel.stepHeader}>
+                        <span className={sel.stepLabel}>
+                          <span className={sel.stepNum}>1</span>
+                          Choose a style
+                        </span>
+                        <span className={sel.stepHint}>
+                          {pkg.occasionSlug === 'travel'
+                            ? 'Both serve 4 guests'
+                            : 'Same number of pieces in each'}
+                        </span>
+                      </div>
+                      <div
+                        className={`${sel.styleGrid} ${
+                          orderedStyles.length === 3 ? sel.styleGridThree : ''
+                        }`}
+                        role="radiogroup"
+                        aria-label="Choose pack style"
                       >
-                        {active && <Check size={15} />}
-                        {label}
-                        {!v.maxAvailablePacks ? ' · Sold out' : ''}
-                      </button>
-                    );
-                  })}
+                        {orderedStyles.map((group) => {
+                          const isActive = group.key === activeStyleGroup.key;
+                          const matchingGuest = group.variants.find(
+                            (v) => v.servesCount === selectedVariant.servesCount,
+                          );
+                          const targetVariant =
+                            matchingGuest ??
+                            [...group.variants].sort(
+                              (a, b) => a.servesCount - b.servesCount,
+                            )[0];
+                          return (
+                            <button
+                              key={group.key}
+                              type="button"
+                              role="radio"
+                              aria-checked={isActive}
+                              className={`${sel.styleCard} ${
+                                isActive ? sel.styleCardActive : ''
+                              }`}
+                              onClick={() => selectVariant(targetVariant)}
+                            >
+                              <span className={sel.styleThumb}>
+                                <Image
+                                  src={group.thumb}
+                                  alt=""
+                                  fill
+                                  unoptimized
+                                  sizes="56px"
+                                />
+                              </span>
+                              <span className={sel.styleCopy}>
+                                <strong>{group.title}</strong>
+                                <span>{group.subtitle}</span>
+                              </span>
+                              {isActive && (
+                                <span
+                                  className={sel.checkBadge}
+                                  aria-hidden="true"
+                                >
+                                  <Check size={11} strokeWidth={3} />
+                                </span>
+                              )}
+                            </button>
+                          );
+                        })}
+                      </div>
+                    </div>
+                  )}
+
+                  {hasMultipleSizes && (
+                    <div className={sel.step}>
+                      <div className={sel.stepHeader}>
+                        <span className={sel.stepLabel}>
+                          {hasMultipleStyles && (
+                            <span className={sel.stepNum}>2</span>
+                          )}
+                          Serving size
+                        </span>
+                        <span className={sel.stepHint}>
+                          Price shown per pack
+                        </span>
+                      </div>
+                      <div
+                        className={sel.sizeGrid}
+                        role="radiogroup"
+                        aria-label="Serving size"
+                      >
+                        {allGuestCounts.map((count) => {
+                          const variantForSize = activeStyleGroup.variants.find(
+                            (v) => v.servesCount === count,
+                          );
+                          const isActive =
+                            selectedVariant.servesCount === count &&
+                            Boolean(variantForSize);
+                          const isDisabled = !variantForSize;
+                          const perGuest = variantForSize
+                            ? Math.round(variantForSize.basePrice / count)
+                            : null;
+                          const soldOut =
+                            variantForSize && !variantForSize.maxAvailablePacks;
+                          return (
+                            <button
+                              key={count}
+                              type="button"
+                              role="radio"
+                              disabled={isDisabled}
+                              aria-checked={isActive}
+                              title={
+                                isDisabled
+                                  ? `${count} guests not yet available in ${activeStyleGroup.title}`
+                                  : undefined
+                              }
+                              className={`${sel.sizeCard} ${
+                                isActive ? sel.sizeCardActive : ''
+                              } ${isDisabled ? sel.sizeCardDisabled : ''}`}
+                              onClick={() =>
+                                variantForSize && selectVariant(variantForSize)
+                              }
+                            >
+                              <span className={sel.sizeTopRow}>
+                                <span>{count} guests</span>
+                                {variantForSize && (
+                                  <span className={sel.sizePrice}>
+                                    {formatINR(variantForSize.basePrice)}
+                                  </span>
+                                )}
+                              </span>
+                              <span className={sel.sizeSub}>
+                                {isDisabled
+                                  ? 'Coming soon'
+                                  : soldOut
+                                    ? 'Sold out'
+                                    : `${formatINR(perGuest!)} / guest`}
+                              </span>
+                            </button>
+                          );
+                        })}
+                      </div>
+                    </div>
+                  )}
                 </div>
-              </div>
-            )}
+              );
+            })()}
             {hasAreca && (
               <p className="materialCaution">
-                Botanical identification and food-contact testing are pending
-                for the areca pieces.{' '}
-                <Link href="/materials#areca-palm-leaf">Material notes</Link>
+                Food-contact testing is not yet complete for the areca pieces in
+                this pack.{' '}
+                <Link href="/materials#areca-palm-leaf">
+                  Read the areca safety note
+                </Link>
               </p>
             )}
             <div className="qtyHeader">
               <label htmlFor="qty">Number of packs</label>
               <span>
-                Serves {totalGuests} {totalGuests === 1 ? 'guest' : 'guests'}
+                Serves <KineticCounter value={totalGuests} />{' '}
+                {totalGuests === 1 ? 'guest' : 'guests'}
               </span>
             </div>
             <div className="purchaseRow">
@@ -317,7 +546,7 @@ export function PackageDetailClient({
                 </button>
               </div>
               <button
-                className="buyPiece"
+                className="btn btn-primary btn-lg buyPiece"
                 disabled={
                   outOfStock ||
                   packCount > maxPacks ||
@@ -326,12 +555,18 @@ export function PackageDetailClient({
                 onClick={handleAddToCart}
               >
                 <ShoppingBag size={18} />
-                {outOfStock
-                  ? 'Sold out'
-                  : 'Add to cart · ' +
-                    formatINR(
-                      packCount * selectedVariant.basePrice + extraCost,
-                    )}
+                {outOfStock ? (
+                  'Sold out'
+                ) : (
+                  <>
+                    Add to cart &middot;{' '}
+                    <KineticCounter
+                      value={formatINR(
+                        packCount * selectedVariant.basePrice + extraCost,
+                      )}
+                    />
+                  </>
+                )}
               </button>
             </div>
             <div role="status">
@@ -355,7 +590,6 @@ export function PackageDetailClient({
               </summary>
               {displayItems.map((item) => {
                 const a = addons.find((a) => a.id === item.productVariantId);
-                const tissue = item.productVariantId === 'sku-nap-pkt15';
                 return (
                   <div className="packLine" key={item.productVariantId}>
                     {a && (
@@ -369,15 +603,12 @@ export function PackageDetailClient({
                     )}
                     {a ? (
                       <Link href={'/products/' + a.slug}>
-                        {tissue ? 'Pocket tissues' : item.name}
+                        {shopName(item.name)}
                       </Link>
                     ) : (
-                      item.name
+                      shopName(item.name)
                     )}
-                    <span>
-                      {item.totalQuantity}
-                      {tissue ? ' sheets' : ''}
-                    </span>
+                    <span>{item.totalQuantity}</span>
                   </div>
                 );
               })}
@@ -399,13 +630,13 @@ export function PackageDetailClient({
                 return (
                   <div className="packLine" key={a.id}>
                     <div>
-                      {a.name}
+                      {shopName(a.name)}
                       <br />
                       {formatINR(a.unitPrice)} per {a.unitLabel}
                     </div>
                     <div className="pieceStepper">
                       <button
-                        aria-label={'Remove five ' + a.name}
+                        aria-label={'Remove five of ' + shopName(a.name)}
                         disabled={!qty}
                         onClick={() => adjust(-5)}
                       >
@@ -413,7 +644,7 @@ export function PackageDetailClient({
                       </button>
                       {qty}
                       <button
-                        aria-label={'Add five ' + a.name}
+                        aria-label={'Add five of ' + shopName(a.name)}
                         disabled={qty >= a.availableStock}
                         onClick={() => adjust(5)}
                       >
@@ -464,12 +695,13 @@ export function PackageDetailClient({
                 .filter((m) => displayItems.some((i) => i.materialId === m.id))
                 .map((m) => (
                   <p key={m.id}>
-                    <Link href={'/materials#' + m.slug}>{m.name}</Link>
+                    <Link href={'/materials#' + m.slug}>{shopName(m.name)}</Link>
                     {m.verificationStatus !== 'verified'
-                      ? ' · Review pending'
+                      ? ' · Some details not yet confirmed'
                       : ''}
                     <br />
-                    {m.useGuidance} {m.disposalGuidance}
+                    {customerText(m.useGuidance)}{' '}
+                    {customerText(m.disposalGuidance)}
                   </p>
                 ))}
             </details>

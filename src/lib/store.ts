@@ -1,77 +1,70 @@
-import fs from 'fs';
-import path from 'path';
-import { createSeedState } from './seed-data';
-import { DatabaseState } from './types';
+import { randomUUID } from 'node:crypto';
+export { withDbTransaction, writeError } from './transactions';
+import type { PoolClient } from 'pg';
+import type { DatabaseState, Order } from './types';
+import { database } from './postgres';
 
-const DATA_DIR = path.join(process.cwd(), '.data');
-const DB_FILE = path.join(DATA_DIR, 'dine-dura-db.json');
-
-// Use globalThis singleton to survive Next.js HMR reloads cleanly
-const globalForStore = globalThis as unknown as {
-  __dineDuraDb?: DatabaseState;
-  __dineDuraWriteLock?: Promise<void>;
-};
-
-function ensureDir() {
-  if (!fs.existsSync(DATA_DIR)) {
-    fs.mkdirSync(DATA_DIR, { recursive: true });
-  }
+const tables = {
+  materials: 'materials',
+  products: 'products',
+  complianceDocs: 'compliance_docs',
+  occasions: 'occasions',
+  packages: 'packages',
+  inventoryLedger: 'inventory_ledger',
+  orders: 'orders',
+  quotes: 'quotes',
+  auditLogs: 'audit_logs',
+} satisfies Record<keyof DatabaseState, string>;
+const keys = Object.keys(tables) as (keyof DatabaseState)[];
+const catalogue = keys.filter((k) =>
+  ['materials', 'products', 'complianceDocs', 'occasions', 'packages'].includes(
+    k,
+  ),
+);
+function snapshotQuery(collections: typeof keys) {
+  return (
+    collections
+      .map((k) => {
+        const table = tables[k];
+        const limit = k === 'inventoryLedger' ? 40 : k === 'auditLogs' ? 30 : 0;
+        const query =
+          "SELECT '" + k + "' AS collection,data,position FROM " + table;
+        return limit
+          ? '(' + query + ' ORDER BY position LIMIT ' + limit + ')'
+          : query;
+      })
+      .join(' UNION ALL ') + ' ORDER BY position'
+  );
 }
-
-export function readDb(): DatabaseState {
-  if (globalForStore.__dineDuraDb) {
-    return globalForStore.__dineDuraDb;
-  }
-
-  try {
-    ensureDir();
-    if (fs.existsSync(DB_FILE)) {
-      const raw = fs.readFileSync(DB_FILE, 'utf-8');
-      const parsed = JSON.parse(raw) as DatabaseState;
-      globalForStore.__dineDuraDb = parsed;
-      return parsed;
-    }
-  } catch (err) {
-    console.error('[dine-dura-store] Failed to read DB file, falling back to seed:', err);
-  }
-
-  const seeded = createSeedState();
-  globalForStore.__dineDuraDb = seeded;
-  try {
-    ensureDir();
-    fs.writeFileSync(DB_FILE, JSON.stringify(seeded, null, 2), 'utf-8');
-  } catch {
-    // Read-only filesystem fallback (e.g. serverless preview)
-  }
-  return seeded;
+export async function listRows(k: 'orders' | 'quotes') {
+  const result = await database().query(
+    'SELECT data FROM ' + tables[k] + ' ORDER BY position',
+  );
+  return result.rows.map((row) => row.data);
 }
+async function snapshot(client: Pick<PoolClient, 'query'>, all: boolean) {
+  const result = await client.query(snapshotQuery(all ? keys : catalogue));
+  const state = Object.fromEntries(
+    keys.map((k) => [k, []]),
+  ) as unknown as DatabaseState;
 
-export async function withDbTransaction<T>(fn: (db: DatabaseState) => T | Promise<T>): Promise<T> {
-  const previous = globalForStore.__dineDuraWriteLock ?? Promise.resolve();
-  let release!: () => void;
-  globalForStore.__dineDuraWriteLock = new Promise<void>((res) => {
-    release = res;
-  });
-
-  await previous;
-  try {
-    const db = readDb();
-    const result = await fn(db);
-    globalForStore.__dineDuraDb = db;
-    try {
-      ensureDir();
-      const tmp = `${DB_FILE}.tmp`;
-      fs.writeFileSync(tmp, JSON.stringify(db, null, 2), 'utf-8');
-      fs.renameSync(tmp, DB_FILE);
-    } catch {
-      // Ignore write error in read-only env while preserving memory state
-    }
-    return result;
-  } finally {
-    release();
+  for (const { collection, data } of result.rows) {
+    const k = collection as keyof DatabaseState;
+    const rows: Array<DatabaseState[keyof DatabaseState][number]> = state[k];
+    rows.push(data);
   }
+  return state;
 }
-
-export function generateId(prefix: string): string {
-  return `${prefix}-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 7)}`;
+export async function readDb(all = false) {
+  return snapshot(database(), all);
+}
+export async function findOrder(id: string): Promise<Order | undefined> {
+  const r = await database().query(
+    'SELECT data FROM orders WHERE order_number=$1 OR id=$1',
+    [id],
+  );
+  return r.rows[0]?.data;
+}
+export function generateId(prefix: string) {
+  return prefix + '-' + randomUUID();
 }

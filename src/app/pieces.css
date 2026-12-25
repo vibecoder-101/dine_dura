@@ -1,16 +1,13 @@
 .piecesPage,
 .pieceWrap {
-  background: var(--paper);
-  color: #173728;
+  background: var(--color-paper);
+  color: var(--color-ink);
 }
 .piecesIntro,
-.piecesIntro a,
 .pieceFilters,
 .pieceFilters label,
 .pieceSort,
 .priceRow,
-.priceRow a,
-.priceRow button,
 .pieceCrumbs,
 .photoViews,
 .detailMeta,
@@ -20,15 +17,13 @@
 .qtyHeader,
 .purchaseRow,
 .pieceStepper,
-.buyPiece,
 .pieceDelivery,
 .pieceDelivery label,
 .pieceDelivery > div,
 .pieceInfo summary,
 .pieceInfo dl div,
 .addedPiece,
-.piecePacks a,
-.noPieces button {
+.piecePacks a {
   display: flex;
   align-items: center;
 }
@@ -39,30 +34,24 @@
 .piecesIntro {
   padding-block: clamp(36px, 3.5vw, 74px);
   justify-content: space-between;
-  color: #fffdf4;
+  color: var(--color-cream);
 }
 .piecesIntro h1 {
   line-height: 1.06;
   margin: 12px 0;
 }
 .piecesIntro p {
-  color: #edefdf;
+  color: var(--color-cream);
 }
 .piecesIntro .eyeline {
-  color: #e0ecb7;
-}
-.piecesIntro a,
-.noPieces button {
-  gap: 12px;
-  border-bottom: 1px solid;
-  padding-block: 5px;
+  color: var(--color-lime);
 }
 .pieceWrap {
   padding-bottom: 72px;
 }
 .pieceFilters {
   justify-content: space-between;
-  border-bottom: 1px solid #dcded1;
+  border-bottom: 1px solid var(--color-line);
   gap: 22px;
 }
 .categoryTabs {
@@ -75,23 +64,24 @@
   padding: 26px 0 22px;
   border-bottom: 3px solid transparent;
   white-space: nowrap;
-  font-size: 15px;
-  color: #58655c;
+  font-size: var(--text-base);
+  color: var(--color-muted);
 }
 .categoryTabs button[aria-pressed='true'] {
-  color: var(--pine);
-  border-color: var(--pine);
+  color: var(--color-pine);
+  border-color: var(--color-pine);
   font-weight: 650;
 }
 .pieceFilters label {
-  border: 1px solid #cdd3c6;
-  border-radius: 5px;
-  padding: 10px 14px;
+  border: 1px solid var(--color-line-strong);
+  border-radius: var(--radius-field);
+  min-height: 48px;
+  padding: 0 14px;
   gap: 12px;
-  font-size: 14px;
+  font-size: var(--text-sm);
 }
 .pieceFilters label:focus-within {
-  outline: 2px solid var(--pine);
+  outline: 2px solid var(--color-pine);
 }
 .pieceFilters input {
   width: 155px;
@@ -100,11 +90,11 @@
 .pieceSort {
   padding: 22px 0;
   gap: 24px;
-  font-size: 14px;
+  font-size: var(--text-sm);
 }
 .pieceSort span {
   margin-right: auto;
-  color: #566657;
+  color: var(--color-muted);
 }
 .pieceSort select {
   max-width: 38%;
@@ -119,22 +109,45 @@
 .pieceCard {
   display: flex;
   flex-direction: column;
-  justify-content: space-between;
+  width: 100%;
+}
+.pieceCard > .priceRow {
+  margin-top: auto;
+  padding-top: 12px;
 }
 .pieceTile,
 .largePhoto,
 .photoViews button {
   position: relative;
   overflow: hidden;
-  border-radius: 7px;
-  background: radial-gradient(ellipse at 38% 25%, #f6f3e9, #e6e3d8);
+  border-radius: var(--radius-field);
+  background: var(--color-tile);
 }
-.pieceTile {
-  aspect-ratio: 1.12;
+.pieceSizes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 8px;
+  color: var(--color-muted);
+  font-size: var(--text-sm);
 }
-.pieceCard:nth-child(4n + 2) .pieceTile,
-.pieceCard:nth-child(4n + 3) .pieceTile {
-  background: radial-gradient(ellipse at 38% 25%, #edf0e2, #dce1cf);
+p.pieceSizes {
+  display: block;
+}
+.pieceSizes button {
+  min-height: 34px;
+  padding: 0 11px;
+  border: 1px solid var(--color-line-strong);
+  border-radius: var(--radius-field);
+}
+.pieceSizes button[aria-pressed='true'] {
+  background: var(--color-sage);
+  border-color: var(--color-pine);
+  color: var(--color-pine);
+  font-weight: 600;
+}
+.pieceSizes button:hover {
+  border-color: var(--color-pine);
 }
 .pieceTile .productPhoto {
   transition: transform 0.4s;
@@ -158,24 +171,24 @@
   position: absolute;
   bottom: 8px;
   left: 10px;
-  background: var(--paper);
+  background: var(--color-paper);
   padding: 3px 6px;
-  font-size: 11px;
+  font-size: var(--text-xs);
 }
 .pieceLabel,
 .detailMeta span:first-child {
   display: block;
   letter-spacing: 0.13em;
   text-transform: uppercase;
-  font-size: 11px;
-  color: #516443;
+  font-size: var(--text-xs);
+  color: var(--color-leaf);
   font-weight: 650;
 }
 .pieceLabel {
   margin: 18px 0 6px;
 }
 .pieceCard h2 {
-  font-size: clamp(17px, 1.28vw, 24px);
+  font-size: var(--text-base);
   letter-spacing: -0.03em;
   font-weight: 550;
   line-height: 1.32;
@@ -192,25 +205,12 @@
   margin-top: 10px;
   gap: 6px;
   flex-wrap: wrap;
-  font-size: 13px;
-  color: #57665b;
+  font-size: var(--text-sm);
+  color: var(--color-muted);
 }
 .priceRow b {
-  font-size: 18px;
-  color: var(--pine);
-}
-.priceRow button,
-.priceRow a {
-  gap: 5px;
-  border: 1px solid #bfc9b8;
-  padding: 8px 13px;
-  border-radius: 5px;
-  color: var(--pine);
-  font-weight: 600;
-}
-.priceRow button:hover,
-.priceRow a:hover {
-  background: #e3e8d8;
+  font-size: var(--text-lg);
+  color: var(--color-pine);
 }
 .noPieces {
   padding: 64px 0;
@@ -221,7 +221,7 @@
 .relatedPieces h2,
 .pieceInfo h1 {
   font-family: var(--display);
-  font-size: clamp(36px, 3.5vw, 72px);
+  font-size: var(--text-section);
   line-height: 1.04;
   letter-spacing: -0.018em;
 }
@@ -235,8 +235,8 @@
 .pieceCrumbs {
   padding: 28px 0;
   gap: 10px;
-  font-size: 14px;
-  color: #596959;
+  font-size: var(--text-sm);
+  color: var(--color-muted);
   white-space: nowrap;
 }
 .pieceCrumbs svg {
@@ -263,7 +263,6 @@
 }
 .largePhoto {
   aspect-ratio: 1.08;
-  background: radial-gradient(ellipse at top left, #eef0e4, #dadfcf);
 }
 .largePhoto > button:first-child,
 .photoScale {
@@ -306,60 +305,60 @@
   border: 2px solid transparent;
 }
 .photoViews button[aria-pressed='true'] {
-  border-color: var(--pine);
+  border-color: var(--color-pine);
 }
 .photoViews .productPhoto .piece {
   filter: none;
 }
 .photoViews span {
-  font-size: 13px;
-  color: #516050;
+  font-size: var(--text-sm);
+  color: var(--color-muted);
   margin-left: 5px;
 }
 .pieceInfo {
   padding-top: 6px;
-  font-size: 15px;
+  font-size: var(--text-base);
 }
 .detailMeta span:first-child {
   display: flex;
   gap: 7px;
 }
 .detailMeta span:last-child {
-  font-size: 13px;
+  font-size: var(--text-sm);
   gap: 7px;
 }
 .detailMeta span:last-child:before {
   content: '';
-  background: #628445;
+  background: var(--color-leaf);
   width: 7px;
   height: 7px;
   border-radius: 50%;
 }
 .pieceInfo h1 {
-  font-size: clamp(44px, 4.1vw, 82px);
+  font-size: var(--text-section);
   margin: 15px 0;
 }
 .pieceUse {
   line-height: 1.6;
-  color: #526055;
-  font-size: 16px;
+  color: var(--color-muted);
+  font-size: var(--text-base);
 }
 .unitCost {
   gap: 8px;
   flex-wrap: wrap;
-  color: #576355;
-  border-bottom: 1px solid #daddcf;
+  color: var(--color-muted);
+  border-bottom: 1px solid var(--color-line);
   padding: 20px 0;
-  font-size: 14px;
+  font-size: var(--text-sm);
 }
 .unitCost strong {
   font-weight: 600;
-  font-size: 30px;
-  color: var(--pine);
+  font-size: var(--text-2xl);
+  color: var(--color-pine);
 }
 .unitCost span {
   margin-left: auto;
-  font-size: 12px;
+  font-size: var(--text-xs);
 }
 .pieceChoices,
 .qtyHeader {
@@ -381,30 +380,31 @@
 .pieceChoices a,
 .pieceStepper,
 .pieceDelivery > div {
-  border: 1px solid #ccd2c3;
-  border-radius: 5px;
-  background: #fffef9;
+  border: 1px solid var(--color-line-strong);
+  border-radius: var(--radius-field);
+  background: var(--color-paper);
 }
 .pieceChoices a {
   padding: 11px 17px;
-  font-size: 14px;
+  font-size: var(--text-sm);
 }
 .pieceChoices a[aria-current],
 .pieceChoices a:hover {
-  background: #e7ecde;
-  border-color: var(--pine);
+  background: var(--color-sage);
+  border-color: var(--color-pine);
 }
 .qtyHeader span {
-  font-size: 13px;
-  color: #566657;
+  font-size: var(--text-sm);
+  color: var(--color-muted);
 }
 .purchaseRow {
+  flex-wrap: wrap;
   gap: 14px;
   margin-top: 10px;
 }
-.pieceStepper,
-.buyPiece {
+.pieceStepper {
   height: 54px;
+  border-radius: var(--radius-pill);
 }
 .pieceStepper button {
   height: 100%;
@@ -416,17 +416,9 @@
   font-weight: 600;
 }
 .buyPiece {
-  justify-content: center;
-  gap: 10px;
-  background: var(--pine);
-  color: white;
-  flex: 1;
-  border-radius: 5px;
-  font-weight: 600;
-  font-size: 16px;
-}
-.buyPiece:hover {
-  background: #275638;
+  flex: 1 1 auto;
+  padding-inline: 12px;
+  white-space: nowrap;
 }
 .pieceWrap button:disabled {
   opacity: 0.55;
@@ -436,9 +428,9 @@
 .quantityNote {
   padding: 12px;
   margin-top: 10px;
-  background: #e6ebdd;
+  background: var(--color-sage);
   gap: 8px;
-  font-size: 14px;
+  font-size: var(--text-sm);
 }
 .addedPiece a {
   margin-left: auto;
@@ -458,28 +450,28 @@
   letter-spacing: 0.05em;
 }
 .pieceDelivery button {
-  font-size: 14px;
+  font-size: var(--text-sm);
   font-weight: 600;
   padding: 0 14px;
-  border-left: 1px solid #ccd2c3;
+  border-left: 1px solid var(--color-line);
 }
 .pieceDelivery p {
   width: 100%;
-  font-size: 14px;
+  font-size: var(--text-sm);
 }
 .pieceDelivery p:empty {
   display: none;
 }
 .pieceInfo details {
-  border-top: 1px solid #daddcf;
+  border-top: 1px solid var(--color-line);
 }
 .pieceInfo details:last-child {
-  border-bottom: 1px solid #daddcf;
+  border-bottom: 1px solid var(--color-line);
 }
 .pieceInfo summary {
   cursor: pointer;
   padding: 19px 0;
-  font-size: 17px;
+  font-size: var(--text-lg);
   font-weight: 550;
   list-style: none;
 }
@@ -495,9 +487,9 @@
 .pieceInfo dl,
 .pieceInfo details p {
   margin-bottom: 17px;
-  font-size: 14px;
+  font-size: var(--text-sm);
   line-height: 1.65;
-  color: #515f54;
+  color: var(--color-muted);
 }
 .pieceInfo dl div {
   padding: 4px 0;
@@ -505,7 +497,7 @@
 }
 .pieceInfo dd {
   text-align: right;
-  color: #162f21;
+  color: var(--color-ink);
   font-weight: 500;
 }
 .pieceInfo details a {
@@ -515,7 +507,7 @@
 .piecePacks {
   display: grid;
   grid-template-columns: 1fr 1.6fr;
-  background: #e4e9d9;
+  background: var(--color-sage);
   margin-top: 60px;
   padding: 3.6vw;
   gap: 24px;
@@ -578,32 +570,29 @@
     width: max-content;
   }
   .relatedPieces h2 {
-    font-size: 32px;
+    font-size: var(--text-section);
   }
   .pieceCrumbs {
     padding: 15px 0;
-    font-size: 12px;
+    font-size: var(--text-xs);
   }
 }
 @media (max-width: 560px) {
   .piecesIntro h1 {
-    font-size: 40px;
+    font-size: var(--text-title);
   }
   .piecesIntro p,
   .piecesIntro a {
-    font-size: 14px;
+    font-size: var(--text-sm);
   }
   .pieceSort {
-    font-size: 12px;
+    font-size: var(--text-xs);
     gap: 10px;
     padding: 14px 0;
   }
   .categoryTabs button {
     padding: 18px 0 14px;
-    font-size: 14px;
-  }
-  .pieceTile {
-    aspect-ratio: 1;
+    font-size: var(--text-sm);
   }
   .openPiece {
     width: 26px;
@@ -615,23 +604,18 @@
     width: 16px;
   }
   .pieceLabel {
-    font-size: 10px;
+    font-size: var(--text-xs);
     margin-top: 12px;
   }
   .pieceCard h2 {
-    font-size: 15px;
+    font-size: var(--text-base);
   }
-  .priceRow button,
-  .priceRow a {
+  .priceRow .btn {
     width: 100%;
-    justify-content: center;
-  }
-  .largePhoto {
-    aspect-ratio: 1.18;
   }
   .largePhoto .viewBtn {
     min-height: 36px;
-    font-size: 13px;
+    font-size: var(--text-sm);
     padding: 0 12px;
     right: 12px;
     bottom: 12px;
@@ -641,13 +625,13 @@
     flex-shrink: 0;
   }
   .photoViews span {
-    font-size: 12px;
+    font-size: var(--text-xs);
   }
   .photoViews {
     margin-top: 10px;
   }
   .pieceInfo h1 {
-    font-size: 40px;
+    font-size: var(--text-section);
   }
   .unitCost {
     padding: 12px 0;
@@ -665,12 +649,8 @@
   .pieceStepper input {
     width: 35px;
   }
-  .buyPiece {
-    font-size: 14px;
-    gap: 6px;
-  }
   .pieceDelivery input {
-    width: 85px;
+    width: 124px;
   }
   .pieceDelivery button {
     padding: 0 9px;
@@ -680,10 +660,10 @@
     margin-top: 32px;
   }
   .relatedPieces h2 {
-    font-size: 29px;
+    font-size: var(--text-section);
   }
   .relatedPieces .sectionHeading a {
-    font-size: 12px;
+    font-size: var(--text-xs);
   }
 }
 @media (prefers-reduced-motion: reduce) {

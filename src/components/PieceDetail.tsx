@@ -16,26 +16,30 @@ import {
 } from 'lucide-react';
 import type { PieceInfo } from '@/lib/catalogue';
 import { formatINR, lookupPincode } from '@/lib/domain';
-import { studioPiece } from '@/lib/studio';
+import type { PieceGroup } from '@/lib/pieceGroups';
 import { useCart } from './CartContext';
 import { usePieceCart } from './Catalogue';
-import { Explore3D } from './Explore3D';
+import { AnimatePresence, motion } from 'framer-motion';
+import { EASE_SETTLE } from './MotionPrimitives';
 
 export function Gallery({
-  p,
-  studio = studioPiece(p.sku),
+  name,
+  image,
   caption,
   packaging,
+  wide = false,
 }: {
-  p: Pick<PieceInfo, 'sku' | 'name' | 'photo' | 'reference'>;
-  studio?: string;
-  caption?: string;
+  name: string;
+  image: string;
+  caption: string;
+  /** Box picture, shown first when a pack has one. */
   packaging?: string;
+  /** Pack pictures are 4:3, single pieces are square. */
+  wide?: boolean;
 }) {
-  const [view, setView] = useState<'box' | 'studio' | 'original'>(
-    packaging ? 'box' : 'studio',
+  const [view, setView] = useState<'box' | 'contents'>(
+    packaging ? 'box' : 'contents',
   );
-  const raw = view === 'original';
   const box = view === 'box' && packaging;
   function show(next: typeof view) {
     setView(next);
@@ -44,7 +48,7 @@ export function Gallery({
   const [zoom, setZoom] = useState(false);
   return (
     <div className="pieceGallery">
-      <div className={packaging ? 'largePhoto boxedGallery' : 'largePhoto'}>
+      <div className={wide ? 'largePhoto widePhoto' : 'largePhoto'}>
         <button
           type="button"
           aria-label={zoom ? 'Zoom out photo' : 'Zoom in photo'}
@@ -63,71 +67,53 @@ export function Gallery({
           }}
         >
           <span className="photoScale">
-            <Image
-              fill
-              priority
-              unoptimized
-              src={box || (raw ? p.photo : studio || p.photo)}
-              alt={
-                box
-                  ? 'Dine Dura Travel Pack delivery box for four with meal trays, spoons, forks and napkins'
-                  : p.name
-              }
-              className={raw || packaging ? 'object-contain' : 'object-cover'}
-            />
+            <AnimatePresence mode="wait">
+              <motion.span
+                key={box || image}
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                exit={{ opacity: 0 }}
+                transition={{ duration: 0.28, ease: EASE_SETTLE }}
+                className="absolute inset-0 block"
+              >
+                <Image
+                  fill
+                  priority
+                  unoptimized
+                  src={box || image}
+                  alt={
+                    box
+                      ? `${name} box with the tableware that comes in it`
+                      : name
+                  }
+                  className="object-cover"
+                />
+              </motion.span>
+            </AnimatePresence>
           </span>
           <span className="zoomIcon">{zoom ? <ZoomOut /> : <ZoomIn />}</span>
         </button>
-        <Explore3D sku={p.sku} />
       </div>
       {packaging && (
         <div className="packSwitch">
           <button aria-pressed={!!box} onClick={() => show('box')}>
-            <Image unoptimized src={packaging} width={52} height={35} alt="" />
-            Delivery box
+            <Image unoptimized src={packaging} width={52} height={39} alt="" />
+            Box
           </button>
           <button
-            aria-pressed={view === 'studio'}
-            onClick={() => show('studio')}
+            aria-pressed={view === 'contents'}
+            onClick={() => show('contents')}
           >
-            <Image
-              unoptimized
-              src={studio || p.photo}
-              width={40}
-              height={40}
-              alt=""
-            />
-            Inside the box
+            <Image unoptimized src={image} width={52} height={39} alt="" />
+            One place setting
           </button>
         </div>
       )}
-      <div className="studioCaption">
-        <span>
-          {box
-            ? 'Delivery packaging for the four-person tray edition'
-            : raw
-              ? p.reference || 'Original photo'
-              : caption ||
-                (studio
-                  ? studio.endsWith('.svg')
-                    ? 'Illustration'
-                    : 'AI studio illustration'
-                  : p.reference || 'Product photo')}
-        </span>
-        {!box && studio && !studio.endsWith('.svg') && p.photo && (
-          <button
-            onClick={() => {
-              show(raw ? 'studio' : 'original');
-            }}
-          >
-            {raw
-              ? 'Back to studio view'
-              : p.reference
-                ? 'See reference photo'
-                : 'See original photo'}
-          </button>
-        )}
-      </div>
+      <p className="studioCaption">
+        {box
+          ? 'Illustration. See pack contents for exact quantities.'
+          : caption}
+      </p>
     </div>
   );
 }
@@ -173,13 +159,15 @@ function DeliveryCheck() {
 
 export function PieceDetail({
   piece: p,
-  choices,
+  group,
 }: {
   piece: PieceInfo;
-  choices: PieceInfo[];
+  group: PieceGroup;
 }) {
   const { add, remaining, inCart } = usePieceCart(p);
-  const [amount, setAmount] = useState(String(Math.min(10, remaining)));
+  const [amount, setAmount] = useState(
+    String(Math.min(p.packOf > 1 ? 1 : 10, remaining)),
+  );
   const [added, setAdded] = useState(0);
   const qty = Number(amount);
   const valid = Number.isInteger(qty) && qty >= 1 && qty <= remaining;
@@ -189,7 +177,11 @@ export function PieceDetail({
   }
   return (
     <div className="pieceDetail">
-      <Gallery p={p} />
+      <Gallery
+        name={p.name}
+        image={p.photo}
+        caption="Illustration. The finished product may look slightly different."
+      />
       <div className="pieceInfo">
         <div className="detailMeta">
           <span>
@@ -200,26 +192,29 @@ export function PieceDetail({
         </div>
         <h1>{p.name}</h1>
         <p className="pieceUse">{p.guidance}</p>
+        {p.materialSlug === 'areca-palm-leaf' && (
+          <p className="materialCaution">
+            Food-contact testing is not yet complete for areca pieces.{' '}
+            <Link href="/materials#areca-palm-leaf">
+              Read the areca safety note
+            </Link>
+          </p>
+        )}
         <div className="unitCost">
           <strong>{formatINR(p.price)}</strong> per {p.unit}
           <span>GST and delivery calculated at checkout</span>
         </div>
         <div className="pieceChoices">
-          <b>{p.category === 'cup' ? 'Cup size and style' : 'Size'}</b>
-          {choices.length > 1 ? (
+          <b>{group.choice}</b>
+          {group.options.length > 1 ? (
             <div>
-              {choices.map((c) => (
+              {group.options.map(({ label, piece }) => (
                 <Link
-                  key={c.id}
-                  href={'/products/' + c.slug}
-                  aria-current={p.id === c.id ? 'page' : undefined}
+                  key={piece.id}
+                  href={'/products/' + piece.slug}
+                  aria-current={p.id === piece.id ? 'page' : undefined}
                 >
-                  {c.size}
-                  {c.category === 'cup'
-                    ? c.sku === 'DD-CUP-210-RIP'
-                      ? ' · Ripple'
-                      : ' · Double wall'
-                    : ''}
+                  {label}
                 </Link>
               ))}
             </div>
@@ -263,7 +258,7 @@ export function PieceDetail({
             </button>
           </div>
           <button
-            className="buyPiece"
+            className="btn btn-primary btn-lg buyPiece"
             disabled={!valid}
             onClick={() => {
               add(qty);
@@ -341,10 +336,10 @@ export function PieceDetail({
           </dl>
           {p.pending && !p.coating && (
             <p>
-              Material verification is pending.{' '}
+              Some material details are not yet confirmed.{' '}
               {p.materialSlug && (
                 <Link href={'/materials#' + p.materialSlug}>
-                  Review material notes
+                  Read material notes
                 </Link>
               )}
             </p>

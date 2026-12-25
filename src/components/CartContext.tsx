@@ -1,5 +1,6 @@
 'use client';
 
+import { cartUnit } from '@/lib/catalogNames';
 import React, { createContext, useContext, useEffect, useState } from 'react';
 
 export interface ClientCartItem {
@@ -36,7 +37,7 @@ const PIN_KEY = 'dinedura-pincode-v1';
 
 export function CartProvider({ children }: { children: React.ReactNode }) {
   const [items, setItems] = useState<ClientCartItem[]>([]);
-  const [pincode, setPincodeState] = useState<string>('500033');
+  const [pincode, setPincodeState] = useState<string>('');
   const [hydrated, setHydrated] = useState(false);
 
   useEffect(() => {
@@ -105,7 +106,7 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
 
   const clearCart = () => setItems([]);
 
-  const totalCount = items.reduce((s, x) => s + x.quantity, 0);
+  const totalCount = items.reduce((s, x) => s + x.quantity / cartUnit(x), 0);
   const estimatedSubtotal = items.reduce((s, x) => s + x.unitPrice * x.quantity, 0);
 
   return (

@@ -1,554 +1,831 @@
 'use client';
-
-import React, { useEffect, useState } from 'react';
+import { useState, useEffect, type FormEvent } from 'react';
 import Link from 'next/link';
 import {
-  AlertTriangle,
-  CheckCircle2,
   ClipboardList,
-  FileText,
-  Lock,
+  Wallet,
+  Leaf,
+  Boxes,
   Package,
+  Mail,
+  History,
   RefreshCw,
-  ShieldCheck,
-  Trash2,
-  TrendingUp,
-  Warehouse,
+  LogOut,
+  ArrowUpRight,
+  ChevronRight,
+  Search,
+  Printer,
+  Download,
+  ArrowUpDown,
 } from 'lucide-react';
-import { formatINR } from '@/lib/domain';
-import {
-  AuditLogEntry,
-  ComplianceDocument,
-  CustomQuoteEnquiry,
-  InventoryLedgerEntry,
-  Order,
-  PackageTemplate,
-  PackageVariant,
-  ProductVariant,
-} from '@/lib/types';
+import { DineDuraLogo } from '@/components/Logo';
+import type { DatabaseState, Order, Material } from '@/lib/types';
+import { formatINR as money } from '@/lib/domain';
+import { nextStep, canCancel, collectible } from '@/lib/fulfilment';
+import './admin.css';
 
-type Role = 'Super Admin' | 'Catalogue Manager' | 'Operations Manager' | 'Customer Support';
-
-interface AdminOverviewData {
-  metrics: {
-    totalOrders: number;
-    totalRevenue: number;
-    pendingOrders: number;
-    lowStockCount: number;
-    openQuotes: number;
-    pendingDocs: number;
-  };
+const menu = {
+  Orders: ClipboardList,
+  Payments: Wallet,
+  Materials: Leaf,
+  Inventory: Boxes,
+  Packages: Package,
+  Enquiries: Mail,
+  Activity: History,
+};
+type Tab = keyof typeof menu;
+type Overview = Omit<DatabaseState, 'packages'> & {
   packages: Array<
-    Omit<PackageTemplate, 'variants'> & {
+    Omit<DatabaseState['packages'][number], 'variants'> & {
       variants: Array<
-        PackageVariant & {
+        DatabaseState['packages'][number]['variants'][number] & {
           maxAvailablePacks: number;
-          hasMandatoryLiner: boolean;
-          linerCountTotal: number;
           limitingComponentName?: string;
         }
       >;
     }
   >;
-  products: Array<ProductVariant & { availableStock: number; material?: string }>;
-  orders: Order[];
-  quotes: CustomQuoteEnquiry[];
-  complianceDocs: ComplianceDocument[];
-  inventoryLedger: InventoryLedgerEntry[];
-  auditLogs: AuditLogEntry[];
+  metrics: {
+    pendingOrders: number;
+    totalRevenue: number;
+    lowStockCount: number;
+    openQuotes: number;
+  };
+};
+type Save = (path: string, body: object, method?: string) => Promise<boolean>;
+const when = (time: string) =>
+  new Date(time).toLocaleString('en-IN', {
+    day: 'numeric',
+    month: 'short',
+    year: 'numeric',
+    hour: '2-digit',
+    minute: '2-digit',
+  });
+const fields = (e: FormEvent<HTMLFormElement>) => {
+  e.preventDefault();
+  return Object.fromEntries(new FormData(e.currentTarget));
+};
+const includes = (text: string, q: string) =>
+  text.toLowerCase().includes(q.trim().toLowerCase());
+const payment = (o: Order) =>
+  o.paymentMethod !== 'cod'
+    ? 'Demo · ' + o.paymentStatus
+    : o.status === 'Cancelled'
+      ? 'Cancelled'
+      : o.paymentStatus === 'paid'
+        ? 'Collected'
+        : collectible(o)
+          ? 'Awaiting receipt'
+          : 'Due on delivery';
+
+function OrderDetails({ order: o, save }: { order: Order; save: Save }) {
+  const update = (input: object) =>
+    save('orders/' + o.id, { ...input, updatedAt: o.updatedAt });
+  const next = nextStep(o);
+  const incomplete = o.items.some((l) => l.components.some((c) => !c.picked));
+  const stickerFile =
+    o.orderNumber.replace(/[^a-zA-Z0-9_-]/g, '-') + '-box-sticker.html';
+  return (
+    <div className="dd-detail">
+      <div className="dd-sticker-actions-bar">
+        <span>
+          <strong>Box Sticker</strong> · Ready to print for {o.orderNumber}
+        </span>
+        <div>
+          <a
+            href={'/admin/sticker/' + encodeURIComponent(o.id)}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="dd-sticker-link"
+          >
+            <Printer size={15} /> Print / Save PDF
+          </a>
+          <a
+            href={
+              '/api/admin/orders/' +
+              encodeURIComponent(o.id) +
+              '/sticker?download=1'
+            }
+            download={stickerFile}
+            className="dd-sticker-link dd-sticker-link-primary"
+          >
+            <Download size={15} /> Download ({stickerFile})
+          </a>
+        </div>
+      </div>
+      <div className="dd-pair">
+        <section>
+          <h3>Delivery</h3>
+          {o.customer.name} · {o.customer.phone}
+          <p>{o.customer.email}</p>
+          <p>
+            {[
+              o.delivery.address,
+              o.delivery.landmark,
+              o.delivery.city,
+              o.delivery.state,
+              o.delivery.pincode,
+            ]
+              .filter(Boolean)
+              .join(', ')}
+          </p>
+          {o.trackingRef && <p>Tracking · {o.trackingRef}</p>}
+        </section>
+        <section>
+          <h3>
+            {o.paymentMethod.toUpperCase()} · {payment(o)}
+          </h3>
+          <p>{o.paymentReference || 'No receipt yet'}</p>
+          <p>
+            Items {money(o.subtotal)} · Discount {money(o.discountAmount)} · GST{' '}
+            {money(o.gstAmount)} · Shipping {money(o.shippingFee)}
+          </p>
+          <strong>Total {money(o.totalAmount)}</strong>
+        </section>
+      </div>
+      {o.items.map((l) => (
+        <section key={l.id}>
+          <h3>
+            {l.quantity} × {l.nameSnapshot} · {l.variantLabelSnapshot}
+          </h3>
+          <div className="dd-checks">
+            {l.components.map((c) => (
+              <label key={c.sku}>
+                <input
+                  type="checkbox"
+                  checked={!!c.picked}
+                  disabled={o.status !== 'Picking'}
+                  onChange={(e) =>
+                    update({
+                      action: 'pick',
+                      line: l.id,
+                      sku: c.sku,
+                      picked: e.target.checked,
+                    })
+                  }
+                />
+                {c.quantitySnapshot} × {c.nameSnapshot}
+              </label>
+            ))}
+          </div>
+        </section>
+      ))}
+      {next && (
+        <form onSubmit={(e) => update({ ...fields(e), action: 'advance' })}>
+          {next === 'Dispatched' && (
+            <input
+              name="tracking"
+              placeholder="Tracking reference"
+              aria-label="Tracking reference"
+              required
+              maxLength={100}
+            />
+          )}
+          <button
+            className="dd-primary"
+            disabled={next === 'Packed' && incomplete}
+          >
+            {next === 'Picking'
+              ? 'Start picking'
+              : 'Mark as ' + next.toLowerCase()}
+          </button>
+          {next === 'Packed' && incomplete && (
+            <small>Check each item before packing.</small>
+          )}
+        </form>
+      )}
+      {collectible(o) && (
+        <form
+          onSubmit={(e) => {
+            const f = fields(e);
+            if (
+              confirm(
+                'Record receipt of ' +
+                  money(o.totalAmount) +
+                  ' for ' +
+                  o.orderNumber +
+                  '?',
+              )
+            )
+              update({
+                action: 'collect',
+                receipt: f.receipt,
+                amount: Number(f.amount),
+              });
+          }}
+        >
+          <input
+            type="number"
+            required
+            name="amount"
+            placeholder="Cash received (₹)"
+            aria-label="Cash received"
+            step="0.01"
+          />
+          <input
+            required
+            minLength={3}
+            name="receipt"
+            placeholder="Receipt reference"
+            aria-label="Receipt reference"
+          />
+          <button className="dd-primary">Record cash received</button>
+        </form>
+      )}
+      {canCancel(o) && (
+        <details>
+          <summary>Cancel order</summary>
+          <form
+            onSubmit={(e) => {
+              const f = fields(e);
+              if (confirm('Cancel this order and release its reserved stock?'))
+                update({ action: 'cancel', ...f });
+            }}
+          >
+            <input
+              name="reason"
+              minLength={3}
+              required
+              placeholder="Reason for cancellation"
+            />
+            <button>Cancel and release stock</button>
+          </form>
+        </details>
+      )}
+      <details>
+        <summary>Order history</summary>
+        {o.statusHistory.map((h, i) => (
+          <p key={i}>
+            {when(h.timestamp)} · {h.status} · {h.note}
+          </p>
+        ))}
+      </details>
+    </div>
+  );
+}
+const editFields = {
+  name: 'Material name',
+  shortName: 'Short name',
+  tagline: 'Tagline',
+  description: 'Description',
+  sourceStory: 'Origin',
+  useGuidance: 'Use guidance',
+  disposalGuidance: 'Disposal instructions',
+};
+function MaterialEditor({ m, save }: { m: Material; save: Save }) {
+  return (
+    <form
+      className="dd-edit"
+      onSubmit={(e) => save('materials', { id: m.id, ...fields(e) })}
+    >
+      {(Object.keys(editFields) as (keyof typeof editFields)[]).map((k, i) => (
+        <label key={k}>
+          {editFields[k]}
+          {i < 3 ? (
+            <input
+              name={k}
+              defaultValue={m[k]}
+              required
+              maxLength={[100, 60, 180][i]}
+            />
+          ) : (
+            <textarea
+              name={k}
+              defaultValue={m[k]}
+              required
+              rows={3}
+              maxLength={2500}
+            />
+          )}
+        </label>
+      ))}
+      <button className="dd-primary">Save material</button>
+      <Link href={'/materials#' + m.slug}>View on site ↗</Link>
+    </form>
+  );
+}
+async function load(signal?: AbortSignal) {
+  const res = await fetch('/api/admin/overview', {
+    cache: 'no-store',
+    signal,
+  });
+  if (res.status === 401) {
+    return null;
+  }
+  if (!res.ok) throw Error('Could not load the workspace.');
+  return (await res.json()) as Overview;
 }
 
-export default function AdminConsolePage() {
-  const [data, setData] = useState<AdminOverviewData | null>(null);
-  const [tab, setTab] = useState<'orders' | 'packages' | 'inventory' | 'compliance' | 'quotes' | 'audit'>('orders');
-  const [role, setRole] = useState<Role>('Super Admin');
-  const [toast, setToast] = useState<{ type: 'ok' | 'err'; msg: string } | null>(null);
-  const [stockDelta, setStockDelta] = useState<Record<string, number>>({});
-
-  const flash = (type: 'ok' | 'err', msg: string) => {
-    setToast({ type, msg });
-    setTimeout(() => setToast(null), 5000);
-  };
-
-  const load = async () => {
-    const res = await fetch('/api/admin/overview');
-    const json = await res.json();
-    setData(json);
-  };
-
+export default function Admin() {
+  const [data, setData] = useState<Overview | null>();
+  const [tab, setTab] = useState<Tab>('Orders');
+  const [q, search] = useState('');
+  const [filter, setFilter] = useState('All');
+  const [orderSort, setOrderSort] = useState<'asc' | 'desc'>('asc');
+  const [busy, setBusy] = useState(false);
+  const [message, notify] = useState('');
+  const [error, fail] = useState('');
   useEffect(() => {
-    load();
+    const controller = new AbortController();
+    load(controller.signal)
+      .then((d) => {
+        if (!controller.signal.aborted) setData(d);
+      })
+      .catch(() => {
+        if (!controller.signal.aborted) {
+          setData(null);
+          fail('Could not load the workspace.');
+        }
+      });
+    return () => controller.abort();
   }, []);
-
-  const updateOrderStatus = async (orderId: string, status: string) => {
-    const res = await fetch(`/api/admin/orders/${orderId}`, {
-      method: 'PATCH',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ status, actorRole: role }),
-    });
-    const json = await res.json();
-    if (!res.ok) return flash('err', json.error || 'Action denied');
-    flash('ok', `Order updated to "${status}".`);
-    load();
-  };
-
-  const togglePickItem = async (orderId: string, orderItemId: string, componentSku: string) => {
-    const res = await fetch(`/api/admin/orders/${orderId}`, {
-      method: 'PATCH',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ togglePick: { orderItemId, componentSku }, actorRole: role }),
-    });
-    if (!res.ok) return flash('err', 'Could not update pick state.');
-    load();
-  };
-
-  const adjustInventory = async (productVariantId: string, delta: number, reason: string) => {
-    const res = await fetch('/api/admin/inventory', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        productVariantId,
-        quantityDelta: delta,
-        movementType: delta > 0 ? 'purchase' : 'adjustment',
-        reason,
-        actorRole: role,
-      }),
-    });
-    const json = await res.json();
-    if (!res.ok) return flash('err', json.error || 'Stock adjustment failed');
-    flash('ok', `Stock adjusted for ${json.product.sku}. Package availabilities recalculated.`);
-    load();
-  };
-
-  const testPublishWithoutLiner = async (pkgId: string, variant: PackageVariant) => {
-    const strippedItems = variant.items.filter(
-      (i) => !i.productVariantId.includes('lin-')
-    );
-    const res = await fetch('/api/admin/packages', {
-      method: 'PATCH',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        packageId: pkgId,
-        variantId: variant.id,
-        publishStatus: 'published',
-        items: strippedItems,
-        actorRole: role,
-      }),
-    });
-    const json = await res.json();
-    if (!res.ok) {
-      flash('err', `Guardrail Active (HTTP ${res.status}): ${json.error}`);
-    } else {
-      flash('ok', 'Published unexpectedly.');
+  const save: Save = async (path, body, method = 'PATCH') => {
+    if (busy) return false;
+    setBusy(true);
+    fail('');
+    notify('');
+    try {
+      if (path) {
+        const response = await fetch('/api/admin/' + path, {
+          method,
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(body),
+        });
+        if (!response.ok) {
+          if (response.status === 401) setData(null);
+          throw Error(
+            (await response.json().catch(() => null))?.error ||
+              'Unable to save changes.',
+          );
+        }
+        if (path === 'session' && method === 'DELETE') {
+          setData(null);
+          search('');
+          setTab('Orders');
+          setFilter('All');
+          return true;
+        }
+      }
+      setData(await load());
+      if (path && path !== 'session') notify('Changes saved');
+      return true;
+    } catch (e) {
+      fail(e instanceof Error ? e.message : 'Connection failed.');
+      return false;
+    } finally {
+      setBusy(false);
     }
   };
-
-  const updatePackagePrice = async (pkgId: string, variantId: string, basePrice: number) => {
-    const res = await fetch('/api/admin/packages', {
-      method: 'PATCH',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ packageId: pkgId, variantId, basePrice, actorRole: role }),
-    });
-    const json = await res.json();
-    if (!res.ok) return flash('err', json.error || 'Update denied');
-    flash('ok', `Price updated to ${formatINR(basePrice)}. Existing order snapshots remain frozen.`);
-    load();
-  };
-
-  if (!data) {
+  function open(t: Tab) {
+    setTab(t);
+    search('');
+    setFilter('All');
+    notify('');
+    fail('');
+  }
+  if (!data)
     return (
-      <div className="min-h-screen bg-[#F6F0E4] p-12 text-center text-sm text-[#5A6358]">
-        Loading DINE DURA Operations Console…
+      <div className="dd-admin dd-login">
+        <section>
+          <DineDuraLogo variant="dark" />
+          <h1>Store administration</h1>
+          {data === undefined ? (
+            'Opening workspace…'
+          ) : (
+            <form onSubmit={(e) => save('session', fields(e), 'POST')}>
+              <label>
+                Owner access key
+                <input
+                  autoComplete="current-password"
+                  type="password"
+                  name="key"
+                  required
+                />
+              </label>
+              <button className="dd-primary" disabled={busy}>
+                Sign in
+              </button>
+              {error && <p role="alert">{error}</p>}
+            </form>
+          )}
+          <Link href="/">Return to store ↗</Link>
+        </section>
       </div>
     );
-  }
-
+  const { metrics: m } = data;
+  const orders = data.orders
+    .filter(
+      (o) =>
+        includes(
+          [
+            o.orderNumber,
+            o.customer.name,
+            o.customer.phone,
+            o.trackingRef,
+            o.paymentReference,
+            o.paymentMethod,
+            o.status,
+            payment(o),
+          ].join(' '),
+          q,
+        ) &&
+        (filter === 'All' ||
+          (tab === 'Orders' ? o.status : payment(o)) === filter),
+    )
+    .sort((a, b) => {
+      const cmp = a.orderNumber.localeCompare(b.orderNumber, undefined, {
+        numeric: true,
+        sensitivity: 'base',
+      });
+      return orderSort === 'asc' ? cmp : -cmp;
+    });
+  const filters = Array.from(
+    new Set(data.orders.map((o) => (tab === 'Orders' ? o.status : payment(o)))),
+  );
   return (
-    <div className="bg-[#F6F0E4] min-h-screen pb-20">
-      {/* Admin Top Header */}
-      <div className="w-full bg-[#0E1812] text-[#FBF9F5] py-8 border-b border-white/10">
-        <div className="w-full px-5 sm:px-8 lg:px-12 xl:px-16 flex flex-col md:flex-row md:items-center justify-between gap-4">
-          <div>
-            <span className="inline-flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-[0.2em] text-[#CFE84F]">
-              <ShieldCheck className="w-3.5 h-3.5" /> Back-Office Operations & Compliance
-            </span>
-            <h1 className="font-display text-3xl mt-1">DINE DURA Admin Console</h1>
-          </div>
-
-          <div className="flex flex-wrap items-center gap-3">
-            <div className="flex items-center gap-2 bg-white/10 rounded-full px-3.5 py-1.5 text-xs">
-              <span className="text-[#C5D0BE]">Active Role:</span>
-              <select
-                value={role}
-                onChange={(e) => setRole(e.target.value as Role)}
-                className="bg-transparent font-bold text-[#CFE84F] focus:outline-none cursor-pointer"
-              >
-                <option className="text-black" value="Super Admin">Super Admin</option>
-                <option className="text-black" value="Catalogue Manager">Catalogue Manager</option>
-                <option className="text-black" value="Operations Manager">Operations Manager</option>
-                <option className="text-black" value="Customer Support">Customer Support (Restricted)</option>
-              </select>
-            </div>
-            <button
-              type="button"
-              onClick={load}
-              className="inline-flex items-center gap-1.5 rounded-full border border-white/25 px-3.5 py-1.5 text-xs font-medium hover:bg-white/10"
-            >
-              <RefreshCw className="w-3.5 h-3.5" /> Refresh
-            </button>
-          </div>
-        </div>
-      </div>
-
-      <div className="w-full px-5 sm:px-8 lg:px-12 xl:px-16 mt-6 space-y-6">
-        {toast && (
-          <div
-            className={`rounded-2xl px-4 py-3 text-xs font-semibold flex items-center gap-2 border shadow-sm ${
-              toast.type === 'ok'
-                ? 'bg-[#EAF1E7] border-[#B6CCB0] text-[#173A24]'
-                : 'bg-red-50 border-red-200 text-red-900'
-            }`}
-          >
-            {toast.type === 'ok' ? <CheckCircle2 className="w-4 h-4 shrink-0" /> : <AlertTriangle className="w-4 h-4 shrink-0" />}
-            <span>{toast.msg}</span>
-          </div>
-        )}
-
-        {/* KPIs */}
-        <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-3.5">
-          {[
-            { label: 'Total Orders', val: data.metrics.totalOrders, icon: ClipboardList },
-            { label: 'Verified Revenue', val: formatINR(data.metrics.totalRevenue), icon: TrendingUp },
-            { label: 'Fulfilment Queue', val: data.metrics.pendingOrders, icon: Package },
-            { label: 'Low Stock SKUs', val: data.metrics.lowStockCount, icon: Warehouse },
-            { label: 'Open Bulk Quotes', val: data.metrics.openQuotes, icon: Trash2 },
-            { label: 'Pending Docs', val: data.metrics.pendingDocs, icon: FileText },
-          ].map((k) => {
-            const Icon = k.icon;
+    <div className="dd-admin dd-shell">
+      <aside>
+        <Link href="/">
+          <DineDuraLogo />
+        </Link>
+        <nav>
+          {(Object.keys(menu) as Tab[]).map((t) => {
+            const Icon = menu[t];
             return (
-              <div key={k.label} className="rounded-2xl bg-white border border-[#E6DFD2] p-4 shadow-sm">
-                <Icon className="w-4 h-4 text-[#24532E] mb-2" />
-                <div className="text-xl font-bold text-[#173A24]">{k.val}</div>
-                <div className="text-[11px] text-[#5A6358] mt-0.5">{k.label}</div>
-              </div>
+              <button
+                key={t}
+                aria-current={t === tab ? 'page' : undefined}
+                onClick={() => open(t)}
+              >
+                <Icon size={18} />
+                {t}
+              </button>
             );
           })}
-        </div>
-
-        {/* Tabs */}
-        <div className="flex items-center gap-2 overflow-x-auto no-scrollbar">
-          {[
-            { id: 'orders', label: 'Orders & Pick/Pack' },
-            { id: 'packages', label: 'Package Builder & Rules' },
-            { id: 'inventory', label: 'SKU Inventory Ledger' },
-            { id: 'compliance', label: 'Material & Compliance' },
-            { id: 'quotes', label: `Bulk Quotes (${data.quotes.length})` },
-            { id: 'audit', label: 'Audit Trail' },
-          ].map((t) => (
+        </nav>
+        <Link href="/">
+          View store <ArrowUpRight size={16} />
+        </Link>
+      </aside>
+      <div className="dd-main">
+        <header>
+          <div>
+            <small>Dine Dura / Operations</small>
+            <h1>{tab}</h1>
+          </div>
+          <div>
             <button
-              key={t.id}
-              type="button"
-              onClick={() => setTab(t.id as typeof tab)}
-              className={`shrink-0 rounded-full px-4 py-2 text-xs font-bold transition ${
-                tab === t.id
-                  ? 'bg-[#173A24] text-white'
-                  : 'bg-white border border-[#DFD7C8] text-[#1F271E]'
-              }`}
+              disabled={busy}
+              onClick={() => save('', {})}
+              aria-label="Refresh data"
             >
-              {t.label}
+              <RefreshCw size={16} />
             </button>
-          ))}
-        </div>
-
-        {/* ORDERS & PICK/PACK CHECKLIST */}
-        {tab === 'orders' && (
-          <div className="space-y-4">
-            {data.orders.map((ord) => (
-              <div key={ord.id} className="rounded-3xl bg-white border border-[#E6DFD2] p-5 shadow-sm space-y-4">
-                <div className="flex flex-wrap items-center justify-between gap-3">
-                  <div>
-                    <div className="flex items-center gap-2">
-                      <Link href={`/orders/${ord.id}`} className="font-bold text-base text-[#173A24] hover:underline">
-                        {ord.orderNumber}
-                      </Link>
-                      <span className="rounded-full bg-[#EAF1E7] text-[#173A24] text-[10px] font-bold px-2.5 py-0.5">
-                        {ord.status}
-                      </span>
-                      <span className="rounded-full bg-stone-100 text-stone-700 text-[10px] font-bold px-2 py-0.5 uppercase">
-                        {ord.paymentStatus}
-                      </span>
-                    </div>
-                    <div className="text-xs text-[#5A6358] mt-1">
-                      {ord.customer.name} · {ord.customer.phone} · {ord.delivery.city} ({ord.delivery.pincode}) ·{' '}
-                      <strong>{formatINR(ord.totalAmount)}</strong>
-                    </div>
-                  </div>
-                  <div className="flex flex-wrap gap-1.5">
-                    {['Paid / Confirmed', 'Picking', 'Packed', 'Dispatched', 'Delivered', 'Refunded'].map((st) => (
-                      <button
-                        key={st}
-                        type="button"
-                        onClick={() => updateOrderStatus(ord.id, st)}
-                        className={`rounded-full px-3 py-1 text-[10px] font-bold border transition ${
-                          ord.status === st
-                            ? 'bg-[#173A24] text-white border-[#173A24]'
-                            : 'bg-[#FAF8F4] text-[#3B443A] border-[#DFD7C8] hover:border-[#173A24]'
-                        }`}
-                      >
-                        {st}
-                      </button>
-                    ))}
-                  </div>
-                </div>
-
-                {/* Pick/Pack Checklist expanded from immutable snapshot */}
-                {ord.items.map((line) => (
-                  <div key={line.id} className="rounded-2xl bg-[#FAF7F1] border border-[#ECE6DA] p-4">
-                    <div className="text-xs font-bold text-[#173A24] mb-2">
-                      Pick List Snapshot: {line.quantity}× {line.nameSnapshot} ({line.variantLabelSnapshot})
-                    </div>
-                    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2">
-                      {line.components.map((comp) => (
-                        <button
-                          key={comp.sku}
-                          type="button"
-                          onClick={() => togglePickItem(ord.id, line.id, comp.sku)}
-                          className={`text-left rounded-xl px-3 py-2 text-xs border flex items-center justify-between gap-2 transition ${
-                            comp.picked
-                              ? 'bg-emerald-50 border-emerald-300 text-emerald-950'
-                              : comp.isLiner
-                              ? 'bg-[#F5EDE1] border-[#D8BFA0] text-[#70401F]'
-                              : 'bg-white border-[#E5DED0] text-[#1F271E]'
-                          }`}
-                        >
-                          <span className="flex items-center gap-1.5 min-w-0">
-                            <input type="checkbox" readOnly checked={!!comp.picked} className="accent-[#173A24]" />
-                            <span className="truncate font-medium">
-                              {comp.isLiner ? 'LINER: ' : ''}
-                              {comp.nameSnapshot}
-                            </span>
-                          </span>
-                          <span className="font-bold shrink-0">×{comp.quantitySnapshot}</span>
-                        </button>
-                      ))}
-                    </div>
-                  </div>
-                ))}
-              </div>
-            ))}
+            <button
+              disabled={busy}
+              onClick={() => save('session', {}, 'DELETE')}
+            >
+              <LogOut size={16} />
+              Sign out
+            </button>
           </div>
-        )}
-
-        {/* PACKAGE BUILDER & MANDATORY LINER PUBLISH GUARD */}
-        {tab === 'packages' && (
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
-            {data.packages.map((pkg) => (
-              <div key={pkg.id} className="rounded-3xl bg-white border border-[#E6DFD2] p-5 shadow-sm space-y-4">
-                <div className="flex items-center justify-between">
-                  <div>
-                    <span className="text-[10px] font-bold uppercase tracking-wider text-[#24532E]">{pkg.badgeText}</span>
-                    <h2 className="font-display text-2xl text-[#173A24]">{pkg.name}</h2>
-                  </div>
-                  <span className="rounded-full bg-emerald-100 text-emerald-900 px-3 py-1 text-[10px] font-bold uppercase">
-                    {pkg.publishStatus}
-                  </span>
-                </div>
-
-                <div className="space-y-3">
-                  {pkg.variants.map((v) => (
-                    <div key={v.id} className="rounded-2xl bg-[#FAF7F1] border border-[#ECE6DA] p-4 space-y-2 text-xs">
-                      <div className="flex items-center justify-between gap-2">
-                        <span className="font-bold text-[#173A24]">{v.label}</span>
-                        <span className="font-bold text-[#24532E]">{formatINR(v.basePrice)}</span>
-                      </div>
-                      <div className="flex flex-wrap gap-2 text-[11px] text-[#5A6358]">
-                        <span>Stock ready: <strong>{v.maxAvailablePacks} packs</strong></span>
-                        <span>·</span>
-                        <span className="inline-flex items-center gap-1 text-[#70401F] font-semibold">
-                          <Lock className="w-3 h-3" /> {v.linerCountTotal} liner(s) locked
-                        </span>
-                      </div>
-                      {v.limitingComponentName && (
-                        <div className="text-[10px] text-[#758073]">
-                          Bottleneck SKU: {v.limitingComponentName}
-                        </div>
+        </header>
+        {tab === 'Payments' ? (
+          <div className="dd-stats">
+            {['Due on delivery', 'Awaiting receipt', 'Collected', 'Demo'].map(
+              (group) => {
+                const matches = data.orders.filter((o) =>
+                  payment(o).startsWith(group),
+                );
+                return (
+                  <button
+                    key={group}
+                    onClick={() => {
+                      search(group === 'Demo' ? 'Demo' : '');
+                      setFilter(group === 'Demo' ? 'All' : group);
+                    }}
+                  >
+                    <span>{group}</span>
+                    <strong>
+                      {money(
+                        matches.reduce((acc, o) => acc + o.totalAmount, 0),
                       )}
-                      <div className="pt-2 flex flex-wrap gap-2">
-                        <button
-                          type="button"
-                          onClick={() => updatePackagePrice(pkg.id, v.id, v.basePrice + 10)}
-                          className="rounded-full border border-[#173A24] px-3 py-1 text-[10px] font-bold text-[#173A24] hover:bg-[#EAF1E7]"
-                        >
-                          Test Price +₹10
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => testPublishWithoutLiner(pkg.id, v)}
-                          className="rounded-full border border-red-300 bg-red-50 px-3 py-1 text-[10px] font-bold text-red-900 hover:bg-red-100"
-                        >
-                          Test Publish w/o Liner
-                        </button>
-                      </div>
-                    </div>
-                  ))}
-                </div>
-              </div>
-            ))}
-          </div>
-        )}
-
-        {/* INVENTORY LEDGER */}
-        {tab === 'inventory' && (
-          <div className="space-y-6">
-            <div className="rounded-3xl bg-white border border-[#E6DFD2] p-6 shadow-sm overflow-x-auto">
-              <h2 className="font-display text-2xl text-[#173A24] mb-4">Warehouse SKU Stock (Live Bottleneck Engine)</h2>
-              <table className="w-full text-left text-xs">
-                <thead>
-                  <tr className="border-b border-[#E5DED0] text-[#5A6358] text-[10px] uppercase tracking-wider">
-                    <th className="py-2 pr-3">SKU</th>
-                    <th className="py-2 pr-3">Product</th>
-                    <th className="py-2 pr-3">On Hand</th>
-                    <th className="py-2 pr-3">Reserved</th>
-                    <th className="py-2 pr-3">Available</th>
-                    <th className="py-2">Adjust Stock</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-[#F1ECE2]">
-                  {data.products.map((p) => {
-                    const low = p.availableStock <= p.reorderThreshold;
-                    return (
-                      <tr key={p.id}>
-                        <td className="py-2.5 pr-3 font-mono font-semibold text-[#173A24]">{p.sku}</td>
-                        <td className="py-2.5 pr-3 font-medium">
-                          {p.name}
-                          {p.category === 'dustbin-liner' && (
-                            <span className="ml-2 rounded-full bg-[#70401F] text-white text-[9px] px-2 py-0.5 font-bold">
-                              LINER
-                            </span>
-                          )}
-                        </td>
-                        <td className="py-2.5 pr-3">{p.stock}</td>
-                        <td className="py-2.5 pr-3 text-[#70401F]">{p.reservedStock}</td>
-                        <td className={`py-2.5 pr-3 font-bold ${low ? 'text-red-700' : 'text-emerald-800'}`}>
-                          {p.availableStock}
-                        </td>
-                        <td className="py-2.5 flex items-center gap-1.5">
-                          <input
-                            type="number"
-                            value={stockDelta[p.id] ?? 50}
-                            onChange={(e) => setStockDelta((s) => ({ ...s, [p.id]: Number(e.target.value) }))}
-                            className="w-16 rounded-lg border border-[#D7CFC0] px-2 py-1 text-xs"
-                          />
-                          <button
-                            type="button"
-                            onClick={() => adjustInventory(p.id, stockDelta[p.id] ?? 50, 'Manual warehouse restock')}
-                            className="rounded-full bg-[#173A24] text-white px-3 py-1 text-[10px] font-bold"
-                          >
-                            Apply
-                          </button>
-                          <button
-                            type="button"
-                            onClick={() => adjustInventory(p.id, -p.stock, 'Simulate zero-stock test')}
-                            className="rounded-full border border-red-200 text-red-800 px-2.5 py-1 text-[10px] font-semibold"
-                          >
-                            Zero
-                          </button>
-                        </td>
-                      </tr>
-                    );
-                  })}
-                </tbody>
-              </table>
-            </div>
-
-            <div className="rounded-3xl bg-white border border-[#E6DFD2] p-6 shadow-sm">
-              <h3 className="font-bold text-sm text-[#173A24] mb-3">Recent Ledger Movements</h3>
-              <div className="space-y-2 text-xs">
-                {data.inventoryLedger.slice(0, 12).map((l) => (
-                  <div key={l.id} className="flex flex-wrap items-center justify-between gap-2 py-2 border-b border-[#F2ECE2]">
-                    <div>
-                      <span className="font-mono font-bold text-[#173A24]">{l.sku}</span>{' '}
-                      <span className="rounded-full bg-stone-100 px-2 py-0.5 text-[10px] uppercase font-semibold">{l.movementType}</span>{' '}
-                      <span className="text-[#5A6358]">{l.reason} ({l.reference})</span>
-                    </div>
-                    <div className={`font-bold ${l.quantityDelta >= 0 ? 'text-emerald-700' : 'text-[#70401F]'}`}>
-                      {l.quantityDelta > 0 ? `+${l.quantityDelta}` : l.quantityDelta}
-                    </div>
-                  </div>
-                ))}
-              </div>
-            </div>
-          </div>
-        )}
-
-        {/* COMPLIANCE */}
-        {tab === 'compliance' && (
-          <div className="rounded-3xl bg-white border border-[#E6DFD2] p-6 shadow-sm space-y-4">
-            <h2 className="font-display text-2xl text-[#173A24]">Material Evidence & Approval Queue</h2>
-            <div className="space-y-3">
-              {data.complianceDocs.map((doc) => (
-                <div key={doc.id} className="rounded-2xl bg-[#FAF7F1] border border-[#ECE6DA] p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs">
-                  <div>
-                    <div className="flex items-center gap-2">
-                      <span className="font-mono font-bold text-[#173A24]">{doc.sku}</span>
-                      <span className="font-bold">{doc.title}</span>
-                    </div>
-                    <p className="text-[#5A6358] mt-1">{doc.notes}</p>
-                    <p className="text-[11px] text-[#758073] mt-0.5">
-                      Issuer: {doc.issuer} · Report: {doc.reportNo} · Reviewer: {doc.reviewer}
-                    </p>
-                  </div>
-                  <span className={`rounded-full px-3 py-1 text-[10px] font-bold uppercase shrink-0 ${doc.status === 'verified' ? 'bg-emerald-100 text-emerald-900' : 'bg-amber-100 text-amber-900'}`}>
-                    {doc.status}
-                  </span>
-                </div>
-              ))}
-            </div>
-          </div>
-        )}
-
-        {/* BULK QUOTES */}
-        {tab === 'quotes' && (
-          <div className="rounded-3xl bg-white border border-[#E6DFD2] p-6 shadow-sm">
-            <h2 className="font-display text-2xl text-[#173A24] mb-4">Custom & Bulk Event Enquiries</h2>
-            {data.quotes.length === 0 ? (
-              <p className="text-sm text-[#5A6358]">
-                No custom quote enquiries yet. Submit one from <Link href="/build-your-pack" className="underline text-[#24532E]">Build Your Own Pack</Link>.
-              </p>
-            ) : (
-              <div className="space-y-3">
-                {data.quotes.map((q) => (
-                  <div key={q.id} className="rounded-2xl bg-[#FAF7F1] border border-[#ECE6DA] p-4 text-xs space-y-1">
-                    <div className="flex justify-between font-bold text-[#173A24]">
-                      <span>{q.occasion} — {q.guestCount} Guests ({q.contactName})</span>
-                      <span>Est. {formatINR(q.estimatedTotal)}</span>
-                    </div>
-                    <div className="text-[#5A6358]">{q.phone} · Pincode {q.pincode} · Liner auto-included: ✓</div>
-                    <div className="text-[#758073]">{q.selectedItems.map((i) => `${i.quantity}× ${i.name}`).join(', ')}</div>
-                  </div>
-                ))}
-              </div>
+                    </strong>
+                    <small>
+                      {matches.length}{' '}
+                      {matches.length === 1 ? 'order' : 'orders'}
+                    </small>
+                  </button>
+                );
+              },
             )}
           </div>
-        )}
-
-        {/* AUDIT LOG */}
-        {tab === 'audit' && (
-          <div className="rounded-3xl bg-white border border-[#E6DFD2] p-6 shadow-sm space-y-2">
-            <h2 className="font-display text-2xl text-[#173A24] mb-3">System Audit Trail</h2>
-            {data.auditLogs.map((log) => (
-              <div key={log.id} className="flex flex-wrap justify-between gap-2 py-2 border-b border-[#F2ECE2] text-xs">
-                <div>
-                  <span className="font-bold text-[#173A24]">[{log.action}]</span>{' '}
-                  <span className="text-[#3B443A]">{log.summary}</span>
-                </div>
-                <div className="text-[#758073]">
-                  {log.actor} · {new Date(log.timestamp).toLocaleString('en-IN')}
-                </div>
-              </div>
+        ) : (
+          <div className="dd-stats">
+            {(
+              [
+                ['Orders', 'Open orders', m.pendingOrders],
+                ['Payments', 'Cash collected', money(m.totalRevenue)],
+                ['Inventory', 'Low stock', m.lowStockCount],
+                ['Enquiries', 'New enquiries', m.openQuotes],
+              ] as const
+            ).map(([t, name, value]) => (
+              <button key={t} onClick={() => open(t)}>
+                <span>{name}</span>
+                <strong>{value}</strong>
+              </button>
             ))}
           </div>
         )}
+        {tab === 'Payments' && (
+          <p className="dd-hint">
+            Live online payments are disabled. Cash collections require a
+            delivered order, the full amount and a unique receipt. Recording a
+            receipt does not transfer money.
+          </p>
+        )}
+        {tab === 'Materials' && (
+          <p className="dd-hint">
+            Saved text appears on the storefront. Verification and safety
+            notices stay linked to the evidence on file.
+          </p>
+        )}
+        <div className="dd-toolbar">
+          <label>
+            <Search size={17} />
+            <input
+              value={q}
+              placeholder={'Search ' + tab.toLowerCase()}
+              aria-label={'Search ' + tab}
+              onChange={(e) => search(e.target.value)}
+            />
+          </label>
+          {['Orders', 'Payments'].includes(tab) && (
+            <>
+              <select
+                aria-label="Filter status"
+                value={filter}
+                onChange={(e) => setFilter(e.target.value)}
+              >
+                <option value="All">All statuses</option>
+                {Array.from(
+                  new Set([
+                    ...filters,
+                    ...(tab === 'Payments'
+                      ? ['Due on delivery', 'Awaiting receipt', 'Collected']
+                      : []),
+                  ]),
+                ).map((f) => (
+                  <option key={f}>{f}</option>
+                ))}
+              </select>
+              <button
+                type="button"
+                onClick={() =>
+                  setOrderSort((s) => (s === 'asc' ? 'desc' : 'asc'))
+                }
+                title="Sort orders by Order ID"
+              >
+                <ArrowUpDown size={15} />
+                Order ID {orderSort === 'asc' ? '↑' : '↓'}
+              </button>
+            </>
+          )}
+          <span role="status">{busy ? 'Updating…' : message}</span>
+        </div>
+        {error && <p role="alert">{error}</p>}
+        <fieldset className="dd-panel" key={tab} disabled={busy}>
+          {(tab === 'Orders' || tab === 'Payments') &&
+            orders.map((o) => (
+              <details key={o.id}>
+                <summary className="dd-row">
+                  <span>
+                    <strong>{o.orderNumber}</strong>
+                    <small>{when(o.createdAt)}</small>
+                  </span>
+                  <span>
+                    {o.customer.name}
+                    <small>
+                      {tab === 'Orders'
+                        ? o.delivery.city
+                        : o.paymentReference || 'No reference'}
+                    </small>
+                  </span>
+                  <span>
+                    {o.paymentMethod.toUpperCase()}
+                    <small>{tab === 'Orders' ? payment(o) : o.status}</small>
+                  </span>
+                  <span className="dd-status">
+                    {tab === 'Orders' ? o.status : payment(o)}
+                  </span>
+                  <strong>{money(o.totalAmount)}</strong>
+                  <ChevronRight size={17} />
+                </summary>
+                <OrderDetails order={o} save={save} />
+              </details>
+            ))}
+          {tab === 'Materials' &&
+            data.materials
+              .filter((m) => includes(m.name + ' ' + m.shortName, q))
+              .map((m) => (
+                <details key={m.id}>
+                  <summary>
+                    <span>
+                      <strong>{m.name}</strong>
+                      <small>
+                        {
+                          data.products.filter((p) => p.materialId === m.id)
+                            .length
+                        }{' '}
+                        products
+                      </small>
+                    </span>
+                    <span className="dd-status">
+                      {m.verificationStatus.replaceAll('_', ' ')}
+                    </span>
+                    <ChevronRight size={17} />
+                  </summary>
+                  <div className="dd-detail">
+                    <MaterialEditor key={JSON.stringify(m)} m={m} save={save} />
+                    <h3>Supporting documents</h3>
+                    {m.safetyNotice && <p>{m.safetyNotice}</p>}
+                    {data.complianceDocs
+                      .filter((d) => d.materialId === m.id)
+                      .map((d) => (
+                        <p key={d.id}>
+                          {d.title} · {d.issuer} · {d.reportNo} · {d.status} ·{' '}
+                          {d.validUntil}
+                        </p>
+                      ))}
+                  </div>
+                </details>
+              ))}
+          {tab === 'Inventory' &&
+            data.products
+              .filter((p) => includes(p.name + p.sku, q))
+              .map((p) => (
+                <details key={p.id}>
+                  <summary>
+                    <span>
+                      <strong>{p.name}</strong>
+                      <small>
+                        {p.sku} · {p.stock} on hand · {p.reservedStock} reserved
+                      </small>
+                    </span>
+                    <span className="dd-status">
+                      {p.stock - p.reservedStock} available{' '}
+                      {p.stock - p.reservedStock <= p.reorderThreshold
+                        ? '· Low'
+                        : ''}
+                    </span>
+                    <ChevronRight size={17} />
+                  </summary>
+                  <div className="dd-detail">
+                    <form
+                      onSubmit={async (e) => {
+                        const form = e.currentTarget,
+                          f = fields(e);
+                        if (
+                          await save(
+                            'inventory',
+                            {
+                              productVariantId: p.id,
+                              quantityDelta: Number(f.delta),
+                              reason: f.reason,
+                              movementType: 'adjustment',
+                            },
+                            'POST',
+                          )
+                        )
+                          form.reset();
+                      }}
+                    >
+                      <input
+                        type="number"
+                        required
+                        name="delta"
+                        placeholder="Change (+ or − units)"
+                      />
+                      <input
+                        name="reason"
+                        required
+                        minLength={3}
+                        placeholder="Reason"
+                      />
+                      <button className="dd-primary">Adjust stock</button>
+                    </form>
+                    {data.inventoryLedger
+                      .filter((l) => l.productVariantId === p.id)
+                      .map((l) => (
+                        <p key={l.id}>
+                          {when(l.createdAt)} · {l.quantityDelta} · {l.reason}
+                        </p>
+                      ))}
+                  </div>
+                </details>
+              ))}
+          {tab === 'Packages' &&
+            data.packages
+              .filter((p) => includes(p.name, q))
+              .map((p) => (
+                <details key={p.id}>
+                  <summary>
+                    <strong>{p.name}</strong>
+                    <span className="dd-status">{p.publishStatus}</span>
+                    <ChevronRight size={17} />
+                  </summary>
+                  <div className="dd-detail">
+                    {p.variants.map((v) => (
+                      <form
+                        key={v.id}
+                        onSubmit={(e) =>
+                          save('packages', {
+                            packageId: p.id,
+                            variantId: v.id,
+                            basePrice: Number(fields(e).price),
+                          })
+                        }
+                      >
+                        <label>
+                          {v.label} · ₹{' '}
+                          <input
+                            type="number"
+                            min={1}
+                            required
+                            name="price"
+                            key={v.basePrice}
+                            defaultValue={v.basePrice}
+                          />
+                        </label>
+                        <button>Save price</button>
+                        <small>
+                          {v.maxAvailablePacks} packs available{' '}
+                          {v.limitingComponentName &&
+                            ' / Limited by ' + v.limitingComponentName}
+                        </small>
+                      </form>
+                    ))}
+                    <button
+                      onClick={() => {
+                        if (
+                          confirm(
+                            'Change storefront visibility for ' + p.name + '?',
+                          )
+                        )
+                          save('packages', {
+                            packageId: p.id,
+                            publishStatus:
+                              p.publishStatus === 'published'
+                                ? 'draft'
+                                : 'published',
+                          });
+                      }}
+                    >
+                      {p.publishStatus === 'published'
+                        ? 'Move to draft'
+                        : 'Publish package'}
+                    </button>
+                  </div>
+                </details>
+              ))}
+          {tab === 'Enquiries' &&
+            data.quotes
+              .filter((x) => includes(x.contactName + x.phone + x.occasion, q))
+              .map((x) => (
+                <details key={x.id}>
+                  <summary>
+                    <span>
+                      {x.contactName}
+                      <small>
+                        {x.occasion} · {x.guestCount} guests
+                      </small>
+                    </span>
+                    {money(x.estimatedTotal)}
+                    <ChevronRight size={17} />
+                  </summary>
+                  <div className="dd-detail">
+                    {x.phone} · {x.email} · {x.pincode} · {x.eventDate}
+                    <p>{x.notes}</p>
+                    {x.selectedItems.map((i) => (
+                      <p key={i.sku}>
+                        {i.quantity} × {i.name}
+                      </p>
+                    ))}
+                  </div>
+                </details>
+              ))}
+          {tab === 'Activity' &&
+            data.auditLogs
+              .filter((a) => includes(a.entityId + a.summary + a.actor, q))
+              .map((a) => (
+                <article key={a.id}>
+                  <small>
+                    {when(a.timestamp)} · {a.actor} · {a.entityId}
+                  </small>
+                  {a.summary}
+                </article>
+              ))}
+        </fieldset>
       </div>
     </div>
   );

@@ -232,7 +232,7 @@ export function MaterialJourney({ pieces }: { pieces: Story[] }) {
               <em>{piece.piece}</em>
             </h2>
             <p>{piece.text}</p>
-            <Link className="storyShop" href={'/products/' + piece.slug}>
+            <Link className="btn btn-primary storyShop" href={'/products/' + piece.slug}>
               View {piece.tab.toLowerCase()} <ArrowRight size={18} />
             </Link>
           </div>
@@ -311,7 +311,7 @@ export function MaterialJourney({ pieces }: { pieces: Story[] }) {
             <ArrowRight size={20} />
           </button>
         </div>
-        <Link href={'/products/' + piece.slug} className="mobileStoryLink">
+        <Link href={'/products/' + piece.slug} className="btn btn-primary mobileStoryLink">
           View {piece.tab.toLowerCase()} <ArrowRight size={17} />
         </Link>
       </div>

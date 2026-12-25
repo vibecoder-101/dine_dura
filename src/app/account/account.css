@@ -1,0 +1,153 @@
+﻿.accountPage {
+  background: var(--color-paper);
+  color: var(--color-pine);
+  padding: clamp(30px, 5vw, 90px) 6%;
+  font-size: var(--text-base);
+}
+.accountIntro {
+  display: grid;
+  align-items: center;
+  grid-template-columns: 1.12fr 1fr;
+  gap: 9%;
+  max-width: 1180px;
+  margin: auto;
+}
+.accountScene {
+  position: relative;
+  min-height: clamp(540px, 43vw, 670px);
+  border-radius: 9px;
+  overflow: hidden;
+}
+.accountAccess {
+  width: 100%;
+  max-width: 410px;
+}
+.accountPage small {
+  font-size: var(--text-xs);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  font-weight: 600;
+  color: var(--color-leaf);
+}
+.accountPage h1 {
+  font: 400 var(--text-section) / 1.08 var(--display);
+  margin: 12px 0;
+  letter-spacing: -0.02em;
+}
+.accountPage p {
+  color: var(--color-muted);
+  line-height: 1.6;
+}
+.accountAccess form,
+.accountAccess label {
+  display: grid;
+  gap: 9px;
+}
+.accountAccess form {
+  gap: 20px;
+  margin: 32px 0 24px;
+}
+.accountAccess label {
+  font-weight: 550;
+  font-size: var(--text-sm);
+}
+.accountAccess label span {
+  position: relative;
+}
+.accountAccess input {
+  padding: 13px 46px 13px 14px;
+  width: 100%;
+  min-width: 0;
+  border: 1px solid var(--color-line-strong);
+  background: var(--color-surface);
+  border-radius: var(--radius-field);
+  font:
+    400 16px/1.4 var(--font-inter),
+    sans-serif;
+}
+.accountAccess label button {
+  position: absolute;
+  right: 0;
+  inset-block: 0;
+  padding-inline: 16px;
+}
+.accountAccess p button,
+.accountAccess > a {
+  font-weight: 550;
+  color: var(--color-pine);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.accountAccess > a {
+  display: inline-block;
+  margin-top: 18px;
+}
+.accountAccess form p {
+  margin-top: -12px;
+  font-size: var(--text-sm);
+}
+.accountAccess [role='alert'] {
+  color: var(--color-danger);
+}
+.accountHistory {
+  margin: auto;
+  max-width: 1000px;
+  overflow-wrap: anywhere;
+}
+.accountHistory header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+  margin-bottom: 38px;
+}
+.accountHistory h2 {
+  font-size: var(--text-2xl);
+  letter-spacing: -0.03em;
+  margin: 24px 0 16px;
+}
+.accountEmpty {
+  background: var(--color-sage);
+  padding: 50px 6%;
+  border-radius: 8px;
+  display: grid;
+  justify-items: center;
+  text-align: center;
+  gap: 14px;
+}
+.accountEmpty h3 {
+  font-size: var(--text-2xl);
+}
+.accountOrder {
+  border-top: 1px solid var(--color-line);
+  display: grid;
+  align-items: center;
+  grid-template-columns: 2fr 1.4fr auto auto;
+  gap: 22px;
+  padding: 24px 0;
+}
+.accountOrder:hover strong {
+  text-decoration: underline;
+}
+@media (max-width: 800px) {
+  .accountIntro {
+    display: block;
+  }
+  .accountAccess {
+    margin: auto;
+  }
+  .accountScene {
+    display: none;
+  }
+  .accountOrder {
+    grid-template-columns: 1fr auto;
+    gap: 12px;
+  }
+  .accountOrder svg {
+    justify-self: end;
+  }
+  .accountPage {
+    padding-block: 52px;
+  }
+}

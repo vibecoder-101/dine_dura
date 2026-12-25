@@ -46,7 +46,7 @@ const HERO_SLIDES = [
     eyebrow: 'POOJA · PRASAD · FUNCTIONS',
     title: 'Complete Sets for Gatherings & Rituals',
     subtitle:
-      'Pre-counted kits for 15, 25, 50 or custom guest counts. Compare Classic Bagasse, Elite Areca, and Mixed editions with exact contents before you buy.',
+      'Pre-counted kits for 15, 25, 50 or custom guest counts. Compare Classic Bagasse, Elite Areca, and Eco Fusion editions with exact contents before you buy.',
     primaryHref: '/packs?occasion=meal',
     primaryLabel: 'Explore Event Packs',
     secondaryHref: '/build-your-pack',

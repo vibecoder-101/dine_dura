@@ -1,0 +1,391 @@
+.dd-sticker-actions-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px 16px;
+  padding: 12px 14px;
+  margin-bottom: 16px;
+  border-radius: 10px;
+  background: #f1f5ee;
+  border: 1px solid #d0dccd;
+  font-size: 13px;
+}
+.dd-sticker-actions-bar > div {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.dd-sticker-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 13px;
+  border-radius: 7px;
+  font-size: 12.5px;
+  font-weight: 600;
+  border: 1px solid #174d38;
+  color: #174d38;
+  background: #ffffff;
+  text-decoration: none;
+}
+.dd-sticker-link:hover {
+  background: #e6eee4;
+}
+.dd-sticker-link-primary {
+  background: #174d38;
+  color: #ffffff;
+}
+.dd-sticker-link-primary:hover {
+  background: #236349;
+}
+
+body:has(.dd-admin) :is(.storeHeader, .shopFooter) {
+  display: none;
+}
+.dd-admin {
+  --edge: #dfe5df;
+  min-height: 100dvh;
+  background: #f5f7f5;
+  color: #17362c;
+  font:
+    14px/1.55 var(--font-inter),
+    sans-serif;
+}
+.dd-login {
+  display: grid;
+  place-items: center;
+  background:
+    linear-gradient(90deg, #f7f7f0 52%, transparent 52%),
+    url('/images/editorial/palm.jpg') right center/55% 100% no-repeat;
+}
+.dd-login section {
+  width: min(84vw, 370px);
+  margin-right: 47vw;
+}
+.dd-admin h1 {
+  font-size: clamp(26px, 2.4vw, 36px);
+  font-weight: 550;
+  letter-spacing: -0.045em;
+}
+.dd-login h1 {
+  margin: 32px 0 20px;
+}
+.dd-login form,
+.dd-admin label {
+  display: grid;
+  gap: 7px;
+}
+.dd-login form {
+  gap: 18px;
+  margin-bottom: 26px;
+}
+.dd-admin :where(input:not([type='checkbox']), textarea, select, button) {
+  max-width: 100%;
+  min-width: 0;
+  background: white;
+  padding: 10px 14px;
+  border: 1px solid #d3ddd5;
+  border-radius: 7px;
+  font: inherit;
+}
+.dd-admin button,
+.dd-admin aside a,
+.dd-main header,
+.dd-main header > div:last-child,
+.dd-admin summary,
+.dd-toolbar,
+.dd-detail form,
+.dd-toolbar label {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.dd-admin button {
+  font-weight: 550;
+  justify-content: center;
+}
+.dd-admin button:hover,
+.dd-admin summary:hover {
+  background: #f0f5ed;
+}
+.dd-admin button.dd-primary {
+  background: #174d38;
+  color: white;
+  border-color: #174d38;
+}
+.dd-admin button.dd-primary:hover {
+  background: #286347;
+}
+.dd-admin button:disabled {
+  opacity: 0.55;
+}
+.dd-admin [role='alert'] {
+  color: #933917;
+  background: #fff0e5;
+  padding: 12px;
+  margin-bottom: 14px;
+}
+.dd-shell {
+  display: grid;
+  grid-template-columns: 230px minmax(0, 1fr);
+}
+.dd-shell aside {
+  display: flex;
+  flex-direction: column;
+  padding: 32px 18px;
+  background: #10352a;
+  color: #ecf4ec;
+  height: 100dvh;
+  position: sticky;
+  top: 0;
+}
+.dd-shell aside .wordmark {
+  width: 174px;
+}
+.dd-shell aside img {
+  background: ivory;
+  border-radius: 50%;
+  padding: 2px;
+}
+.dd-shell nav {
+  margin: 50px 0 auto;
+  display: grid;
+  gap: 6px;
+}
+.dd-shell nav button {
+  justify-content: start;
+  background: none;
+  border: none;
+  padding: 13px 16px;
+  gap: 14px;
+  color: #cddecf;
+  font-weight: 450;
+}
+.dd-shell nav button:is(:hover, [aria-current]) {
+  background: #ffffff19;
+  color: white;
+}
+.dd-shell aside a {
+  padding-left: 10px;
+}
+.dd-main {
+  width: 100%;
+  max-width: 1420px;
+  margin: 0 auto;
+  padding: clamp(24px, 4vw, 70px);
+}
+.dd-main header {
+  justify-content: space-between;
+  margin-bottom: 30px;
+}
+.dd-main small,
+.dd-main .dd-stats span {
+  display: block;
+  color: #5b7068;
+  font-size: 13px;
+  font-weight: 400;
+}
+.dd-stats,
+.dd-pair,
+.dd-checks {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 16px;
+}
+.dd-admin .dd-stats button {
+  display: grid;
+  text-align: left;
+  justify-content: start;
+  padding: 20px 24px;
+  gap: 5px;
+  border-color: var(--edge);
+}
+.dd-stats strong {
+  font-size: 26px;
+  font-weight: 550;
+  letter-spacing: -0.04em;
+}
+.dd-toolbar {
+  margin: 26px 0 16px;
+  flex-wrap: wrap;
+}
+.dd-toolbar label {
+  position: relative;
+  max-width: 100%;
+}
+.dd-toolbar svg {
+  position: absolute;
+  left: 12px;
+}
+.dd-toolbar label input:not([type='checkbox']) {
+  padding-left: 38px;
+  width: 295px;
+}
+.dd-toolbar span {
+  color: #326544;
+}
+.dd-panel {
+  border-radius: 10px;
+  border: 1px solid var(--edge);
+  background: white;
+  min-width: 0;
+  overflow: clip;
+}
+.dd-panel:empty:after {
+  content: 'No matching records';
+  display: block;
+  text-align: center;
+  padding: 65px;
+}
+.dd-panel > * + * {
+  border-top: 1px solid var(--edge);
+}
+.dd-panel summary,
+.dd-panel article {
+  padding: 19px 24px;
+  cursor: pointer;
+  list-style: none;
+}
+.dd-panel summary > :first-child {
+  margin-right: auto;
+}
+.dd-panel summary::-webkit-details-marker {
+  display: none;
+}
+.dd-panel details[open] > summary svg {
+  transform: rotate(90deg);
+}
+.dd-panel strong,
+.dd-panel h3 {
+  font-weight: 600;
+}
+.dd-panel summary.dd-row {
+  display: grid;
+  grid-template-columns: 1.25fr 1.2fr 1fr 1fr 0.55fr 18px;
+}
+.dd-status {
+  background: #eaf2e8;
+  padding: 4px 10px;
+  border-radius: 5px;
+  font-size: 13px;
+  justify-self: start;
+}
+.dd-detail {
+  padding: 24px;
+  display: grid;
+  gap: 20px;
+  background: #fafbf9;
+  border-top: 1px solid var(--edge);
+  overflow-wrap: anywhere;
+}
+.dd-detail form {
+  flex-wrap: wrap;
+}
+.dd-detail summary {
+  padding: 6px 0;
+  font-weight: 550;
+}
+.dd-detail h3 {
+  margin-bottom: 8px;
+}
+.dd-detail p,
+.dd-hint {
+  color: #53685c;
+}
+.dd-hint {
+  margin-top: 20px;
+  max-width: 78ch;
+}
+.dd-pair,
+.dd-checks {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.dd-checks label {
+  display: flex;
+  gap: 9px;
+  align-items: center;
+}
+.dd-checks input {
+  accent-color: #174d38;
+}
+.dd-detail form.dd-edit {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 15px;
+}
+.dd-edit label:nth-child(3) {
+  grid-column: 1/-1;
+}
+.dd-detail label {
+  min-width: 0;
+}
+@media (max-width: 1080px) {
+  .dd-shell {
+    display: block;
+  }
+  .dd-shell aside {
+    height: auto;
+    position: static;
+    padding: 20px;
+  }
+  .dd-shell nav {
+    display: flex;
+    overflow: auto;
+    margin: 16px 0 0;
+  }
+  .dd-shell aside > a:last-child {
+    display: none;
+  }
+  .dd-shell nav button {
+    flex: none;
+  }
+  .dd-main {
+    padding: 20px;
+  }
+}
+@media (max-width: 760px) {
+  .dd-login {
+    background: #f7f7f0;
+  }
+  .dd-login section {
+    margin: 0;
+  }
+  .dd-stats {
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+  .dd-admin .dd-stats button {
+    padding: 12px;
+  }
+  .dd-panel summary.dd-row {
+    grid-template-columns: 1fr 1fr;
+    align-items: start;
+  }
+  .dd-row svg {
+    display: none;
+  }
+  .dd-detail form.dd-edit,
+  .dd-checks,
+  .dd-pair {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .dd-detail,
+  .dd-panel summary {
+    padding: 15px;
+  }
+  .dd-panel {
+    overflow-wrap: anywhere;
+  }
+  .dd-main header button {
+    padding: 9px;
+  }
+  .dd-toolbar label,
+  .dd-toolbar label input:not([type='checkbox']) {
+    width: 100%;
+  }
+  .dd-detail {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server';
 import { computePackageBreakdown, getAvailableStock } from '@/lib/domain';
+import { publicProduct } from '@/lib/publicProduct';
 import { readDb } from '@/lib/store';
 
 export async function GET(
@@ -7,7 +8,7 @@ export async function GET(
   { params }: { params: Promise<{ slug: string }> }
 ) {
   const { slug } = await params;
-  const db = readDb();
+  const db = await readDb();
   const pkg = db.packages.find((p) => p.slug === slug && p.publishStatus === 'published');
   if (!pkg) {
     return NextResponse.json({ error: 'Package not found' }, { status: 404 });
@@ -30,7 +31,7 @@ export async function GET(
   const addons = db.products
     .filter((p) => p.active && p.isAddonEligible)
     .map((p) => ({
-      ...p,
+      ...publicProduct(p),
       availableStock: getAvailableStock(p),
       material: db.materials.find((m) => m.id === p.materialId),
     }));

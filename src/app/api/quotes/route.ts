@@ -1,6 +1,8 @@
+import { writeError } from '@/lib/store';
+import { guard } from '@/lib/admin-access';
 import { NextRequest, NextResponse } from 'next/server';
 import { z } from 'zod';
-import { generateId, readDb, withDbTransaction } from '@/lib/store';
+import { generateId, listRows, withDbTransaction } from '@/lib/store';
 
 const customQuoteSchema = z.object({
   occasion: z.string().min(2),
@@ -16,14 +18,18 @@ const customQuoteSchema = z.object({
       z.object({
         productVariantId: z.string(),
         quantity: z.number().int().min(1).max(10000),
-      })
+      }),
     )
     .min(1),
 });
 
-export async function GET() {
-  const db = readDb();
-  return NextResponse.json({ quotes: db.quotes });
+export async function GET(req: Request) {
+  const denied = await guard(req);
+  if (denied) return denied;
+  return NextResponse.json(
+    { quotes: await listRows('quotes') },
+    { headers: { 'Cache-Control': 'private, no-store' } },
+  );
 }
 
 export async function POST(req: NextRequest) {
@@ -32,15 +38,20 @@ export async function POST(req: NextRequest) {
     const parsed = customQuoteSchema.safeParse(body);
     if (!parsed.success) {
       return NextResponse.json(
-        { error: 'Please provide valid contact details, pincode, and selected items.' },
-        { status: 400 }
+        {
+          error:
+            'Please provide valid contact details, pincode, and selected items.',
+        },
+        { status: 400 },
       );
     }
 
-    const result = await withDbTransaction((db) => {
+    const result = await withDbTransaction({ kind: 'quote' }, (db) => {
       const resolvedItems = parsed.data.selectedItems
         .map((sel) => {
-          const prod = db.products.find((p) => p.id === sel.productVariantId && p.active);
+          const prod = db.products.find(
+            (p) => p.id === sel.productVariantId && p.active,
+          );
           if (!prod) return null;
           return {
             productVariantId: prod.id,
@@ -55,9 +66,14 @@ export async function POST(req: NextRequest) {
 
       const hasLiner = resolvedItems.some((i) => i.isLiner);
       if (!hasLiner) {
-        const autoLiner = db.products.find((p) => p.id === 'sku-lin-lrg') || db.products.find((p) => p.category === 'dustbin-liner');
+        const autoLiner =
+          db.products.find((p) => p.id === 'sku-lin-lrg') ||
+          db.products.find((p) => p.category === 'dustbin-liner');
         if (autoLiner) {
-          const neededLiners = Math.max(1, Math.ceil(parsed.data.guestCount / 20));
+          const neededLiners = Math.max(
+            1,
+            Math.ceil(parsed.data.guestCount / 20),
+          );
           resolvedItems.push({
             productVariantId: autoLiner.id,
             sku: autoLiner.sku,
@@ -69,7 +85,10 @@ export async function POST(req: NextRequest) {
         }
       }
 
-      const estimatedTotal = resolvedItems.reduce((s, i) => s + i.unitPrice * i.quantity, 0);
+      const estimatedTotal = resolvedItems.reduce(
+        (s, i) => s + i.unitPrice * i.quantity,
+        0,
+      );
       const quote = {
         id: generateId('qt'),
         createdAt: new Date().toISOString(),
@@ -107,7 +126,7 @@ export async function POST(req: NextRequest) {
     });
 
     return NextResponse.json({ quote: result }, { status: 201 });
-  } catch {
-    return NextResponse.json({ error: 'Malformed JSON' }, { status: 400 });
+  } catch (error) {
+    return writeError(error);
   }
 }

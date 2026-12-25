@@ -16,12 +16,17 @@ const pieces = new Set([
   'CUT-FRK-PAP',
   'CUT-SPN-PAP',
 ]);
+/** Every catalogue picture uses the same plain background. */
+const CATALOG = '/images/catalog/';
 export function studioPiece(sku: string) {
   const code = sku.replace(/^DD-/, '');
-  if (code === 'LIN-MED' || code === 'LIN-LRG')
-    return '/images/atelier/liner.svg';
-  if (code === 'NAP-PKT15') return '/images/atelier/NAP-TBL.webp';
-  return pieces.has(code) ? '/images/atelier/' + code + '.webp' : undefined;
+  if (code === 'LIN-MED' || code === 'LIN-LRG') return CATALOG + 'waste-bag.svg';
+  if (code === 'NAP-PKT15') return CATALOG + 'pocket-tissues.svg';
+  return pieces.has(code) ? CATALOG + code + '.webp' : undefined;
+}
+/** One guest's place setting from a pack. */
+export function settingImage(view: string) {
+  return CATALOG + 'pack-' + view + '.webp';
 }
 export function packView(occasion: string, edition = '') {
   const style = edition.toLowerCase();
@@ -33,7 +38,11 @@ export function packView(occasion: string, edition = '') {
       return (
         occasion +
         '-' +
-        (style === 'elite' || style === 'mixed' ? style : 'classic')
+        (style === 'elite'
+          ? 'elite'
+          : style === 'mixed' || style.includes('fusion')
+            ? 'mixed'
+            : 'classic')
       );
     case 'individual':
     case 'family':
@@ -48,7 +57,7 @@ export function packView(occasion: string, edition = '') {
 export const descriptions: Record<string, string> = {
   travel:
     'Four place settings for the road, with sugarcane tableware, wooden cutlery and tissues for easy clean-up.',
-  meal: 'Serve the main course, sides and drinks together. Choose a set of sugarcane fibre, areca leaf or a mix of both.',
+  meal: 'Serve the main course, sides and drinks together. Choose a set of sugarcane, areca palm leaf or a mix of both.',
   snacks:
     'A pair of plates for savouries and sweets, with cups for tea and cutlery for each guest.',
   prasad:

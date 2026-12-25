@@ -4,10 +4,11 @@ import { useSearchParams } from 'next/navigation';
 import { Search, X, Plus, Check } from 'lucide-react';
 import { useState } from 'react';
 import type { PieceInfo } from '@/lib/catalogue';
+import { groupPieces, type PieceGroup } from '@/lib/pieceGroups';
 import { formatINR } from '@/lib/domain';
 import { useCart } from './CartContext';
 import Image from 'next/image';
-import { studioPiece } from '@/lib/studio';
+import { StaggerGroup, StaggerItem } from './MotionPrimitives';
 
 const categories = {
   all: 'All pieces',
@@ -17,22 +18,15 @@ const categories = {
   cup: 'Cups',
   cutlery: 'Cutlery',
   napkin: 'Napkins',
-  'dustbin-liner': 'Liners',
+  'dustbin-liner': 'Waste bags',
 };
-const featured = [
-  'DD-ARE-12-PLT',
-  'DD-CUP-210-RIP',
-  'DD-BAG-10-PLT',
-  'DD-ARE-4-BWL',
-];
-function priority(sku: string) {
-  const i = featured.indexOf(sku);
-  return i < 0 ? featured.length : i;
-}
 
 export function usePieceCart(p: PieceInfo) {
   const { items, addItem } = useCart();
-  const inCart = items.find((i) => i.productVariantId === p.id)?.quantity || 0;
+  // The cart counts stock units, so a pack of 15 tissues is held as 15.
+  const inCart = Math.ceil(
+    (items.find((i) => i.productVariantId === p.id)?.quantity || 0) / p.packOf,
+  );
   const remaining = Math.max(0, Math.min(p.available, 200) - inCart);
   function add(quantity: number) {
     if (!Number.isInteger(quantity) || quantity < 1 || quantity > remaining)
@@ -43,17 +37,27 @@ export function usePieceCart(p: PieceInfo) {
       productVariantId: p.id,
       name: p.name,
       variantLabel: p.size,
-      unitPrice: p.price,
-      quantity,
-      image: studioPiece(p.sku) || p.photo,
+      unitPrice: p.price / p.packOf,
+      quantity: quantity * p.packOf,
+      image: p.photo,
     });
   }
   return { add, remaining, inCart };
 }
 
-export function PieceCard({ piece: p }: { piece: PieceInfo }) {
+export function PieceCard({
+  group,
+  initialSku,
+}: {
+  group: PieceGroup;
+  initialSku?: string;
+}) {
+  const [sku, setSku] = useState(initialSku);
+  const { piece: p, label } =
+    group.options.find((o) => o.piece.sku === sku) ?? group.options[0];
   const { remaining, add, inCart } = usePieceCart(p);
-  const count = Math.min(10, remaining);
+  const count = Math.min(p.packOf > 1 ? 1 : 10, remaining);
+  const full = group.name + ', ' + label;
   return (
     <article className="pieceCard">
       <Link href={'/products/' + p.slug}>
@@ -61,26 +65,49 @@ export function PieceCard({ piece: p }: { piece: PieceInfo }) {
           <Image
             unoptimized
             fill
-            src={studioPiece(p.sku) || p.photo}
-            alt={p.name}
+            src={group.image}
+            alt=""
             className="object-cover"
           />
         </div>
-        <h2>{p.name}</h2>
+        <h2>{group.name}</h2>
       </Link>
+      {group.options.length > 1 ? (
+        <div
+          className="pieceSizes"
+          role="group"
+          aria-label={group.choice + ' of ' + group.name}
+        >
+          {group.options.map((o) => (
+            <button
+              key={o.piece.sku}
+              type="button"
+              aria-pressed={o.piece.sku === p.sku}
+              onClick={() => setSku(o.piece.sku)}
+            >
+              {o.label}
+            </button>
+          ))}
+        </div>
+      ) : (
+        <p className="pieceSizes">{label}</p>
+      )}
       <div className="priceRow">
         <span>
           <b>{formatINR(p.price)}</b> / {p.unit}
         </span>
         {inCart ? (
-          <Link href="/cart">
+          <Link href="/cart" className="btn btn-outline btn-sm">
             <Check size={15} />
             {inCart} in cart
           </Link>
         ) : (
           <button
+            className="btn btn-outline btn-sm"
             disabled={!count}
-            aria-label={'Add ' + count + ' of ' + p.name}
+            aria-label={
+              count ? 'Add ' + count + ' of ' + full : full + ' is sold out'
+            }
             onClick={() => add(count)}
           >
             {count ? (
@@ -97,10 +124,21 @@ export function PieceCard({ piece: p }: { piece: PieceInfo }) {
   );
 }
 
+/** Links use short names such as ?material=areca, the menu uses full ones. */
+function isMaterial(p: PieceInfo, wanted: string) {
+  const value = wanted.toLowerCase();
+  return (
+    p.material.toLowerCase() === value ||
+    (p.materialSlug?.split('-').includes(value) ?? false)
+  );
+}
+
 export function Catalogue({ products }: { products: PieceInfo[] }) {
   const params = useSearchParams();
   const category = params.get('category') || 'all';
-  const material = params.get('material') || '';
+  const wanted = params.get('material') || '';
+  const material =
+    (wanted && products.find((p) => isMaterial(p, wanted))?.material) || wanted;
   const sort = params.get('sort') || '';
   const [query, setQuery] = useState(params.get('q') || '');
   function filter(key: string, value: string) {
@@ -109,23 +147,55 @@ export function Catalogue({ products }: { products: PieceInfo[] }) {
     else next.delete(key);
     window.history.replaceState(null, '', next.size ? '?' + next : '/products');
   }
-  const results = products
-    .filter(
-      (p) =>
-        (category === 'all' || category === p.category) &&
-        (!material || material === p.material) &&
-        [p.name, p.size, p.sku, p.material]
+  const words = query.trim().toLowerCase().split(/\s+/).filter(Boolean);
+  const results = groupPieces(products)
+    .flatMap((group) => {
+      const matches = group.options.filter(({ label, piece: p }) => {
+        const text = [
+          group.name,
+          label,
+          p.name,
+          p.size,
+          p.sku,
+          p.material,
+          p.materialSlug,
+        ]
           .join(' ')
-          .toLowerCase()
-          .includes(query.trim().toLowerCase()),
-    )
+          .toLowerCase();
+        return (
+          (category === 'all' || category === p.category) &&
+          (!material || material === p.material) &&
+          words.every((word) => text.includes(word))
+        );
+      });
+      // Searching "fork" should open the card on the fork, not the spoon.
+      const closest = matches.find(({ piece: p }) =>
+        words.every((word) => p.name.toLowerCase().includes(word)),
+      );
+      return matches.length
+        ? [
+            {
+              group,
+              sku: (closest ?? matches[0]).piece.sku,
+              price: Math.min(...matches.map((o) => o.piece.price)),
+            },
+          ]
+        : [];
+    })
     .sort((a, b) =>
       sort === 'low'
         ? a.price - b.price
         : sort === 'high'
           ? b.price - a.price
-          : priority(a.sku) - priority(b.sku),
+          : 0,
     );
+  const materials = Array.from(
+    new Set(
+      products
+        .filter((p) => p.category !== 'dustbin-liner')
+        .map((p) => p.material),
+    ),
+  );
   return (
     <section className="pieceWrap">
       <div className="pieceFilters">
@@ -164,7 +234,7 @@ export function Catalogue({ products }: { products: PieceInfo[] }) {
           onChange={(e) => filter('material', e.target.value)}
         >
           <option value="">All materials</option>
-          {Array.from(new Set(products.map((p) => p.material))).map((m) => (
+          {materials.map((m) => (
             <option key={m}>{m}</option>
           ))}
         </select>
@@ -174,19 +244,26 @@ export function Catalogue({ products }: { products: PieceInfo[] }) {
           onChange={(e) => filter('sort', e.target.value)}
         >
           <option value="">Featured</option>
-          <option value="low">Price ↑</option>
-          <option value="high">Price ↓</option>
+          <option value="low">Price, low to high</option>
+          <option value="high">Price, high to low</option>
         </select>
       </div>
-      <div className="pieceGrid">
-        {results.map((p) => (
-          <PieceCard key={p.id} piece={p} />
+      <StaggerGroup
+        key={`${category}-${material}-${sort}-${query}`}
+        className="pieceGrid"
+        stagger={0.04}
+      >
+        {results.map(({ group, sku }) => (
+          <StaggerItem key={group.key} className="flex">
+            <PieceCard group={group} initialSku={sku} />
+          </StaggerItem>
         ))}
-      </div>
+      </StaggerGroup>
       {!results.length && (
         <div className="noPieces">
-          <h2>No pieces match your selection</h2>
+          <h2 className="title-section">No pieces match your selection</h2>
           <button
+            className="btn btn-outline"
             onClick={() => {
               window.history.replaceState(null, '', '/products');
               setQuery('');

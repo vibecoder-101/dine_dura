@@ -1,17 +1,55 @@
 @import "tailwindcss";
 
-:root {
-  --dd-ink: #141a15;
-  --dd-pine: #0e1812;
-  --dd-forest: #1e4229;
-  --dd-moss: #2d5a39;
-  --dd-alabaster: #fbf9f5;
-  --dd-linen: #f2ece1;
-  --dd-stone: #e6dfd2;
-  --dd-kraft: #8a5630;
-  --dd-sage-tint: #ebf0e8;
-  --dd-lime: #d2e855;
-  --dd-muted: #5c635a;
+/*
+ * Dine Dura design set. Shop pages take every colour, text size and button
+ * from here. In CSS use var(--color-ink); in markup use text-ink, bg-paper.
+ */
+@theme static {
+  /* Text */
+  --color-ink: #152f20; /* headings and body text */
+  --color-muted: #566357; /* supporting text */
+  --color-leaf: #4a6741; /* small labels, icons, good news */
+  --color-cream: #fffdf4; /* text on dark green */
+  --color-cream-muted: #c5d0be; /* supporting text on dark green */
+
+  /* Actions: green means "you can click this" or "you chose this" */
+  --color-pine: #163c2a;
+  --color-pine-hover: #235334;
+  --color-lime: #e0ecb7; /* buttons and accents on dark green only */
+  --color-lime-hover: #edf4da;
+
+  /* Surfaces */
+  --color-paper: #faf9f3; /* page */
+  --color-surface: #ffffff; /* cards and fields */
+  --color-sand: #f3eee3; /* photo backdrops */
+  --color-tile: #f1eee6; /* photo backdrops */
+  --color-sage: #ebf0e4; /* selected or confirmed */
+  --color-forest: #102e21; /* dark bands */
+
+  /* Lines */
+  --color-line: #e2ddd1;
+  --color-line-strong: #858f81; /* field outlines, 3:1 against the page */
+
+  /* Messages */
+  --color-clay: #70401f; /* cautions and included extras */
+  --color-clay-tint: #faf0e1;
+  --color-clay-line: #e6cfa8;
+  --color-danger: #9a3927;
+  --color-danger-tint: #fbeeea;
+
+  /* Text sizes: 12, 14, 16, 18 and 24px, plus two headings that scale */
+  --text-xs: 0.75rem;
+  --text-sm: 0.875rem;
+  --text-base: 1rem;
+  --text-lg: 1.125rem;
+  --text-2xl: 1.5rem;
+  --text-section: clamp(1.875rem, 3vw, 2.75rem);
+  --text-title: clamp(2.25rem, 4vw, 3.5rem);
+
+  /* Corners: fields and tiles, cards, buttons */
+  --radius-field: 8px;
+  --radius-card: 12px;
+  --radius-pill: 999px;
 }
 
 @theme inline {
@@ -24,8 +62,8 @@ html {
 }
 
 body {
-  background-color: var(--dd-alabaster);
-  color: var(--dd-ink);
+  background-color: var(--color-paper);
+  color: var(--color-ink);
   font-family: var(--font-inter), "Inter", system-ui, sans-serif;
   overflow-x: hidden;
   -webkit-font-smoothing: antialiased;
@@ -45,6 +83,225 @@ body {
 .no-scrollbar {
   -ms-overflow-style: none;
   scrollbar-width: none;
+}
+
+@layer components {
+  /* Headings: serif for page and section titles, sans for product names */
+  .title-page,
+  .title-section,
+  .title-card {
+    font-family: var(--display);
+    font-weight: 400;
+    letter-spacing: -0.02em;
+    line-height: 1.08;
+    text-wrap: balance;
+  }
+  .title-page {
+    font-size: var(--text-title);
+  }
+  .title-section {
+    font-size: var(--text-section);
+  }
+  .title-card {
+    font-size: var(--text-2xl);
+    line-height: 1.2;
+  }
+  .eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: var(--text-xs);
+    font-weight: 600;
+    letter-spacing: 0.14em;
+    line-height: 1.4;
+    text-transform: uppercase;
+    color: var(--color-leaf);
+  }
+  .eyebrow-light {
+    color: var(--color-lime);
+  }
+
+  /* Buttons: one main action per view is primary, the rest are outline */
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-height: 48px;
+    padding: 0 24px;
+    border: 1px solid transparent;
+    border-radius: var(--radius-pill);
+    font-size: var(--text-sm);
+    font-weight: 600;
+    line-height: 1.2;
+    text-align: center;
+    cursor: pointer;
+    transition:
+      background-color 0.2s ease,
+      border-color 0.2s ease;
+  }
+  .btn-lg {
+    min-height: 54px;
+    padding: 0 28px;
+    font-size: var(--text-base);
+  }
+  .btn-sm {
+    min-height: 40px;
+    padding: 0 16px;
+  }
+  .btn-primary {
+    background: var(--color-pine);
+    color: var(--color-cream);
+  }
+  .btn-primary:hover {
+    background: var(--color-pine-hover);
+  }
+  .btn-light {
+    background: var(--color-lime);
+    color: var(--color-ink);
+  }
+  .btn-light:hover {
+    background: var(--color-lime-hover);
+  }
+  .btn-outline {
+    border-color: var(--color-line-strong);
+    color: var(--color-pine);
+  }
+  .btn-outline:hover {
+    border-color: var(--color-pine);
+    background: var(--color-sage);
+  }
+  .btn:disabled,
+  .btn[aria-disabled='true'] {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+  .btn[aria-disabled='true'] {
+    pointer-events: none;
+  }
+  /* Round icon controls such as + and - */
+  .icon-btn {
+    display: inline-grid;
+    place-items: center;
+    width: 40px;
+    height: 40px;
+    flex-shrink: 0;
+    border-radius: 50%;
+    color: var(--color-pine);
+    transition: background-color 0.2s ease;
+  }
+  .icon-btn:hover:not(:disabled) {
+    background: var(--color-sage);
+  }
+  .icon-btn:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+  }
+  .link {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: var(--text-sm);
+    font-weight: 600;
+    color: var(--color-pine);
+    text-decoration: underline;
+    text-underline-offset: 5px;
+    text-decoration-thickness: 1px;
+  }
+  .link:hover {
+    text-decoration-thickness: 2px;
+  }
+
+  /* Filter and choice pills */
+  .chip {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 40px;
+    padding: 0 16px;
+    border: 1px solid var(--color-line);
+    border-radius: var(--radius-pill);
+    background: var(--color-surface);
+    color: var(--color-ink);
+    font-size: var(--text-sm);
+    font-weight: 500;
+    white-space: nowrap;
+    transition:
+      background-color 0.2s ease,
+      border-color 0.2s ease;
+  }
+  .chip:hover {
+    border-color: var(--color-pine);
+  }
+  .chip[aria-pressed='true'] {
+    border-color: var(--color-pine);
+    background: var(--color-pine);
+    color: var(--color-cream);
+  }
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 3px 10px;
+    border-radius: var(--radius-pill);
+    font-size: var(--text-xs);
+    font-weight: 600;
+    line-height: 1.4;
+  }
+
+  /* Fields: 16px text stops iOS zooming in when one is tapped */
+  .field {
+    min-height: 48px;
+    padding: 0 14px;
+    border: 1px solid var(--color-line-strong);
+    border-radius: var(--radius-field);
+    background: var(--color-surface);
+    color: var(--color-ink);
+    font-size: var(--text-base);
+  }
+  .field[type='number'] {
+    appearance: textfield;
+  }
+  .field[type='number']::-webkit-inner-spin-button {
+    appearance: none;
+  }
+  .field::placeholder {
+    color: var(--color-muted);
+  }
+  .field-label {
+    display: block;
+    font-size: var(--text-sm);
+    font-weight: 500;
+    color: var(--color-ink);
+  }
+  .card {
+    border: 1px solid var(--color-line);
+    border-radius: var(--radius-card);
+    background: var(--color-surface);
+  }
+
+  .btn:focus-visible,
+  .icon-btn:focus-visible,
+  .chip:focus-visible,
+  .field:focus-visible,
+  .link:focus-visible {
+    outline: 2px solid var(--color-pine);
+    outline-offset: 2px;
+  }
+  .btn-light:focus-visible {
+    outline-color: var(--color-lime);
+  }
+  /* Fingers need 44px */
+  @media (pointer: coarse) {
+    .btn-sm,
+    .chip {
+      min-height: 44px;
+    }
+    .icon-btn {
+      width: 44px;
+      height: 44px;
+    }
+  }
 }
 
 /* Subtle architectural grid overlay for dark editorial surfaces */

@@ -6,23 +6,21 @@
 .pieceWrap.detailWrap {
   max-width: 1440px;
 }
-.pieceInfo h1,
-.catalogBanner h1,
-.pieceWrap .relatedPieces h2,
-.piecePacks h2 {
+/* Product and pack names are sans; page and section titles are serif */
+.pieceInfo h1 {
   font-family: var(--font-inter), sans-serif;
-  font-size: clamp(30px, 2.8vw, 41px);
-  letter-spacing: -0.04em;
+  font-size: var(--text-section);
+  letter-spacing: -0.035em;
   font-weight: 500;
   line-height: 1.15;
 }
 .pieceWrap .relatedPieces h2,
 .piecePacks h2 {
-  font-size: 26px;
+  font-size: var(--text-section);
 }
 .piecesPage .pieceCard h2 {
   font-family: inherit;
-  font-size: clamp(15px, 1.18vw, 18px);
+  font-size: var(--text-base);
   font-weight: 520;
   line-height: 1.4;
   letter-spacing: -0.018em;
@@ -30,35 +28,32 @@
 }
 .pieceTile,
 .largePhoto {
-  aspect-ratio: 1;
-  border-radius: 5px;
+  aspect-ratio: 4 / 3;
+  border-radius: var(--radius-field);
+}
+.largePhoto:not(.widePhoto) {
+  aspect-ratio: 1.08;
 }
 .priceRow b,
 .unitCost strong {
   font-weight: 550;
 }
 .priceRow b {
-  font-size: 16px;
-}
-.priceRow button,
-.priceRow a {
-  padding: 6px 11px;
-  border-radius: 24px;
-  font-weight: 500;
+  font-size: var(--text-base);
 }
 .piecesPage .piecesIntro {
   background: none;
-  color: var(--pine);
+  color: var(--color-pine);
   padding-bottom: 22px;
 }
 .piecesIntro p {
-  color: #596959;
+  color: var(--color-muted);
 }
 .piecesIntro .eyeline {
   display: none;
 }
 .pieceInfo .unitCost strong {
-  font-size: 25px;
+  font-size: var(--text-2xl);
 }
 .pieceInfo .unitCost {
   padding: 21px 0 26px;
@@ -77,24 +72,24 @@
   justify-content: center;
   gap: 7px;
   background: transparent;
-  border: 1px solid #cbd0c4;
+  border: 1px solid var(--color-line);
   padding: 13px 16px;
-  border-radius: 5px;
-  font-size: 14px;
+  border-radius: var(--radius-field);
+  font-size: var(--text-sm);
   flex: auto;
 }
 .pieceInfo .pieceChoices button[aria-pressed='true'] {
-  border-color: var(--pine);
-  background: #ebefe3;
+  border-color: var(--color-pine);
+  background: var(--color-sage);
 }
 .pieceInfo .pieceChoices button:hover {
-  border-color: var(--pine);
+  border-color: var(--color-pine);
 }
 .pieceInfo details:first-of-type {
   margin-top: 32px;
 }
 .pieceInfo details summary {
-  font-size: 16px;
+  font-size: var(--text-base);
   font-weight: 520;
   padding: 21px 0;
 }
@@ -102,35 +97,27 @@
   transform: none;
 }
 .packEyebrow {
-  font-size: 12px;
+  font-size: var(--text-xs);
   text-transform: uppercase;
   letter-spacing: 0.15em;
   font-weight: 600;
-  color: #536c45;
+  color: var(--color-leaf);
 }
 .studioCaption {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 16px;
   margin-top: 13px;
-  color: #5d685a;
-  font-size: 12px;
+  color: var(--color-muted);
+  font-size: var(--text-xs);
 }
-.studioCaption button,
 .packLine a:hover,
 .materialCaution a {
   text-decoration: underline;
   text-underline-offset: 4px;
 }
-.studioCaption button {
-  flex-shrink: 0;
-}
 .packLine {
   display: flex;
   align-items: center;
   gap: 15px;
-  font-size: 14px;
+  font-size: var(--text-sm);
   padding: 9px 0;
 }
 .packLine:last-child {
@@ -149,9 +136,9 @@
 }
 .materialCaution {
   margin-top: 18px;
-  font-size: 13px;
+  font-size: var(--text-sm);
   line-height: 1.6;
-  color: #774819;
+  color: var(--color-clay);
 }
 @media (min-width: 960px) {
   .pieceDetail {
@@ -165,14 +152,11 @@
 }
 @media (max-width: 560px) {
   .studioCaption {
-    font-size: 11px;
+    font-size: var(--text-xs);
   }
   .pieceInfo .pieceChoices button {
-    font-size: 13px;
+    font-size: var(--text-sm);
     padding: 12px 7px;
-  }
-  .pieceInfo .buyPiece {
-    font-size: 13px;
   }
   .packLine .pieceStepper button {
     padding: 0 8px;
@@ -197,13 +181,6 @@
   font-variant-numeric: tabular-nums;
 }
 
-.largePhoto.boxedGallery {
-  background: #f2ede3;
-  aspect-ratio: 1.2;
-}
-.boxedGallery .photoScale img.object-contain {
-  padding: 2%;
-}
 .packSwitch {
   display: flex;
   gap: 12px;
@@ -216,14 +193,14 @@
   gap: 12px;
   flex: 1;
   padding: 10px 6px;
-  font-size: 14px;
+  font-size: var(--text-sm);
   font-weight: 520;
-  border: 1px solid #d4d7cd;
-  border-radius: 5px;
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-field);
 }
 .packSwitch button[aria-pressed='true'] {
-  border-color: var(--pine);
-  background: #f1f3e9;
+  border-color: var(--color-pine);
+  background: var(--color-sage);
 }
 .packSwitch img {
   height: 40px;
@@ -236,29 +213,11 @@
     gap: 7px;
   }
   .packSwitch button {
-    font-size: 12px;
+    font-size: var(--text-xs);
     gap: 6px;
   }
   .packSwitch img {
     width: 34px;
     height: 30px;
-  }
-}
-
-@media (max-width: 560px) {
-  .largePhoto.boxedGallery {
-    aspect-ratio: 1.07;
-  }
-  .boxedGallery .zoomIcon {
-    width: 32px;
-    height: 32px;
-    top: 5px;
-    right: 8px;
-  }
-  .boxedGallery .viewBtn {
-    bottom: 4px;
-    right: 6px;
-    min-height: 31px;
-    font-size: 12px;
   }
 }

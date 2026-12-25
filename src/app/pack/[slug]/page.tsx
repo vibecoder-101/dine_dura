@@ -1,6 +1,7 @@
 import React from 'react';
 import { notFound } from 'next/navigation';
 import { computePackageBreakdown, getAvailableStock } from '@/lib/domain';
+import { publicProduct } from '@/lib/publicProduct';
 import { readDb } from '@/lib/store';
 import { PackageDetailClient } from '@/components/PackageDetailClient';
 
@@ -8,11 +9,14 @@ export const dynamic = 'force-dynamic';
 
 export default async function PackageDetailPage({
   params,
+  searchParams,
 }: {
   params: Promise<{ slug: string }>;
+  searchParams: Promise<{ variant?: string }>;
 }) {
   const { slug } = await params;
-  const db = readDb();
+  const { variant: variantSku } = await searchParams;
+  const db = await readDb();
   const pkg = db.packages.find((p) => p.slug === slug && p.publishStatus === 'published');
   if (!pkg) notFound();
 
@@ -33,7 +37,7 @@ export default async function PackageDetailPage({
   const addons = db.products
     .filter((p) => p.active && p.isAddonEligible)
     .map((p) => ({
-      ...p,
+      ...publicProduct(p),
       availableStock: getAvailableStock(p),
       material: db.materials.find((m) => m.id === p.materialId),
     }));
@@ -43,6 +47,7 @@ export default async function PackageDetailPage({
       pkg={{ ...pkg, variants }}
       addons={addons}
       materials={db.materials}
+      initialVariantSku={variantSku}
     />
   );
 }

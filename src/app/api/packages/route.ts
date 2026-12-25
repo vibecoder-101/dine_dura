@@ -3,7 +3,7 @@ import { computePackageBreakdown, summarizeContents } from '@/lib/domain';
 import { readDb } from '@/lib/store';
 
 export async function GET(req: NextRequest) {
-  const db = readDb();
+  const db = await readDb();
   const { searchParams } = new URL(req.url);
   const occasion = searchParams.get('occasion')?.toLowerCase();
   const material = searchParams.get('material')?.toLowerCase();

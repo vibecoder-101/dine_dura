@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { evaluateCart, validateCheckoutSchema } from '@/lib/checkout-eval';
-import { readDb } from '@/lib/store';
+import { readDb,writeError } from '@/lib/store';
 
 export async function POST(req: NextRequest) {
   try {
@@ -9,7 +9,7 @@ export async function POST(req: NextRequest) {
     if (!parsed.success) {
       return NextResponse.json({ error: 'Invalid checkout validation payload' }, { status: 400 });
     }
-    const db = readDb();
+    const db = await readDb();
     const result = evaluateCart(db, parsed.data.items, parsed.data.pincode, parsed.data.couponCode);
     return NextResponse.json({
       valid: result.valid,
@@ -19,7 +19,7 @@ export async function POST(req: NextRequest) {
       pricing: result.pricing,
       couponMessage: result.coupon.message || result.coupon.description,
     });
-  } catch {
-    return NextResponse.json({ error: 'Malformed JSON' }, { status: 400 });
+  } catch(error) {
+    return writeError(error);
   }
 }
