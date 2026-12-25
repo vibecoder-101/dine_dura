@@ -21,7 +21,6 @@ import { EASE_SETTLE, SPRING_SNAPPY } from './MotionPrimitives';
 const navLinks = [
   ['/', 'Home'],
   ['/packs', 'Packages'],
-  ['/products', 'Products'],
   ['/materials', 'Materials'],
   ['/catalog', 'Catalog'],
   ['/about', 'About Us'],

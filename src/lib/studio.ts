@@ -67,7 +67,6 @@ export const packOccasions: Record<string, string> = {
   pooja: 'Pooja',
   prasad: 'Prasad',
   travel: 'Travel',
-  individual: 'Solo',
   family: 'Family',
 };
 
@@ -104,7 +103,6 @@ export const descriptions: Record<string, string> = {
     'Small plates, bowls and cups for sharing offerings with your guests.',
   pooja:
     'A coordinated set of palm leaf and sugarcane tableware for serving food and drinks after the ceremony.',
-  individual: 'One place setting for a meal away from home.',
   family: 'A dinner setting for six, ready for a shared meal.',
   function: 'Matching place settings for a gathering of fifty.',
 };

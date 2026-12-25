@@ -151,6 +151,15 @@ test('owner access, materials, fulfilment and reconciliation', async (t) => {
     assert.equal(r.status, 201, d.error);
     return d.order.orderNumber;
   };
+  // Only packs for a group are sold, even if an old page sends something else.
+  for (const line of [
+    { lineType: 'package', packageVariantId: 'var-solo-1', quantity: 1 },
+    { lineType: 'addon', productVariantId: 'sku-bag-7-plt', quantity: 1 },
+  ])
+    assert.equal(
+      (await api('orders', 'POST', { ...payload, items: [line] })).status,
+      400,
+    );
   const number = await create();
   const owner = jar.get('dd_owner');
   jar.delete('dd_owner');

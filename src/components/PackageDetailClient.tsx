@@ -12,7 +12,6 @@ import {
   studioPiece,
 } from '@/lib/studio';
 import { packName, shopLabel, shopName } from '@/lib/catalogNames';
-import type { PublicProduct } from '@/lib/publicProduct';
 import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import {
@@ -47,19 +46,12 @@ interface EnrichedPackage extends Omit<PackageTemplate, 'variants'> {
   variants: EnrichedVariant[];
 }
 
-interface AddonItem extends PublicProduct {
-  availableStock: number;
-  material?: Material;
-}
-
 export function PackageDetailClient({
   pkg,
-  addons,
   materials,
   initialVariantSku,
 }: {
   pkg: EnrichedPackage;
-  addons: AddonItem[];
   materials: Material[];
   initialVariantSku?: string;
 }) {
@@ -76,7 +68,6 @@ export function PackageDetailClient({
     initialVariant?.id ?? pkg.variants[0]?.id,
   );
   const [packCount, setPackCount] = useState(1);
-  const [addonQty, setAddonQty] = useState<Record<string, number>>({});
   const [pinInput, setPinInput] = useState(pincode);
   const [deliveryInfo, setDeliveryInfo] = useState<{
     serviceable: boolean;
@@ -91,7 +82,6 @@ export function PackageDetailClient({
     scaledItems: ComputedPackageItem[];
     pricing: {
       packageSubtotal: number;
-      addonsSubtotal: number;
       subtotal: number;
       gstAmount: number;
       shippingFee: number;
@@ -110,12 +100,8 @@ export function PackageDetailClient({
   const setting = view ? settingImage(view) : pkg.studioImage;
   const poster = packPoster(pkg.occasionSlug, selectedVariant.edition);
   const packaging = deliveryBox(selectedVariant.id);
-  // Server-authoritative live quote recalculation whenever variant, pack count or add-ons change
+  // Server-authoritative live quote recalculation whenever variant or pack count change
   useEffect(() => {
-    const selectedAddons = Object.entries(addonQty)
-      .filter(([, q]) => q > 0)
-      .map(([productVariantId, quantity]) => ({ productVariantId, quantity }));
-
     const controller = new AbortController();
     fetch('/api/package-quotes', {
       signal: controller.signal,
@@ -124,7 +110,6 @@ export function PackageDetailClient({
       body: JSON.stringify({
         packageVariantId: selectedVariant.id,
         packCount,
-        addons: selectedAddons,
         pincode: /^\d{6}$/.test(pinInput) ? pinInput : undefined,
       }),
     })
@@ -137,7 +122,7 @@ export function PackageDetailClient({
       })
       .catch(() => {});
     return () => controller.abort();
-  }, [selectedVariant.id, packCount, addonQty, pinInput]);
+  }, [selectedVariant.id, packCount, pinInput]);
 
   const checkPincode = async () => {
     setPincode(pinInput);
@@ -172,23 +157,6 @@ export function PackageDetailClient({
       })),
     });
 
-    for (const [productVariantId, qty] of Object.entries(addonQty)) {
-      if (qty > 0) {
-        const prod = addons.find((a) => a.id === productVariantId);
-        if (prod) {
-          addItem({
-            lineType: 'addon',
-            productVariantId: prod.id,
-            name: shopName(prod.name),
-            variantLabel: `Extra · ${prod.sizeLabel}`,
-            unitPrice: prod.unitPrice,
-            quantity: qty,
-            image: studioPiece(prod.sku) || prod.realImage || prod.image,
-          });
-        }
-      }
-    }
-
     setAddedToast(true);
     setTimeout(() => setAddedToast(false), 3000);
   };
@@ -211,20 +179,6 @@ export function PackageDetailClient({
 
   const settingSummary = guestSetting(selectedVariant);
   const totalGuests = packCount * selectedVariant.servesCount;
-  const extras = addons.filter((a) =>
-    [
-      'sku-cup-210-rip',
-      'sku-lin-lrg',
-      'sku-nap-tbl',
-      'sku-spn-wood-140',
-      'sku-frk-wood-140',
-      'sku-bag-7-plt',
-    ].includes(a.id),
-  );
-  const extraCost = extras.reduce(
-    (sum, a) => sum + a.unitPrice * (addonQty[a.id] || 0),
-    0,
-  );
   return (
     <div className="piecesPage">
       <div className="pieceWrap detailWrap">
@@ -536,8 +490,8 @@ export function PackageDetailClient({
             })()}
             {hasAreca && (
               <p className="materialCaution">
-                Food-contact testing is not yet complete for the areca pieces in
-                this pack.{' '}
+                Areca pieces are best kept to dry snacks, prasad and short meals
+                until food-contact testing is complete.{' '}
                 <Link href="/materials#areca-palm-leaf">
                   Read the areca safety note
                 </Link>
@@ -585,7 +539,7 @@ export function PackageDetailClient({
                     Add to cart &middot;{' '}
                     <KineticCounter
                       value={formatINR(
-                        packCount * selectedVariant.basePrice + extraCost,
+                        packCount * selectedVariant.basePrice,
                       )}
                     />
                   </>
@@ -603,7 +557,7 @@ export function PackageDetailClient({
                 (packCount > maxPacks ||
                   quoteData?.stockSufficient === false) && (
                   <p className="quantityNote">
-                    Insufficient stock. Reduce the number of packs or extras.
+                    Insufficient stock. Reduce the number of packs.
                   </p>
                 )}
             </div>
@@ -612,68 +566,20 @@ export function PackageDetailClient({
                 Contents of {packCount} {packCount === 1 ? 'pack' : 'packs'} <ChevronDown />
               </summary>
               {displayItems.map((item) => {
-                const a = addons.find((a) => a.id === item.productVariantId);
+                const picture = studioPiece(item.sku);
                 return (
                   <div className="packLine" key={item.productVariantId}>
-                    {a && (
+                    {picture && (
                       <Image
                         unoptimized
                         width={52}
                         height={52}
                         alt=""
-                        src={studioPiece(a.sku) || a.image}
+                        src={picture}
                       />
                     )}
-                    {a ? (
-                      <Link href={'/products/' + a.slug}>
-                        {shopName(item.name)}
-                      </Link>
-                    ) : (
-                      shopName(item.name)
-                    )}
+                    {shopName(item.name)}
                     <span>&times; {item.totalQuantity}</span>
-                  </div>
-                );
-              })}
-            </details>
-            <details>
-              <summary>
-                Optional extras {extraCost > 0 && ' · ' + formatINR(extraCost)}
-                <ChevronDown />
-              </summary>
-              {extras.map((a) => {
-                const qty = addonQty[a.id] || 0;
-                function adjust(n: number) {
-                  setAddonQty((prev) => ({
-                    ...prev,
-                    [a.id]: Math.min(a.availableStock, Math.max(0, qty + n)),
-                  }));
-                  setAddedToast(false);
-                }
-                return (
-                  <div className="packLine" key={a.id}>
-                    <div>
-                      {shopName(a.name)}
-                      <br />
-                      {formatINR(a.unitPrice)} per {a.unitLabel}
-                    </div>
-                    <div className="pieceStepper">
-                      <button
-                        aria-label={'Remove five of ' + shopName(a.name)}
-                        disabled={!qty}
-                        onClick={() => adjust(-5)}
-                      >
-                        <Minus size={15} />
-                      </button>
-                      {qty}
-                      <button
-                        aria-label={'Add five of ' + shopName(a.name)}
-                        disabled={qty >= a.availableStock}
-                        onClick={() => adjust(5)}
-                      >
-                        <Plus size={15} />
-                      </button>
-                    </div>
                   </div>
                 );
               })}
@@ -719,9 +625,6 @@ export function PackageDetailClient({
                 .map((m) => (
                   <p key={m.id}>
                     <Link href={'/materials#' + m.slug}>{shopName(m.name)}</Link>
-                    {m.verificationStatus !== 'verified'
-                      ? ' · Some details not yet confirmed'
-                      : ''}
                     <br />
                     {customerText(m.useGuidance)}{' '}
                     {customerText(m.disposalGuidance)}

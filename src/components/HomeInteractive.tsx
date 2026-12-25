@@ -23,7 +23,7 @@ const HERO_SLIDES = [
       'Curated, ready-to-use packages crafted from Sugarcane Bagasse and Areca Palm-Leaf — every pack delivered with a dustbin liner included.',
     primaryHref: '/packs',
     primaryLabel: 'Explore Packages',
-    secondaryHref: '/products',
+    secondaryHref: '/packs',
     secondaryLabel: 'View Products',
     image: '/images/studio/hero-composition.png',
     imageAlt: 'Sugarcane bagasse plate, 3-compartment tray, Areca palm-leaf plate, ripple cup, bowl and wooden cutlery',

@@ -139,9 +139,6 @@ export const stories = [
   },
 ];
 export type Story = (typeof stories)[number] & {
-  slug: string;
   size: string;
-  price: string;
   photo: string;
-  unit: string;
 };

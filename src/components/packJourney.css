@@ -1,0 +1,277 @@
+/* The journey map. Green ink always means sugarcane and brown ink always means
+   areca palm leaf. */
+.catMapFrame {
+  --ink-cane: #1d4a2c;
+  --ink-palm: #6b3716;
+  container-type: inline-size;
+}
+.catMap {
+  position: relative;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  column-gap: 20px;
+  max-width: 560px;
+  margin-inline: auto;
+}
+.catMap h3 {
+  font-family: var(--display);
+  font-size: 1.625rem;
+  line-height: 1.1;
+}
+.catMap ol {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.catStep h4 {
+  margin-top: 10px;
+  font-size: 0.9375rem;
+  font-weight: 650;
+  line-height: 1.3;
+}
+.catStep p,
+.catHub p {
+  margin-top: 4px;
+  font-size: 0.875rem;
+  line-height: 1.45;
+  color: var(--color-muted);
+}
+.catStep h4 span,
+.catHub h3 span {
+  font-family: var(--display);
+  font-weight: 400;
+}
+.catStep h4 span {
+  margin-right: 2px;
+  font-size: 1.125em;
+}
+.catStep img {
+  width: 100%;
+  max-width: 190px;
+  height: auto;
+}
+.catCords {
+  display: none;
+}
+.catLane {
+  padding-bottom: 20px;
+  background-repeat: repeat-y;
+  background-size: 12px auto;
+}
+.catLane li {
+  margin-top: 22px;
+}
+.catLaneCane {
+  padding-left: 26px;
+  background-image: url('/images/journey/cord-green.svg');
+  background-position: 0 44px;
+  color: var(--ink-cane);
+}
+.catLanePalm {
+  padding-right: 26px;
+  background-image: url('/images/journey/cord-brown.svg');
+  background-position: 100% 44px;
+  color: var(--ink-palm);
+}
+.catLane h3 {
+  position: relative;
+  white-space: nowrap;
+  padding-bottom: 8px;
+  background: var(--map-paper, var(--color-surface));
+}
+.catLaneCane h3 {
+  margin-left: -26px;
+}
+.catLanePalm h3 {
+  margin-right: -26px;
+  text-align: right;
+}
+.catLane h4 {
+  color: inherit;
+}
+.catJoinCords,
+.catHub,
+.catOutCord,
+.catAfter {
+  grid-column: 1 / -1;
+}
+.catJoinCords,
+.catOutCord {
+  width: 100%;
+  height: auto;
+}
+.catHub {
+  text-align: center;
+}
+.catHub img {
+  width: min(82%, 360px);
+  height: auto;
+  margin: -24px auto 0;
+}
+.catHub h3 {
+  margin-top: 16px;
+  font-size: 1.875rem;
+}
+.catHub p {
+  max-width: 40ch;
+  margin: 8px auto 14px;
+}
+.catAfter {
+  padding-left: 34px;
+  background: url('/images/journey/cord-both.svg') repeat-y 0 0 / 14px auto;
+}
+.catAfter li {
+  display: grid;
+  grid-template-columns: 116px 1fr;
+  column-gap: 18px;
+  align-content: center;
+  margin-top: 22px;
+}
+.catAfter li img {
+  grid-row: 1 / 3;
+  align-self: center;
+}
+.catAfter li h4 {
+  align-self: end;
+  margin: 0;
+}
+
+/* ---- Journey: the wide map, drawn on a 1440 unit canvas ---- */
+@container (min-width: 1080px) {
+  .catMap {
+    --u: calc(100cqw / 1440);
+    display: block;
+    max-width: none;
+    height: max(calc(720 * var(--u)), 640px);
+  }
+  .catCords {
+    display: block;
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: auto;
+  }
+  .catJoinCords,
+  .catOutCord {
+    display: none;
+  }
+  .catLane,
+  .catAfter {
+    padding: 0;
+    background: none;
+  }
+  .catMap .catLane h3,
+  .catAfter > h3 {
+    position: absolute;
+    margin: 0;
+    padding: 0;
+    text-align: left;
+    background: none;
+  }
+  .catLaneCane h3 {
+    top: 0;
+  }
+  .catLanePalm h3 {
+    top: calc(374 * var(--u));
+  }
+  .catAfter > h3 {
+    left: calc(1000 * var(--u));
+    top: calc(252 * var(--u));
+  }
+  /* A step hangs from the cord: its drawing stands on it, its words sit below. */
+  .catMap .catStep,
+  .catHub {
+    position: absolute;
+    display: block;
+    margin: 0;
+    left: calc(var(--x) * var(--u));
+    top: calc(var(--y) * var(--u));
+    width: calc(var(--w) * var(--u));
+    padding-top: calc(16 * var(--u));
+    text-align: left;
+  }
+  .catMap .catStep img,
+  .catHub img {
+    position: absolute;
+    left: 0;
+    bottom: calc(100% - 3 * var(--u));
+    width: 100%;
+    max-width: none;
+    margin: 0;
+  }
+  .catMap .catStep h4 {
+    margin: 0;
+    font-size: clamp(0.8125rem, 1.16cqw, 0.9375rem);
+    white-space: nowrap;
+  }
+  .catMap .catStep p {
+    padding-right: calc(8 * var(--u));
+    font-size: clamp(0.8125rem, 1.02cqw, 0.9375rem);
+  }
+  .catLane .catStep {
+    --w: 170;
+  }
+  .catLaneCane .catStep {
+    --y: 206;
+  }
+  .catLanePalm .catStep {
+    --y: 580;
+  }
+  .catStep-cane,
+  .catStep-palm {
+    --x: 0;
+  }
+  .catStep-pulp,
+  .catStep-dry {
+    --x: 177;
+  }
+  .catStep-mould,
+  .catStep-heatpress {
+    --x: 354;
+  }
+  .catHub {
+    --x: 640;
+    --y: 432;
+    --w: 348;
+  }
+  .catHub h3 {
+    margin: 0;
+  }
+  .catHub p {
+    margin: 8px 0 0;
+    max-width: calc(318 * var(--u));
+    font-size: clamp(0.875rem, 1.05cqw, 0.9375rem);
+  }
+  .catAfter .catStep {
+    --y: 432;
+    --w: 136;
+  }
+  .catStep-van {
+    --x: 1000;
+  }
+  .catStep-table {
+    --x: 1151;
+  }
+  .catStep-bag {
+    --x: 1302;
+  }
+
+  /* The cords run out from the plants and the drawings land on them. */
+  [data-play='wait'] .catCords {
+    clip-path: inset(0 100% 0 0);
+  }
+  [data-play='run'] .catCords {
+    clip-path: inset(0);
+    transition: clip-path 2.6s cubic-bezier(0.45, 0, 0.35, 1);
+  }
+  [data-play='wait'] :is(.catStep, .catHub) {
+    opacity: 0;
+    translate: 0 -14px;
+  }
+  [data-play='run'] :is(.catStep, .catHub) {
+    transition:
+      opacity 0.5s ease-out,
+      translate 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+    transition-delay: calc(var(--x) * 1.7ms);
+  }
+}

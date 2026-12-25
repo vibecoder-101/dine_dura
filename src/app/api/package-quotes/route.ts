@@ -4,7 +4,6 @@ import {
   calculateGst,
   computeCouponDiscount,
   computePackageBreakdown,
-  getAvailableStock,
   lookupPincode,
 } from '@/lib/domain';
 import { readDb } from '@/lib/store';
@@ -12,15 +11,6 @@ import { readDb } from '@/lib/store';
 const quoteSchema = z.object({
   packageVariantId: z.string(),
   packCount: z.number().int().min(1).max(100),
-  addons: z
-    .array(
-      z.object({
-        productVariantId: z.string(),
-        quantity: z.number().int().min(1).max(500),
-      })
-    )
-    .optional()
-    .default([]),
   pincode: z.string().optional(),
   couponCode: z.string().optional(),
 });
@@ -52,26 +42,8 @@ export async function POST(req: NextRequest) {
     const breakdown = computePackageBreakdown(db, variant, parsed.data.packCount);
     const stockSufficient = breakdown.maxAvailablePacks >= parsed.data.packCount;
 
-    const addonLines = parsed.data.addons
-      .map((a) => {
-        const prod = db.products.find((p) => p.id === a.productVariantId && p.active);
-        if (!prod) return null;
-        return {
-          productVariantId: prod.id,
-          sku: prod.sku,
-          name: prod.name,
-          quantity: a.quantity,
-          unitPrice: prod.unitPrice,
-          lineTotal: prod.unitPrice * a.quantity,
-          availableStock: getAvailableStock(prod),
-          sufficient: getAvailableStock(prod) >= a.quantity,
-        };
-      })
-      .filter(Boolean);
-
     const packageSubtotal = variant.basePrice * parsed.data.packCount;
-    const addonsSubtotal = addonLines.reduce((sum, l) => sum + (l?.lineTotal ?? 0), 0);
-    const subtotal = packageSubtotal + addonsSubtotal;
+    const subtotal = packageSubtotal;
 
     const coupon = computeCouponDiscount(subtotal, parsed.data.couponCode);
     const taxable = Math.max(0, subtotal - coupon.discount);
@@ -96,10 +68,8 @@ export async function POST(req: NextRequest) {
       hasMandatoryLiner: breakdown.hasMandatoryLiner,
       linerCountTotal: breakdown.linerCountTotal,
       scaledItems: breakdown.items,
-      addonLines,
       pricing: {
         packageSubtotal,
-        addonsSubtotal,
         subtotal,
         discount: coupon.discount,
         couponCode: coupon.code,

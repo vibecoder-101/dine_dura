@@ -222,16 +222,22 @@ export default async function HomePage() {
       ];
     });
 
+  // Only pieces that come in a pack are shown, because nothing is sold singly.
+  const packed = new Set(
+    db.packages
+      .filter((p) => p.publishStatus === 'published')
+      .flatMap((p) => p.variants.filter((v) => v.active))
+      .flatMap((v) => v.items.map((item) => item.productVariantId)),
+  );
   const pieces = stories.flatMap((story) => {
-    const p = db.products.find((p) => p.active && p.sku === story.sku);
+    const p = db.products.find(
+      (p) => p.active && p.sku === story.sku && packed.has(p.id),
+    );
     return p
       ? [
           {
             ...story,
-            slug: p.slug,
             size: p.sizeLabel,
-            price: formatINR(p.unitPrice),
-            unit: p.unitLabel,
             photo: p.realImage || p.image,
           },
         ]

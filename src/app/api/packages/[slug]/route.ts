@@ -1,6 +1,5 @@
 import { NextResponse } from 'next/server';
-import { computePackageBreakdown, getAvailableStock } from '@/lib/domain';
-import { publicProduct } from '@/lib/publicProduct';
+import { computePackageBreakdown } from '@/lib/domain';
 import { readDb } from '@/lib/store';
 
 export async function GET(
@@ -28,17 +27,8 @@ export async function GET(
       };
     });
 
-  const addons = db.products
-    .filter((p) => p.active && p.isAddonEligible)
-    .map((p) => ({
-      ...publicProduct(p),
-      availableStock: getAvailableStock(p),
-      material: db.materials.find((m) => m.id === p.materialId),
-    }));
-
   return NextResponse.json({
     package: { ...pkg, variants },
-    addons,
     materials: db.materials,
   });
 }

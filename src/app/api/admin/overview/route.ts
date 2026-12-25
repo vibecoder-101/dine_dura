@@ -42,8 +42,6 @@ export async function GET(req: Request) {
       pendingOrders,
       lowStockCount: lowStockProducts.length,
       openQuotes: db.quotes.filter((q) => q.status === 'submitted').length,
-      pendingDocs: db.complianceDocs.filter((d) => d.status === 'pending')
-        .length,
     },
     packages: packagesSummary,
     products: db.products.map((p) => ({
@@ -58,7 +56,6 @@ export async function GET(req: Request) {
       }),
     ),
     quotes: db.quotes,
-    complianceDocs: db.complianceDocs,
     materials: db.materials,
     inventoryLedger: db.inventoryLedger.slice(0, 40),
     auditLogs: db.auditLogs.slice(0, 30),

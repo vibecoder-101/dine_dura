@@ -133,10 +133,8 @@ export default function CartPage() {
                     <div className="flex-1 min-w-0">
                       <div className="flex items-start justify-between gap-3">
                         <div>
-                          <span className="eyebrow">
-                            {item.lineType === 'package' ? 'Pack' : 'Single piece'}
-                          </span>
-                          <h2 className="font-bold text-base text-ink">{item.slug?<Link className="hover:underline" href={(item.lineType==='package'?'/pack/':'/products/')+item.slug}>{item.name}</Link>:item.name}</h2>
+                          <span className="eyebrow">Pack</span>
+                          <h2 className="font-bold text-base text-ink">{item.slug?<Link className="hover:underline" href={'/pack/'+item.slug}>{item.name}</Link>:item.name}</h2>
                           <p className="text-sm text-muted">{item.variantLabel}</p>
                           {item.linerSummary && (
                             <span className="badge mt-1.5 bg-clay-tint text-clay">

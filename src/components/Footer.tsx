@@ -9,7 +9,6 @@ export function Footer() {
       </Link>
       <nav>
         <Link href="/packs">Packages</Link>
-        <Link href="/products">Products</Link>
         <Link href="/materials">Materials</Link>
         <Link href="/catalog">Catalog</Link>
         <Link href="/about">About us</Link>

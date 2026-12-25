@@ -1,18 +1,15 @@
 'use client';
 
 import React, { useEffect, useState } from 'react';
-import { useRouter } from 'next/navigation';
 import {
   ArrowRight,
   CheckCircle2,
   Lock,
   Minus,
   Plus,
-  ShoppingCart,
   Trash2,
   Users,
 } from 'lucide-react';
-import { useCart } from '@/components/CartContext';
 import { Field } from '@/components/Field';
 import { formatINR } from '@/lib/domain';
 import { shopName, soldInPacksOf } from '@/lib/catalogNames';
@@ -27,9 +24,6 @@ const picture = (p: ProdOption) =>
   studioPiece(p.sku) || p.realImage || p.image;
 
 export default function BuildYourPackPage() {
-  const router = useRouter();
-  const { addItem } = useCart();
-
   const [products, setProducts] = useState<ProdOption[]>([]);
   const [occasion, setOccasion] = useState('Family Gathering');
   const [guestCount, setGuestCount] = useState(30);
@@ -99,37 +93,6 @@ export default function BuildYourPackPage() {
   const estimatedSubtotal =
     itemLines.reduce((sum, l) => sum + l.total, 0) + linerTotal;
 
-  const addCustomToCart = () => {
-    if (itemLines.length === 0) {
-      setError('Select at least one tableware item before adding to cart.');
-      return;
-    }
-    setError('');
-    for (const line of itemLines) {
-      addItem({
-        lineType: 'addon',
-        productVariantId: line.product.id,
-        name: line.product.name,
-        variantLabel: `Custom pack, ${occasion.toLowerCase()}`,
-        unitPrice: line.product.unitPrice,
-        quantity: line.qty,
-        image: picture(line.product),
-      });
-    }
-    if (linerProduct) {
-      addItem({
-        lineType: 'addon',
-        productVariantId: linerProduct.id,
-        name: linerProduct.name,
-        variantLabel: `Sized for ${guestCount} guest${guestCount > 1 ? 's' : ''}`,
-        unitPrice: linerProduct.unitPrice,
-        quantity: autoLinerCount,
-        image: picture(linerProduct),
-      });
-    }
-    router.push('/cart');
-  };
-
   const submitQuoteEnquiry = async (e: React.FormEvent) => {
     e.preventDefault();
     setError('');
@@ -173,13 +136,13 @@ export default function BuildYourPackPage() {
       <div className="w-full bg-forest text-cream catalogBanner py-14 border-b border-white/10">
         <div className="w-full px-5 sm:px-8 lg:px-12 xl:px-16">
           <span className="eyebrow eyebrow-light">
-            Build your own & bulk orders
+            Bulk and custom packs
           </span>
           <h1 className="title-page mt-2">
             Create your custom tableware pack
           </h1>
           <p className="mt-2 text-base text-cream-muted max-w-2xl">
-            Planning a non-standard gathering, wedding, temple annadanam, or corporate lunch? Pick your guest count and mix Sugarcane Bagasse & Areca items. We add the right number of waste bags for you.
+            Planning a temple annadanam, a corporate lunch or a larger gathering? Pick your guest count and mix sugarcane and areca palm leaf pieces. We add the right number of waste bags.
           </p>
         </div>
       </div>
@@ -199,11 +162,10 @@ export default function BuildYourPackPage() {
                   className="field mt-1.5 w-full"
                 >
                   <option>Travel / Picnic</option>
-                  <option>Individual Meal Prep</option>
                   <option>Family Gathering</option>
                   <option>Birthday / Snacks Party</option>
                   <option>Pooja / Prasad Ceremony</option>
-                  <option>Wedding / Function</option>
+                  <option>Function / Event</option>
                   <option>Corporate Event</option>
                 </select>
               </div>
@@ -214,14 +176,14 @@ export default function BuildYourPackPage() {
                 <input
                   id="guest-count"
                   type="range"
-                  min={1}
+                  min={4}
                   max={250}
                   value={guestCount}
                   onChange={(e) => applyPresetRatio(Number(e.target.value))}
                   className="mt-3 w-full accent-pine"
                 />
                 <div className="flex flex-wrap gap-1.5 mt-2">
-                  {[1, 6, 15, 25, 50, 100, 200].map((n) => (
+                  {[4, 6, 15, 25, 50, 100, 200].map((n) => (
                     <button
                       key={n}
                       type="button"
@@ -229,7 +191,7 @@ export default function BuildYourPackPage() {
                       aria-pressed={guestCount === n}
                       className="chip"
                     >
-                      {n} {n === 1 ? 'person' : 'guests'}
+                      {n} guests
                     </button>
                   ))}
                 </div>
@@ -263,9 +225,6 @@ export default function BuildYourPackPage() {
                       />
                       <div className="min-w-0">
                         <div className="text-sm font-semibold text-ink">{prod.name}</div>
-                        <div className="text-xs text-muted">
-                          {formatINR(prod.unitPrice * pack)} / {pack > 1 ? 'pack' : prod.unitLabel} · {most} in stock
-                        </div>
                       </div>
                     </div>
                     <div className="flex items-center gap-2 shrink-0 pl-15 sm:pl-0">
@@ -316,13 +275,12 @@ export default function BuildYourPackPage() {
                         </span>
                       </div>
                       <div className="text-xs text-muted">
-                        1 large bag for every 20 guests, {formatINR(linerProduct.unitPrice)} each.
+                        1 large bag for every 20 guests.
                       </div>
                     </div>
                   </div>
                   <div className="text-right shrink-0">
                     <div className="text-sm font-bold text-clay">× {autoLinerCount}</div>
-                    <div className="text-xs font-semibold text-ink">{formatINR(linerTotal)}</div>
                   </div>
                 </div>
               )}
@@ -330,7 +288,7 @@ export default function BuildYourPackPage() {
           </div>
         </div>
 
-        {/* RIGHT: Live Summary + Instant Add OR Bulk Enquiry */}
+        {/* RIGHT: Live summary and enquiry */}
         <div className="lg:col-span-4 lg:sticky lg:top-24 space-y-5">
           <div className="rounded-xl bg-forest text-cream p-6">
             <h3 className="title-card">Custom pack summary</h3>
@@ -341,13 +299,11 @@ export default function BuildYourPackPage() {
               {itemLines.map((l) => (
                 <div key={l.product.id} className="flex justify-between gap-2 text-cream">
                   <span>{l.qty / soldInPacksOf(l.product.id)}× {l.product.name}</span>
-                  <span className="font-semibold shrink-0">{formatINR(l.total)}</span>
                 </div>
               ))}
               {linerProduct && (
                 <div className="flex justify-between gap-2 text-lime pt-2 border-t border-white/10">
                   <span>{autoLinerCount}× {linerProduct.name}</span>
-                  <span className="font-semibold">{formatINR(linerTotal)}</span>
                 </div>
               )}
             </div>
@@ -356,21 +312,13 @@ export default function BuildYourPackPage() {
               <span className="text-sm text-cream-muted">Estimated subtotal</span>
               <span className="text-2xl font-bold text-lime">{formatINR(estimatedSubtotal)}</span>
             </div>
-            <p className="text-xs text-cream-muted mt-1">GST and delivery are added at checkout.</p>
-
-            <button
-              type="button"
-              onClick={addCustomToCart}
-              className="btn btn-light btn-lg mt-5 w-full"
-            >
-              <ShoppingCart className="w-4 h-4" /> Add custom pack to cart
-            </button>
+            <p className="text-xs text-cream-muted mt-1">Before GST and delivery. We confirm the final price in our reply.</p>
           </div>
 
           <div className="card p-6">
-            <h3 className="title-card text-ink">Need bulk pricing or an invoice?</h3>
+            <h3 className="title-card text-ink">Request this pack</h3>
             <p className="text-sm text-muted mt-1">
-              Send us this list and we’ll reply with a bulk price.
+              Send us this list and we’ll reply with a price for the whole pack.
             </p>
             {submittedQuote ? (
               <div className="mt-4 rounded-lg bg-sage p-4 text-sm text-ink space-y-1">

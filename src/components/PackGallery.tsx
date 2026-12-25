@@ -152,7 +152,7 @@ export default function PackGallery({ name, poster, packaging, view, variant }: 
         </button>
       </div>
       <p className="studioCaption">
-        {photo ? 'Food and decorations are not included. Select Items for exact quantities.' : 'Quantities shown for one pack, before extras.'}
+        {photo ? 'Food and decorations are not included. Select Items for exact quantities.' : 'Quantities shown for one pack.'}
       </p>
       <dialog ref={dialog} className={s.dialog} aria-label={photo?.caption || 'Pack photo'}>
         <button aria-label="Close photo" onClick={() => dialog.current?.close()}><X /></button>

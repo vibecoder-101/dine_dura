@@ -1,7 +1,6 @@
 import React from 'react';
 import { notFound } from 'next/navigation';
-import { computePackageBreakdown, getAvailableStock } from '@/lib/domain';
-import { publicProduct } from '@/lib/publicProduct';
+import { computePackageBreakdown } from '@/lib/domain';
 import { readDb } from '@/lib/store';
 import { PackageDetailClient } from '@/components/PackageDetailClient';
 
@@ -34,18 +33,9 @@ export default async function PackageDetailPage({
       };
     });
 
-  const addons = db.products
-    .filter((p) => p.active && p.isAddonEligible)
-    .map((p) => ({
-      ...publicProduct(p),
-      availableStock: getAvailableStock(p),
-      material: db.materials.find((m) => m.id === p.materialId),
-    }));
-
   return (
     <PackageDetailClient
       pkg={{ ...pkg, variants }}
-      addons={addons}
       materials={db.materials}
       initialVariantSku={variantSku}
     />

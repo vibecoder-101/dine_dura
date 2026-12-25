@@ -35,7 +35,7 @@ const menu = {
   Activity: History,
 };
 type Tab = keyof typeof menu;
-type Overview = Omit<DatabaseState, 'packages'> & {
+type Overview = Omit<DatabaseState, 'packages' | 'complianceDocs'> & {
   packages: Array<
     Omit<DatabaseState['packages'][number], 'variants'> & {
       variants: Array<
@@ -648,16 +648,7 @@ export default function Admin() {
                   </summary>
                   <div className="dd-detail">
                     <MaterialEditor key={JSON.stringify(m)} m={m} save={save} />
-                    <h3>Supporting documents</h3>
                     {m.safetyNotice && <p>{m.safetyNotice}</p>}
-                    {data.complianceDocs
-                      .filter((d) => d.materialId === m.id)
-                      .map((d) => (
-                        <p key={d.id}>
-                          {d.title} · {d.issuer} · {d.reportNo} · {d.status} ·{' '}
-                          {d.validUntil}
-                        </p>
-                      ))}
                   </div>
                 </details>
               ))}

@@ -232,8 +232,8 @@ export function MaterialJourney({ pieces }: { pieces: Story[] }) {
               <em>{piece.piece}</em>
             </h2>
             <p>{piece.text}</p>
-            <Link className="btn btn-primary storyShop" href={'/products/' + piece.slug}>
-              View {piece.tab.toLowerCase()} <ArrowRight size={18} />
+            <Link className="btn btn-primary storyShop" href="/packs">
+              Shop packs <ArrowRight size={18} />
             </Link>
           </div>
           <div className="storyObject">
@@ -246,9 +246,7 @@ export function MaterialJourney({ pieces }: { pieces: Story[] }) {
               )}
             </div>
             <div className="storyCaption">
-              <span>
-                {piece.size} · {piece.price} per {piece.unit}
-              </span>
+              <span>{piece.size}</span>
               {ready && !reduced && (
                 <button
                   type="button"
@@ -311,8 +309,8 @@ export function MaterialJourney({ pieces }: { pieces: Story[] }) {
             <ArrowRight size={20} />
           </button>
         </div>
-        <Link href={'/products/' + piece.slug} className="btn btn-primary mobileStoryLink">
-          View {piece.tab.toLowerCase()} <ArrowRight size={17} />
+        <Link href="/packs" className="btn btn-primary mobileStoryLink">
+          Shop packs <ArrowRight size={17} />
         </Link>
       </div>
     </section>

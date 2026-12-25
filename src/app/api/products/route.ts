@@ -25,7 +25,6 @@ export async function GET(req: NextRequest) {
       ...publicProduct(p),
       availableStock: getAvailableStock(p),
       material: db.materials.find((m) => m.id === p.materialId),
-      documents: db.complianceDocs.filter((d) => d.sku === p.sku || d.materialId === p.materialId),
     }));
 
   return NextResponse.json({ products, materials: db.materials });

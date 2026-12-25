@@ -4,10 +4,8 @@ import Link from 'next/link';
 import {
   ArrowRight,
   CheckCircle2,
-  HelpCircle,
   Leaf,
   ShieldAlert,
-  ShieldCheck,
 } from 'lucide-react';
 import { customerText } from '@/lib/customerCopy';
 import { readDb } from '@/lib/store';
@@ -15,7 +13,6 @@ import {
   MediaCurtain,
   Reveal,
 } from '@/components/MotionPrimitives';
-import { CertificationsShowcase } from '@/components/CertificationsShowcase';
 
 export const dynamic = 'force-dynamic';
 
@@ -77,7 +74,6 @@ export default async function MaterialsPage() {
 
       {/* Material Deep-Dive Cards */}
       <div className="w-full px-5 sm:px-8 lg:px-12 xl:px-16 py-12 space-y-8">
-        <CertificationsShowcase />
         {db.materials.map((mat) => {
           const vis = MATERIAL_VISUALS[mat.id];
           const mainSrc = vis?.main || mat.image;
@@ -121,23 +117,6 @@ export default async function MaterialsPage() {
                     <div className="eyebrow">
                       <Leaf className="w-4 h-4" /> Material family
                     </div>
-                    <span
-                      className={`badge ${
-                        mat.verificationStatus === 'verified'
-                          ? 'bg-sage text-leaf'
-                          : 'bg-clay-tint text-clay border border-clay-line'
-                      }`}
-                    >
-                      {mat.verificationStatus === 'verified' ? (
-                        <>
-                          <ShieldCheck className="w-3.5 h-3.5" /> Material confirmed
-                        </>
-                      ) : (
-                        <>
-                          <HelpCircle className="w-3.5 h-3.5" /> Some details not yet confirmed
-                        </>
-                      )}
-                    </span>
                   </div>
 
                   <h2 className="title-section text-ink mt-2">{shopName(mat.name)}</h2>
@@ -165,24 +144,13 @@ export default async function MaterialsPage() {
                     </div>
                   )}
 
-                  <div className="mt-5 grid grid-cols-1 md:grid-cols-2 gap-4">
+                  <div className="mt-5">
                     <div className="rounded-lg bg-sage/70 border border-line p-4">
                       <div className="text-sm font-semibold text-ink flex items-center gap-1.5 mb-2">
                         <CheckCircle2 className="w-3.5 h-3.5 text-leaf" /> Material details
                       </div>
                       <ul className="space-y-1.5 text-sm text-ink">
                         {mat.approvedClaims.map((c, i) => (
-                          <li key={i}>• {customerText(c)}</li>
-                        ))}
-                      </ul>
-                    </div>
-
-                    <div className="rounded-lg bg-paper border border-line p-4">
-                      <div className="text-sm font-semibold text-clay flex items-center gap-1.5 mb-2">
-                        <HelpCircle className="w-3.5 h-3.5" /> Not yet confirmed
-                      </div>
-                      <ul className="space-y-1.5 text-sm text-muted">
-                        {mat.pendingClaims.map((c, i) => (
                           <li key={i}>• {customerText(c)}</li>
                         ))}
                       </ul>

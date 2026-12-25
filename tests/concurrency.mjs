@@ -121,10 +121,10 @@ test('PostgreSQL concurrent checkout, payment delivery and failure recovery', as
     '32 simultaneous submissions, one order and one reservation per component',
   );
   const items = [
-    { lineType: 'addon', productVariantId: 'sku-bag-7-plt', quantity: 1 },
+    { lineType: 'package', packageVariantId: 'var-meal-cls-15', quantity: 1 },
   ];
   await setup.query(
-    "UPDATE products SET data=jsonb_set(data,'{stock}',to_jsonb(reserved+1)) WHERE id='sku-bag-7-plt'",
+    "UPDATE products SET data=jsonb_set(data,'{stock}',to_jsonb(reserved+15)) WHERE id='sku-bag-7-plt'",
   );
   const race = await Promise.all(
     Array.from({ length: 24 }, () => send(randomUUID(), { ...payload, items })),
@@ -138,7 +138,7 @@ test('PostgreSQL concurrent checkout, payment delivery and failure recovery', as
     0,
   );
   t.diagnostic(
-    '24 distinct checkouts competed for one unit, exactly one succeeded',
+    '24 distinct checkouts competed for the last pack, exactly one succeeded',
   );
   const locker = await pool.connect();
   try {

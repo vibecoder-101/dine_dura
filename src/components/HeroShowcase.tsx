@@ -69,48 +69,6 @@ const SLIDES: HeroSlide[] = [
       href: '/pack/dd-travel-pack?variant=DD-TRV-4-3CT',
     },
   },
-  {
-    id: '03',
-    label: 'Wood cutlery',
-    video: '/videos/hero-cutlery.mp4',
-    poster: '/images/editorial/hero-cutlery.jpg',
-    eyebrow: 'Cutlery & natural finish',
-    line1: 'Natural fibre.',
-    line2: 'Thoughtful finish.',
-    subtitle:
-      'Smooth 140mm wooden spoons and forks paired with soft napkins — sturdy enough for curries, starters and desserts.',
-    ctaLabel: 'Browse products',
-    ctaHref: '/products',
-    objectPos: 'center 50%',
-    recommended: {
-      badge: 'Popular pick · Party',
-      title: 'DD SNACKS CLASSIC PARTY PACK',
-      meta: '15 / 25 guests · From ₹599',
-      image: '/images/sets/snacks-classic.webp',
-      href: '/pack/dd-snacks-pack?variant=DD-SNK-CLS-15',
-    },
-  },
-  {
-    id: '04',
-    label: 'Complete packs',
-    video: '/videos/hero-table.mp4',
-    poster: '/images/editorial/hero-table.jpg',
-    eyebrow: 'Occasion-ready bundles',
-    line1: 'Every plate counted.',
-    line2: 'Cleanup included.',
-    subtitle:
-      'Exact tableware counts for 1 to 250 guests — with a waste bag packed inside every single box.',
-    ctaLabel: 'Build a custom pack',
-    ctaHref: '/build-your-pack',
-    objectPos: 'center 50%',
-    recommended: {
-      badge: 'Best seller · Eco Fusion',
-      title: 'DD MEAL ECO FUSION PARTY PACK',
-      meta: '15 guests · ₹1,399',
-      image: '/images/sets/meal-mixed.webp',
-      href: '/pack/dd-meal-pack?variant=DD-MEL-MIX-15',
-    },
-  },
 ];
 
 const ROTATE_MS = 7000;
@@ -235,7 +193,7 @@ export function HeroShowcase({
           </div>
         </div>
 
-        {/* 01 / 02 / 03 / 04 slide selector with progress bar */}
+        {/* Slide selector with progress bar */}
         <div className="heroDots" role="tablist" aria-label="Hero scenes">
           {SLIDES.map((s, idx) => {
             const isActive = idx === active;

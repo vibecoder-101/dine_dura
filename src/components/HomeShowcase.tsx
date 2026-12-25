@@ -4,7 +4,6 @@ import { ArrowUpRight } from 'lucide-react';
 import { HeroShowcase } from './HeroShowcase';
 import { MaterialJourney } from './MaterialJourney';
 import { HairlineDraw, Reveal, ScrollDepthBand } from './MotionPrimitives';
-import { CertificationsStrip } from './CertificationsShowcase';
 import type { Story } from '@/lib/materialStories';
 
 type Occasion = { slug: string; shortTitle: string; image: string };
@@ -52,7 +51,6 @@ export function HomeShowcase({
           </div>
         </Reveal>
       </ScrollDepthBand>
-      <CertificationsStrip />
     </div>
   );
 }

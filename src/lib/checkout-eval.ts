@@ -7,6 +7,7 @@ import {
   lookupPincode,
 } from './domain';
 import { packName } from './catalogNames';
+import { isRetired } from './retired';
 import { DatabaseState } from './types';
 
 export const cartItemSchema = z.object({
@@ -67,7 +68,12 @@ export function evaluateCart(
           break;
         }
       }
-      if (!variant || !parent || parent.publishStatus !== 'published') {
+      if (
+        !variant ||
+        !parent ||
+        parent.publishStatus !== 'published' ||
+        isRetired(parent)
+      ) {
         errors.push(
           `Package variant "${item.packageVariantId}" is unavailable.`,
         );
@@ -116,38 +122,10 @@ export function evaluateCart(
         })),
       });
     } else if (item.lineType === 'addon' && item.productVariantId) {
-      const prod = db.products.find(
-        (p) => p.id === item.productVariantId && p.active,
+      // A page left open from before may still send one.
+      errors.push(
+        'Single pieces are no longer sold. Remove them from your cart and choose a pack.',
       );
-      if (!prod) {
-        errors.push(
-          `Add-on product "${item.productVariantId}" is unavailable.`,
-        );
-        continue;
-      }
-      const mat = db.materials.find((m) => m.id === prod.materialId);
-      skuDemand.set(prod.id, (skuDemand.get(prod.id) ?? 0) + item.quantity);
-      resolvedLines.push({
-        lineType: 'addon',
-        productVariantId: prod.id,
-        sku: prod.sku,
-        name: prod.name,
-        variantLabel: prod.sizeLabel,
-        quantity: item.quantity,
-        unitPrice: prod.unitPrice,
-        lineTotal: prod.unitPrice * item.quantity,
-        components: [
-          {
-            productVariantId: prod.id,
-            sku: prod.sku,
-            nameSnapshot: prod.name,
-            materialSnapshot: mat?.name || 'Material TBD',
-            sizeSnapshot: prod.sizeLabel,
-            quantitySnapshot: item.quantity,
-            isLiner: prod.category === 'dustbin-liner',
-          },
-        ],
-      });
     } else {
       errors.push('Invalid cart item payload.');
     }

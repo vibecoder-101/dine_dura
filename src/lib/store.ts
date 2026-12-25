@@ -3,6 +3,7 @@ export { withDbTransaction, writeError } from './transactions';
 import type { PoolClient } from 'pg';
 import type { DatabaseState, Order } from './types';
 import { database } from './postgres';
+import { withoutRetired } from './retired';
 
 const tables = {
   materials: 'materials',
@@ -56,7 +57,7 @@ async function snapshot(client: Pick<PoolClient, 'query'>, all: boolean) {
   return state;
 }
 export async function readDb(all = false) {
-  return snapshot(database(), all);
+  return withoutRetired(await snapshot(database(), all));
 }
 export async function findOrder(id: string): Promise<Order | undefined> {
   const r = await database().query(

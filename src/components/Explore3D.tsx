@@ -124,7 +124,7 @@ export function Explore3D({ sku, family }: { sku?: string; family?: string }) {
             <h3>{material}</h3>
             <p>{story}</p>
             <Link
-              href={slug ? '/materials#' + slug : '/products/paper-fork'}
+              href={slug ? '/materials#' + slug : '/packs'}
               onClick={() => dialog.current?.close()}
             >
               {slug ? 'See material details' : 'See product details'} →

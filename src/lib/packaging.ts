@@ -14,7 +14,6 @@ const boxes = new Set([
   'meal-cls-25',
   'meal-mix-15',
   'meal-elt-15',
-  'solo-1',
   'family-6',
   'func-50-cls',
 ]);

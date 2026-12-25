@@ -1,6 +1,7 @@
 'use client';
 
 import { cartUnit, officialCartLine } from '@/lib/catalogNames';
+import { stillSold } from '@/lib/retired';
 import React, { createContext, useContext, useEffect, useState } from 'react';
 
 export interface ClientCartItem {
@@ -43,7 +44,7 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
   useEffect(() => {
     try {
       const saved = localStorage.getItem(STORAGE_KEY);
-      if (saved) setItems(JSON.parse(saved).map(officialCartLine));
+      if (saved) setItems(JSON.parse(saved).filter(stillSold).map(officialCartLine));
       const savedPin = localStorage.getItem(PIN_KEY);
       if (savedPin) setPincodeState(savedPin);
     } catch {
