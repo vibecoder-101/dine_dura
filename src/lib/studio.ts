@@ -54,6 +54,46 @@ export function packView(occasion: string, edition = '') {
       return undefined;
   }
 }
+/** Grouped tableware poster for the selected edition, shared across guest counts. */
+export function packPoster(occasion: string, edition?: string) {
+  const view = packView(occasion, edition);
+  return view ? '/images/packs/' + view + '.webp' : undefined;
+}
+
+export const packOccasions: Record<string, string> = {
+  meal: 'Meal Party',
+  function: 'Function',
+  snacks: 'Snacks Party',
+  pooja: 'Pooja',
+  prasad: 'Prasad',
+  travel: 'Travel',
+  individual: 'Solo',
+  family: 'Family',
+};
+
+/** One place setting, excluding shared napkins and waste bags. */
+export function guestSetting(variant: {
+  servesCount: number;
+  breakdown: { category: string; sku: string; quantityPerPack: number }[];
+}) {
+  const counts = new Map<string, number>();
+  for (const item of variant.breakdown) {
+    const count = item.quantityPerPack / variant.servesCount;
+    if (!Number.isInteger(count) || count < 1) continue;
+    let name = item.category;
+    if (name === 'cutlery') {
+      if (item.sku.includes('FRK')) name = 'fork';
+      else if (item.sku.includes('SPN')) name = 'spoon';
+      else continue;
+    } else if (name === 'tray') name = 'meal tray';
+    else if (!['plate', 'cup', 'bowl'].includes(name)) continue;
+    counts.set(name, (counts.get(name) ?? 0) + count);
+  }
+  return Array.from(counts, ([name, count]) =>
+    count + ' ' + name + (count === 1 ? '' : 's')
+  ).join(', ');
+}
+
 export const descriptions: Record<string, string> = {
   travel:
     'Four place settings for the road, with sugarcane tableware, wooden cutlery and tissues for easy clean-up.',

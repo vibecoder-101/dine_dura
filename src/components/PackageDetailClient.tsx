@@ -5,13 +5,15 @@ import Image from 'next/image';
 import { Gallery } from './PieceDetail';
 import {
   descriptions,
+  guestSetting,
+  packPoster,
   packView,
   settingImage,
   studioPiece,
 } from '@/lib/studio';
 import { shopLabel, shopName } from '@/lib/catalogNames';
 import type { PublicProduct } from '@/lib/publicProduct';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import {
   ChevronDown,
@@ -62,6 +64,7 @@ export function PackageDetailClient({
   initialVariantSku?: string;
 }) {
   const { addItem, pincode, setPincode } = useCart();
+  const contentsRef = useRef<HTMLDetailsElement>(null);
 
   const initialVariant = initialVariantSku
     ? pkg.variants.find(
@@ -105,6 +108,7 @@ export function PackageDetailClient({
   );
   const view = packView(pkg.occasionSlug, selectedVariant.edition);
   const setting = view ? settingImage(view) : pkg.studioImage;
+  const poster = packPoster(pkg.occasionSlug, selectedVariant.edition);
   const packaging = deliveryBox(selectedVariant.id);
   // Server-authoritative live quote recalculation whenever variant, pack count or add-ons change
   useEffect(() => {
@@ -157,7 +161,7 @@ export function PackageDetailClient({
       servesCount: selectedVariant.servesCount,
       unitPrice: selectedVariant.basePrice,
       quantity: packCount,
-      image: packaging || setting,
+      image: poster || packaging || setting,
       linerSummary: linerLine
         ? `${linerLine.quantityPerPack}× ${shopName(linerLine.name).toLowerCase()} in each pack`
         : 'Waste bag included',
@@ -205,6 +209,7 @@ export function PackageDetailClient({
     quoteData?.maxAvailablePacks ?? selectedVariant.maxAvailablePacks;
   const outOfStock = maxPacks <= 0;
 
+  const settingSummary = guestSetting(selectedVariant);
   const totalGuests = packCount * selectedVariant.servesCount;
   const extras = addons.filter((a) =>
     [
@@ -230,7 +235,8 @@ export function PackageDetailClient({
         </nav>
         <div className="pieceDetail">
           <Gallery
-            key={packaging || setting}
+            key={poster || packaging || setting}
+            poster={poster}
             wide
             name={title}
             image={setting}
@@ -246,6 +252,26 @@ export function PackageDetailClient({
             <p className="pieceUse">
               {descriptions[pkg.occasionSlug] || pkg.description}
             </p>
+            {settingSummary && (
+              <div className={sel.setting}>
+                <div>
+                  <strong>For each guest</strong>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      const contents = contentsRef.current;
+                      if (!contents) return;
+                      contents.open = true;
+                      contents.querySelector('summary')?.focus({ preventScroll: true });
+                      contents.scrollIntoView({ block: 'start' });
+                    }}
+                  >
+                    See all items <ChevronDown size={15} />
+                  </button>
+                </div>
+                <p aria-live="polite">{settingSummary}</p>
+              </div>
+            )}
             <div className="unitCost">
               <strong>{formatINR(selectedVariant.basePrice)}</strong> per pack
               <span>Excludes GST and delivery</span>
@@ -289,14 +315,14 @@ export function PackageDetailClient({
                       key: 'elite',
                       title: 'Elite',
                       subtitle: 'Areca palm leaf',
-                      order: 1,
+                      order: 2,
                     };
                   if (raw.includes('mixed') || raw.includes('fusion'))
                     return {
                       key: 'mixed',
                       title: 'Mixed',
                       subtitle: 'Areca and sugarcane',
-                      order: 2,
+                      order: 1,
                     };
                   return {
                     key: 'classic',
@@ -330,8 +356,7 @@ export function PackageDetailClient({
 
               for (const v of pkg.variants) {
                 const info = getStyleInfo(v);
-                const thumbKey = packView(pkg.occasionSlug, v.edition || v.label);
-                const thumb = thumbKey ? settingImage(thumbKey) : setting;
+                const thumb = packPoster(pkg.occasionSlug, v.edition) || setting;
                 const existing = styleGroups.get(info.key);
                 if (existing) {
                   existing.variants.push(v);
@@ -378,7 +403,7 @@ export function PackageDetailClient({
                         <span className={sel.stepHint}>
                           {pkg.occasionSlug === 'travel'
                             ? 'Both serve 4 guests'
-                            : 'Same number of pieces in each'}
+                            : 'Choose your tableware material'}
                         </span>
                       </div>
                       <div
@@ -414,8 +439,7 @@ export function PackageDetailClient({
                                   src={group.thumb}
                                   alt=""
                                   fill
-                                  unoptimized
-                                  sizes="56px"
+                                  sizes="(min-width: 960px) 150px, 30vw"
                                 />
                               </span>
                               <span className={sel.styleCopy}>
@@ -444,7 +468,7 @@ export function PackageDetailClient({
                           {hasMultipleStyles && (
                             <span className={sel.stepNum}>2</span>
                           )}
-                          Serving size
+                          Guest count
                         </span>
                         <span className={sel.stepHint}>
                           Price shown per pack
@@ -497,7 +521,7 @@ export function PackageDetailClient({
                               </span>
                               <span className={sel.sizeSub}>
                                 {isDisabled
-                                  ? 'Coming soon'
+                                  ? 'Unavailable in this style'
                                   : soldOut
                                     ? 'Sold out'
                                     : `${formatINR(perGuest!)} / guest`}
@@ -584,9 +608,9 @@ export function PackageDetailClient({
                   </p>
                 )}
             </div>
-            <details open>
+            <details open ref={contentsRef} className={sel.contents}>
               <summary>
-                Pack contents <ChevronDown />
+                Contents of {packCount} {packCount === 1 ? 'pack' : 'packs'} <ChevronDown />
               </summary>
               {displayItems.map((item) => {
                 const a = addons.find((a) => a.id === item.productVariantId);
@@ -608,7 +632,7 @@ export function PackageDetailClient({
                     ) : (
                       shopName(item.name)
                     )}
-                    <span>{item.totalQuantity}</span>
+                    <span>&times; {item.totalQuantity}</span>
                   </div>
                 );
               })}

@@ -1,6 +1,7 @@
 'use client';
 
 import Link from 'next/link';
+import { packOccasions } from '@/lib/studio';
 import { usePathname, useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
@@ -94,18 +95,9 @@ export function Header() {
                       <Link href="/packs" onClick={close}>
                         All packages
                       </Link>
-                      {[
-                        'travel',
-                        'prasad',
-                        'pooja',
-                        'snacks',
-                        'meal',
-                        'individual',
-                        'family',
-                        'function',
-                      ].map((s) => (
+                      {Object.entries(packOccasions).map(([s, label]) => (
                         <Link key={s} href={'/packs?occasion=' + s} onClick={close}>
-                          {s} packs
+                          {label} Pack
                         </Link>
                       ))}
                     </motion.div>

@@ -26,21 +26,22 @@ export function Gallery({
   name,
   image,
   caption,
+  poster,
   packaging,
   wide = false,
 }: {
   name: string;
   image: string;
   caption: string;
-  /** Box picture, shown first when a pack has one. */
+  poster?: string;
   packaging?: string;
   /** Pack pictures are 4:3, single pieces are square. */
   wide?: boolean;
 }) {
-  const [view, setView] = useState<'box' | 'contents'>(
-    packaging ? 'box' : 'contents',
+  const [view, setView] = useState<'poster' | 'box' | 'contents'>(
+    poster ? 'poster' : packaging ? 'box' : 'contents',
   );
-  const box = view === 'box' && packaging;
+  const photo = (view === 'poster' && poster) || (view === 'box' && packaging) || image;
   function show(next: typeof view) {
     setView(next);
     setZoom(false);
@@ -48,7 +49,7 @@ export function Gallery({
   const [zoom, setZoom] = useState(false);
   return (
     <div className="pieceGallery">
-      <div className={wide ? 'largePhoto widePhoto' : 'largePhoto'}>
+      <div className={poster ? 'largePhoto widePhoto packPoster' : wide ? 'largePhoto widePhoto' : 'largePhoto'}>
         <button
           type="button"
           aria-label={zoom ? 'Zoom out photo' : 'Zoom in photo'}
@@ -69,7 +70,7 @@ export function Gallery({
           <span className="photoScale">
             <AnimatePresence mode="wait">
               <motion.span
-                key={box || image}
+                key={photo}
                 initial={{ opacity: 0 }}
                 animate={{ opacity: 1 }}
                 exit={{ opacity: 0 }}
@@ -80,13 +81,13 @@ export function Gallery({
                   fill
                   priority
                   unoptimized
-                  src={box || image}
+                  src={photo}
                   alt={
-                    box
+                    view === 'box'
                       ? `${name} box with the tableware that comes in it`
                       : name
                   }
-                  className="object-cover"
+                  className={wide ? 'object-contain' : 'object-cover'}
                 />
               </motion.span>
             </AnimatePresence>
@@ -94,25 +95,35 @@ export function Gallery({
           <span className="zoomIcon">{zoom ? <ZoomOut /> : <ZoomIn />}</span>
         </button>
       </div>
-      {packaging && (
+      {(poster || packaging) && (
         <div className="packSwitch">
-          <button aria-pressed={!!box} onClick={() => show('box')}>
-            <Image unoptimized src={packaging} width={52} height={39} alt="" />
-            Box
-          </button>
+          {poster && (
+            <button aria-pressed={view === 'poster'} onClick={() => show('poster')}>
+              <Image unoptimized src={poster} width={36} height={40} alt="" />
+              Full set
+            </button>
+          )}
+          {packaging && (
+            <button aria-pressed={view === 'box'} onClick={() => show('box')}>
+              <Image unoptimized src={packaging} width={52} height={39} alt="" />
+              Box
+            </button>
+          )}
           <button
             aria-pressed={view === 'contents'}
             onClick={() => show('contents')}
           >
             <Image unoptimized src={image} width={52} height={39} alt="" />
-            One place setting
+            Place setting
           </button>
         </div>
       )}
       <p className="studioCaption">
-        {box
-          ? 'Illustration. See pack contents for exact quantities.'
-          : caption}
+        {view === 'poster'
+          ? 'Serving suggestion. Food and decorations are not included. See pack contents for quantities.'
+          : view === 'box'
+            ? 'Illustration. See pack contents for exact quantities.'
+            : caption}
       </p>
     </div>
   );

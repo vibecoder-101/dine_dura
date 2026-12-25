@@ -1,7 +1,6 @@
 'use client';
 
 import { cartUnit } from '@/lib/catalogNames';
-import { deliveryBox } from '@/lib/packaging';
 import Image from 'next/image';
 import React, { Suspense, useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
@@ -418,13 +417,13 @@ function CheckoutFormContent() {
                   key={item.id}
                   className="flex justify-between gap-2 pb-2 border-b border-line"
                 >
-                  {deliveryBox(item.packageVariantId) && (
+                  {item.lineType === 'package' && item.image && (
                     <Image
                       width={86}
                       height={58}
-                      className="self-start rounded shrink-0"
+                      className="self-start rounded shrink-0 object-contain w-16 h-auto"
                       unoptimized
-                      src={deliveryBox(item.packageVariantId)!}
+                      src={item.image}
                       alt=""
                     />
                   )}

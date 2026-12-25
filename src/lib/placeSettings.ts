@@ -1,6 +1,6 @@
 import { shopLabel, shopName } from './catalogNames';
 import { computePackageBreakdown } from './domain';
-import { deliveryBox } from './packaging';
+import { packPoster } from './studio';
 import type { DatabaseState } from './types';
 
 export type SettingPiece = {
@@ -13,6 +13,9 @@ export type SettingPiece = {
 };
 export type PlaceSetting = {
   key: string;
+  sku: string;
+  poster: string;
+  guests: number[];
   name: string;
   /** One of each of these goes to every guest. */
   pieces: SettingPiece[];
@@ -23,7 +26,6 @@ export type CatalogPack = {
   slug: string;
   name: string;
   occasion: string;
-  box?: string;
   guests: number[];
   styles: PlaceSetting[];
 };
@@ -48,12 +50,19 @@ export function catalogPacks(db: DatabaseState): CatalogPack[] {
       const styles = new Map<string, PlaceSetting>();
       for (const variant of variants) {
         const style = styleName(variant.edition);
-        if (styles.has(style)) continue;
+        const existing = styles.get(style);
+        if (existing) {
+          existing.guests.push(variant.servesCount);
+          continue;
+        }
         const each = computePackageBreakdown(db, variant, 1).items.filter(
           (item) => item.quantityPerPack === variant.servesCount,
         );
         styles.set(style, {
           key: variant.id,
+          sku: variant.sku,
+          guests: [variant.servesCount],
+          poster: packPoster(pkg.occasionSlug, variant.edition) || pkg.studioImage,
           name: style,
           pieces: each
             .flatMap((item) => {
@@ -82,7 +91,6 @@ export function catalogPacks(db: DatabaseState): CatalogPack[] {
         slug: pkg.slug,
         name: shopName(pkg.name),
         occasion: pkg.occasionSlug,
-        box: variants.map((v) => deliveryBox(v.id)).find(Boolean),
         guests: [...new Set(variants.map((v) => v.servesCount))].sort(
           (a, b) => a - b,
         ),

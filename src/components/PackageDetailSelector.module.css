@@ -119,7 +119,7 @@
 }
 
 .styleThumb img {
-  object-fit: cover;
+  object-fit: contain;
   object-position: center;
 }
 
@@ -221,9 +221,66 @@
   font-variant-numeric: tabular-nums;
 }
 
+.setting {
+  background: var(--color-sage);
+  border-radius: 12px;
+  padding: 13px 16px;
+  margin-top: 16px;
+  color: var(--color-pine);
+  font-size: var(--text-sm);
+}
+.setting div, .setting button {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.setting div {
+  justify-content: space-between;
+  margin-bottom: 5px;
+}
+.setting button {
+  font-weight: 550;
+  font-size: 13px;
+}
+.setting button:hover {
+  text-decoration: underline;
+}
+.contents {
+  scroll-margin-top: 108px;
+}
+.contents :global(.packLine) {
+  border-top: 1px solid var(--color-line);
+}
+.contents :global(.packLine) span {
+  font-variant-numeric: tabular-nums;
+  color: var(--color-pine);
+  font-weight: 650;
+}
+.styleGridThree .styleThumb {
+  background: none;
+  height: 92px;
+}
+.styleGridThree .styleCard {
+  align-items: center;
+  text-align: center;
+}
 @media (max-width: 640px) {
-  .styleGrid,
-  .styleGridThree {
+  .styleGrid:not(.styleGridThree) {
     grid-template-columns: 1fr;
+  }
+  .styleGridThree {
+    gap: 6px;
+  }
+  .styleGridThree .styleCard {
+    padding: 7px 3px;
+  }
+  .styleGridThree .styleThumb {
+    height: 82px;
+  }
+  .styleGridThree .styleCopy {
+    min-height: 52px;
+  }
+  .stepHint {
+    text-align: right;
   }
 }

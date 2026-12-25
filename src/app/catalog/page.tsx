@@ -15,6 +15,7 @@ import {
   type SettingPiece,
 } from '@/lib/placeSettings';
 import { readDb } from '@/lib/store';
+import PackBrowser from './PackBrowser';
 import './catalog.css';
 
 export const dynamic = 'force-dynamic';
@@ -24,7 +25,20 @@ export const metadata: Metadata = {
     'How Dine Dura tableware gets from sugarcane and areca palm to your table, with every plate, piece and pack in the range.',
 };
 
-const PDF = '/downloads/Dine-Dura-Catalog.pdf';
+const editions = [
+  {
+    title: 'Dine Dura Catalogue',
+    description: 'Explore sugarcane and palm leaf tableware, compare sizes and see all 12 pack styles.',
+    cover: '/downloads/main.jpg',
+    pdf: '/downloads/Dine-Dura-Catalog.pdf',
+  },
+  {
+    title: 'Bleached Catalogue',
+    description: 'Browse white sugarcane tableware and companion pieces, with item counts for every pack size.',
+    cover: '/downloads/bleached.jpg',
+    pdf: '/downloads/Dine-Dura-Bleached-Catalogue.pdf',
+  },
+];
 const ART = '/images/journey/';
 
 /** Drawings share one ground line, so each is placed by its own size. */
@@ -207,42 +221,48 @@ const plateNames = [
 export default async function CatalogPage() {
   const [db, products] = await Promise.all([readDb(), catalogue()]);
   const packs = catalogPacks(db);
-  const boxed = packs.filter((pack) => pack.box);
-  const others = packs.filter((pack) => !pack.box);
-  const [lead, ...rest] = [...boxed].sort(
-    (a, b) => Number(b.occasion === 'meal') - Number(a.occasion === 'meal'),
-  );
+  const posters = packs.flatMap((pack) => pack.styles.map((style) => ({
+    ...style,
+    title: pack.name + (pack.styles.length > 1 ? ' \u00b7 ' + style.name : ''),
+    href: '/pack/' + pack.slug + '?variant=' + encodeURIComponent(style.sku),
+  })));
   const pieces = groupPieces(products).filter(
     (group) => group.key !== 'sugarcane-plate' && group.key !== 'areca-plate',
   );
-  const packCard = (pack: (typeof packs)[number], className = '') => (
-    <Link
-      key={pack.slug}
-      href={'/pack/' + pack.slug}
-      className={'catPack ' + className}
-    >
-      <Image src={pack.box!} width={1152} height={864} alt="" sizes="(min-width: 1000px) 44vw, 92vw" />
-      <h3>{pack.name}</h3>
-      <p>{guestLabel(pack.guests)}</p>
-    </Link>
-  );
-
   return (
     <div className="catPage">
+      <section className="catLibrary" aria-labelledby="catalogues">
+        <h1 id="catalogues">Our catalogues</h1>
+        <div className="catBooks">
+          {editions.map((book) => (
+            <article key={book.pdf}>
+              <a href={book.pdf} className="catBookCover" target="_blank" rel="noopener noreferrer" aria-label={'Open ' + book.title}>
+                <Image src={book.cover} width={420} height={420} unoptimized alt="" />
+              </a>
+              <div>
+                <h2>{book.title}</h2>
+                <p>{book.description}</p>
+                <div className="catBookLinks">
+                  <a className="btn btn-primary" href={book.pdf} target="_blank" rel="noopener noreferrer">View PDF <ArrowRight size={16} /></a>
+                  <a className="link" href={book.pdf} download>Download <Download size={16} /></a>
+                </div>
+              </div>
+            </article>
+          ))}
+        </div>
+        <a className="link" href="#cat-packs">Browse packs by occasion <ArrowDown size={16} /></a>
+      </section>
       <section className="catSheet catCover">
         <div className="catCoverCopy">
           <div className="catPrintOnly">
             <DineDuraLogo variant="dark" />
           </div>
-          <h1>From cane and palm to your table</h1>
+          <h2>From cane and palm to your table</h2>
           <p>
             The Dine Dura catalog. Plates, bowls and complete packs in sugarcane
             fibre and areca palm leaf, counted and boxed for your guests.
           </p>
           <div className="catActions">
-            <a className="btn btn-primary" href={PDF} download>
-              Download PDF <Download size={17} />
-            </a>
             <a className="link" href="#journey">
               See the journey <ArrowDown size={16} />
             </a>
@@ -386,31 +406,24 @@ export default async function CatalogPage() {
         </ul>
       </section>
 
-      <section className="catSheet catPacks" aria-labelledby="cat-packs">
-        <header className="catHead">
-          <h2 id="cat-packs">Packs by occasion</h2>
-          <p>Everything for the meal in one box, for the number of guests you have.</p>
-        </header>
-        <div className="catPackGrid">
-          {lead && packCard(lead, 'catPackLead')}
-          {rest.map((pack) => packCard(pack))}
-        </div>
-        {others.length > 0 && (
-          <p className="catAlso">
-            Also in the shop:{' '}
-            {others.map((pack, i) => (
-              <span key={pack.slug}>
-                {i > 0 && ', '}
-                <Link href={'/pack/' + pack.slug}>
-                  {pack.name} for {guestLabel(pack.guests)}
-                </Link>
-              </span>
+      <PackBrowser packs={packs.filter((pack) => pack.styles.length > 0)} />
+      {Array.from({ length: Math.ceil(posters.length / 4) }, (_, index) => (
+        <section key={index} className="catSheet catPacks catPrintOnly">
+          <header className="catHead">
+            <h2>Packs by occasion</h2>
+            <p>Choose a style to see the full contents and available guest counts.</p>
+          </header>
+          <div className="catPackGrid">
+            {posters.slice(index * 4, index * 4 + 4).map((style) => (
+              <Link key={style.key} href={style.href} className="catPack">
+                <Image src={style.poster} width={1000} height={1100} alt="" unoptimized />
+                <h3>{style.title}</h3>
+                <p>{guestLabel(style.guests)}</p>
+              </Link>
             ))}
-            .
-          </p>
-        )}
-      </section>
-
+          </div>
+        </section>
+      ))}
       <section className="catSheet catGuests" aria-labelledby="cat-guests">
         <header className="catHead">
           <h2 id="cat-guests">What each guest gets</h2>
@@ -421,7 +434,7 @@ export default async function CatalogPage() {
           </p>
         </header>
         <div className="catChart">
-          {boxed.map((pack) => (
+          {packs.map((pack) => (
             <div key={pack.slug} className="catChartPack">
               <div className="catChartName">
                 <h3>{pack.name}</h3>

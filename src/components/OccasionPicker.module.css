@@ -215,6 +215,8 @@
 }
 
 .bannerLight {
+  aspect-ratio: auto;
+  max-height: none;
   background: linear-gradient(135deg, #faf7f0 0%, #f1eadb 100%);
   border-bottom: 1px solid var(--color-line);
 }
@@ -500,7 +502,7 @@
 .studioBannerVisual {
   position: relative;
   height: clamp(240px, 23vw, 320px);
-  width: clamp(240px, 23vw, 320px);
+  aspect-ratio: 10 / 11;
   justify-self: end;
   border-radius: 18px;
   overflow: hidden;
@@ -509,7 +511,7 @@
 }
 
 .studioBannerImg {
-  object-fit: cover;
+  object-fit: contain;
   object-position: center;
 }
 
@@ -519,14 +521,14 @@
   grid-template-columns: 0.92fr 1.12fr;
   align-items: center;
   gap: clamp(18px, 2.4vw, 30px);
-  padding: 58px clamp(22px, 2.8vw, 34px) 24px;
+  padding: 76px clamp(22px, 2.8vw, 34px) 24px;
   height: 100%;
 }
 
 .contentsVisual {
   position: relative;
   height: clamp(240px, 23vw, 320px);
-  aspect-ratio: 1;
+  aspect-ratio: 10 / 11;
   justify-self: center;
   border-radius: 18px;
   overflow: hidden;
@@ -536,7 +538,7 @@
 }
 
 .contentsImg {
-  object-fit: cover;
+  object-fit: contain;
   object-position: center;
 }
 
@@ -838,7 +840,7 @@
 }
 
 .styleThumbImg {
-  object-fit: cover;
+  object-fit: contain;
   object-position: center;
   transition: transform 0.35s ease;
 }
@@ -1104,9 +1106,9 @@
   }
   .contentsVisual,
   .studioBannerVisual {
-    height: 190px;
+    height: min(75vw, 340px);
     width: auto;
-    aspect-ratio: 1;
+    aspect-ratio: 10 / 11;
     justify-self: center;
   }
   .featureRowDark {

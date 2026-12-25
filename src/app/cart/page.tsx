@@ -1,6 +1,5 @@
 'use client';
 
-import {deliveryBox} from '@/lib/packaging';
 import Image from 'next/image';
 import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
@@ -45,11 +44,10 @@ export default function CartPage() {
   const [expanded, setExpanded] = useState<Record<string, boolean>>({});
   const [evalResult, setEvalResult] = useState<ServerEval | null>(null);
 
+  if (!items.length && evalResult) setEvalResult(null);
+
   useEffect(() => {
-    if (items.length === 0) {
-      setEvalResult(null);
-      return;
-    }
+    if (!items.length) return;
     const controller = new AbortController();
     fetch('/api/checkout/validate', {
       signal: controller.signal,
@@ -128,7 +126,7 @@ export default function CartPage() {
                 <div key={item.id} className="card overflow-hidden">
                   <div className="p-5 flex flex-col sm:flex-row sm:items-center gap-4">
                     <Image width={100} height={80} unoptimized
-                      src={deliveryBox(item.packageVariantId)||item.image}
+                      src={item.image}
                       alt={item.name}
                       className="w-24 h-20 rounded-lg object-contain bg-paper border border-line shrink-0"
                     />

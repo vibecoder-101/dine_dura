@@ -1,7 +1,8 @@
 'use client';
 
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import Link from 'next/link';
+import Image from 'next/image';
 import { ArrowRight, ArrowUpRight, Pause, Play } from 'lucide-react';
 
 interface HeroSlide {
@@ -43,7 +44,7 @@ const SLIDES: HeroSlide[] = [
       badge: 'Best seller · Areca',
       title: 'Meal party · Elite',
       meta: '15 guests · ₹1,549',
-      image: '/images/atelier/meal-elite.webp',
+      image: '/images/packs/meal-elite.webp',
       href: '/pack/dd-meal-pack?variant=DD-MEL-ELT-15',
     },
   },
@@ -64,7 +65,7 @@ const SLIDES: HeroSlide[] = [
       badge: 'Best seller · Bagasse',
       title: 'Travel pack (4)',
       meta: '4 guests · ₹149',
-      image: '/images/atelier/travel-3ct.webp',
+      image: '/images/packs/travel-3ct.webp',
       href: '/pack/dd-travel-pack?variant=DD-TRV-4-3CT',
     },
   },
@@ -85,7 +86,7 @@ const SLIDES: HeroSlide[] = [
       badge: 'Popular pick · Party',
       title: 'Snacks party · Classic',
       meta: '15 / 25 guests · From ₹599',
-      image: '/images/atelier/snacks-classic.webp',
+      image: '/images/packs/snacks-classic.webp',
       href: '/pack/dd-snacks-pack?variant=DD-SNK-CLS-15',
     },
   },
@@ -106,13 +107,21 @@ const SLIDES: HeroSlide[] = [
       badge: 'Best seller · Mixed',
       title: 'Meal party · Mixed',
       meta: '15 guests · ₹1,399',
-      image: '/images/atelier/meal-mixed.webp',
+      image: '/images/packs/meal-mixed.webp',
       href: '/pack/dd-meal-pack?variant=DD-MEL-MIX-15',
     },
   },
 ];
 
 const ROTATE_MS = 7000;
+
+const motionQuery = '(prefers-reduced-motion: reduce)';
+
+function subscribeToMotion(onChange: () => void) {
+  const media = window.matchMedia(motionQuery);
+  media.addEventListener('change', onChange);
+  return () => media.removeEventListener('change', onChange);
+}
 
 export function HeroShowcase({
   featured,
@@ -121,16 +130,12 @@ export function HeroShowcase({
 }) {
   const [active, setActive] = useState(0);
   const [paused, setPaused] = useState(false);
-  const [reducedMotion, setReducedMotion] = useState(false);
+  const reducedMotion = useSyncExternalStore(
+    subscribeToMotion,
+    () => window.matchMedia(motionQuery).matches,
+    () => false,
+  );
   const videoRefs = useRef<(HTMLVideoElement | null)[]>([]);
-
-  useEffect(() => {
-    const mq = window.matchMedia('(prefers-reduced-motion: reduce)');
-    setReducedMotion(mq.matches);
-    const onChange = (e: MediaQueryListEvent) => setReducedMotion(e.matches);
-    mq.addEventListener('change', onChange);
-    return () => mq.removeEventListener('change', onChange);
-  }, []);
 
   useEffect(() => {
     if (paused || reducedMotion) return;
@@ -170,7 +175,10 @@ export function HeroShowcase({
             className={`heroLayer ${isCurrent ? 'isActive' : ''}`}
             aria-hidden={!isCurrent}
           >
-            <img
+            <Image
+              fill
+              unoptimized
+              loading="eager"
               src={s.poster}
               alt=""
               className="heroPoster"
@@ -269,7 +277,7 @@ export function HeroShowcase({
         aria-live="polite"
       >
         <div className="pickPhoto pickPhotoStudio">
-          <img src={rec.image} alt={rec.title} />
+          <Image width={135} height={149} src={rec.image} alt={rec.title} />
         </div>
         <div>
           <b className="pickBadge">{rec.badge}</b>

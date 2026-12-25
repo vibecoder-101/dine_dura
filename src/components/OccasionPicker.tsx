@@ -26,7 +26,6 @@ import {
   Trash2,
   UtensilsCrossed,
 } from 'lucide-react';
-import { packView } from '@/lib/studio';
 import {
   EASE_SETTLE,
   KineticCounter,
@@ -170,7 +169,7 @@ export function OccasionPicker({ choices }: { choices: Choice[] }) {
     Record<string, number>
   >({});
   const [viewMode, setViewMode] = useState<'experience' | 'contents'>(
-    'experience',
+    'contents',
   );
   const [slideIndex, setSlideIndex] = useState(0);
   const [isPaused, setIsPaused] = useState(false);
@@ -238,7 +237,7 @@ export function OccasionPicker({ choices }: { choices: Choice[] }) {
     if (nextSlug === slug) return;
     setSelectedSlug(nextSlug);
     setSlideIndex(0);
-    setViewMode('experience');
+    setViewMode('contents');
   };
 
   const handleSelectStyle = (styleId: string) => {
@@ -296,7 +295,6 @@ export function OccasionPicker({ choices }: { choices: Choice[] }) {
               <StaggerGroup className={s.sidebar} stagger={0.065} delayChildren={0.08}>
                 {choices.map((c) => {
                   const isActive = c.slug === slug;
-                  const thumb = packView(c.slug);
                   const occMeta = OCCASION_META[c.slug];
                   return (
                     <StaggerItem key={c.slug}>
@@ -309,8 +307,7 @@ export function OccasionPicker({ choices }: { choices: Choice[] }) {
                       >
                         <span className={s.occThumb}>
                           <Image
-                            unoptimized
-                            src={thumb ? `/images/atelier/${thumb}.webp` : c.image}
+                            src={c.pack?.styles[0]?.image || c.image}
                             width={72}
                             height={72}
                             alt=""
@@ -419,8 +416,7 @@ export function OccasionPicker({ choices }: { choices: Choice[] }) {
                             {meta.headline}
                           </h3>
                           <p className={s.studioNote}>
-                            Studio pack view shown for exact accuracy — includes{' '}
-                            {activeCapacity.contents.length} coordinated items.
+                            See Pack Contents for the quantities in this set.
                           </p>
                           <div className={s.featureRowDark}>
                             {featureItems.map(({ icon: Icon, label }) => (
@@ -576,7 +572,7 @@ export function OccasionPicker({ choices }: { choices: Choice[] }) {
                     <div className={s.contentsVisual}>
                       <Image
                         src={activeStyle.image}
-                        alt={`${current.shortTitle} ${activeStyle.title} exact pack contents`}
+                        alt={`${current.shortTitle} ${activeStyle.title} tableware set`}
                         fill
                         unoptimized
                         sizes="(max-width: 960px) 100vw, 32vw"
@@ -646,7 +642,6 @@ export function OccasionPicker({ choices }: { choices: Choice[] }) {
                               src={style.image}
                               alt=""
                               fill
-                              unoptimized
                               sizes="44px"
                               className={s.styleThumbImg}
                             />
@@ -682,7 +677,6 @@ export function OccasionPicker({ choices }: { choices: Choice[] }) {
                         src={activeStyle.image}
                         alt=""
                         fill
-                        unoptimized
                         sizes="52px"
                         className={s.styleThumbImg}
                       />

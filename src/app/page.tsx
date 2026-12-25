@@ -1,7 +1,7 @@
 import { computePackageBreakdown, formatINR } from '@/lib/domain';
 import { stories } from '@/lib/materialStories';
 import { readDb } from '@/lib/store';
-import { packView } from '@/lib/studio';
+import { packPoster } from '@/lib/studio';
 import { HomeShowcase } from '@/components/HomeShowcase';
 import type {
   OccasionCapacityOption,
@@ -278,8 +278,7 @@ export default async function HomePage() {
 
       for (const v of activeVariants) {
         const meta = getStyleMeta(p.occasionSlug, v.edition || v.label);
-        const viewKey = packView(p.occasionSlug, v.edition || v.label);
-        const studioImg = viewKey ? `/images/atelier/${viewKey}.webp` : p.studioImage;
+        const studioImg = packPoster(p.occasionSlug, v.edition) || p.studioImage;
 
         const breakdown = computePackageBreakdown(db, v, 1);
         const contents = breakdown.items.map((item) => ({

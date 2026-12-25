@@ -34,6 +34,18 @@
 .largePhoto:not(.widePhoto) {
   aspect-ratio: 1.08;
 }
+.pieceTile.packPoster,
+.largePhoto.packPoster {
+  aspect-ratio: 10 / 11;
+}
+.packPoster .zoomIcon {
+  top: auto;
+  right: 10px;
+  bottom: 10px;
+}
+.pieceCard a:hover .packPoster img {
+  transform: none;
+}
 .priceRow b,
 .unitCost strong {
   font-weight: 550;
@@ -145,6 +157,9 @@
     grid-template-columns: 1.12fr 1fr;
     gap: 7%;
   }
+  .pieceGallery:has(.packPoster) {
+    position: static;
+  }
   .pieceGallery {
     max-width: 80vh;
     width: 100%;
@@ -205,8 +220,13 @@
 .packSwitch img {
   height: 40px;
   width: 50px;
-  object-fit: cover;
+  object-fit: contain;
   border-radius: 3px;
+}
+@media (max-width: 1100px) {
+  .packSwitch button {
+    flex-direction: column;
+  }
 }
 @media (max-width: 500px) {
   .packSwitch {
