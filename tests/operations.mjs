@@ -1,6 +1,7 @@
 // Run with node --env-file=.env.local --test tests/operations.mjs. Only temporary tables are visible.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { createHmac } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { Client } from 'pg';
 import { resolve } from 'node:path';
@@ -65,6 +66,27 @@ test('owner access, materials, fulfilment and reconciliation', async (t) => {
     ).status,
     200,
   );
+  // Sign-ins must hold on every server, so nothing may depend on module memory.
+  const signedIn = jar.get('dd_owner');
+  const accessWith = async (token) => {
+    jar.set('dd_owner', token);
+    return (await api('admin/overview')).status;
+  };
+  const adminKey = process.env.DINE_DURA_ADMIN_KEY;
+  const [expires, random, signature] = signedIn.split('.');
+  const past = Date.now() - 1000 + '.' + random;
+  const expired = createHmac('sha256', adminKey)
+    .update('dd_owner:' + past)
+    .digest('hex');
+  assert.equal(await accessWith(past + '.' + expired), 401);
+  assert.equal(
+    await accessWith([Number(expires) + 1, random, signature].join('.')),
+    401,
+  );
+  process.env.DINE_DURA_ADMIN_KEY = crypto.randomUUID();
+  assert.equal(await accessWith(signedIn), 401);
+  process.env.DINE_DURA_ADMIN_KEY = adminKey;
+  assert.equal(await accessWith(signedIn), 200);
   const overview = async () => await (await api('admin/overview')).json();
   const original = await overview();
   const {
