@@ -22,6 +22,7 @@ const navLinks = [
   ['/packs', 'Packages'],
   ['/products', 'Products'],
   ['/materials', 'Materials'],
+  ['/catalog', 'Catalog'],
   ['/about', 'About Us'],
 ] as const;
 
