@@ -1,188 +1,151 @@
-import { shopName } from '@/lib/catalogNames';
-import React from 'react';
+import Image from 'next/image';
 import Link from 'next/link';
-import {
-  ArrowRight,
-  CheckCircle2,
-  Leaf,
-  ShieldAlert,
-} from 'lucide-react';
+import { ArrowRight, ShieldAlert } from 'lucide-react';
+import { MaterialFlow } from '@/components/materials/MaterialFlow';
+import { packName, shopName, travelStyle } from '@/lib/catalogNames';
 import { customerText } from '@/lib/customerCopy';
+import { materialFlow } from '@/lib/materialFlow';
 import { readDb } from '@/lib/store';
-import {
-  MediaCurtain,
-  Reveal,
-} from '@/components/MotionPrimitives';
+import type { DatabaseState } from '@/lib/types';
+import s from './materials.module.css';
 
 export const dynamic = 'force-dynamic';
 
-// Clean studio atelier imagery so every material card looks crisp, cohesive & editorial
-const MATERIAL_VISUALS: Record<string, { main: string; ref?: string; refLabel?: string }> = {
-  'mat-bagasse': {
-    main: '/images/catalog/BAG-10-3CT.webp',
-    ref: '/images/catalog/BAG-10-PLT.webp',
-    refLabel: '10 inch sugarcane plate',
-  },
-  'mat-areca': {
-    main: '/images/catalog/ARE-12-PLT.webp',
-    ref: '/images/catalog/ARE-4-BWL.webp',
-    refLabel: '4 inch areca bowl',
-  },
-  'mat-paper': {
-    main: '/images/catalog/CUP-210-RIP.webp',
-    ref: '/images/catalog/CUP-150-DW.webp',
-    refLabel: '150 ml double-wall cup',
-  },
-  'mat-wood': {
-    main: '/images/catalog/CUT-SPN-140.webp',
-    ref: '/images/catalog/CUT-FRK-140.webp',
-    refLabel: '140 mm wooden fork',
-  },
-  'mat-tissue': {
-    main: '/images/catalog/NAP-TBL.webp',
-  },
-  'mat-liner': {
-    main: '/images/catalog/waste-bag.svg',
-  },
-};
+/** What each material becomes, and which packs it comes in. */
+function inPacks(db: DatabaseState) {
+  const packs = new Map<
+    string,
+    { name: string; style: string; href: string; items: Set<string> }
+  >();
+  for (const pkg of db.packages) {
+    if (pkg.publishStatus !== 'published') continue;
+    for (const v of pkg.variants) {
+      if (!v.active) continue;
+      const name = packName(pkg.name, v.edition);
+      const style = pkg.occasionSlug === 'travel' ? travelStyle(v.edition) : '';
+      const pack = packs.get(name + style) ?? {
+        name,
+        style,
+        href: `/pack/${pkg.slug}?variant=${encodeURIComponent(v.sku)}`,
+        items: new Set<string>(),
+      };
+      v.items.forEach((item) => pack.items.add(item.productVariantId));
+      packs.set(name + style, pack);
+    }
+  }
+  const all = [...packs.values()];
+  return (materialId: string) => {
+    const pieces = db.products.filter(
+      (p) =>
+        p.materialId === materialId &&
+        p.active &&
+        all.some((pack) => pack.items.has(p.id)),
+    );
+    const found = all.filter((pack) =>
+      pieces.some((p) => pack.items.has(p.id)),
+    );
+    return { pieces, packs: found, every: found.length === all.length };
+  };
+}
 
 export default async function MaterialsPage() {
   const db = await readDb();
+  const used = inPacks(db);
 
   return (
-    <div className="bg-paper min-h-screen pb-20">
-      {/* Hero */}
-      <section className="w-full bg-forest text-cream catalogBanner py-16 border-b border-white/10">
-        <div className="w-full px-5 sm:px-8 lg:px-12 xl:px-16">
-          <Reveal y={10}>
-            <span className="eyebrow eyebrow-light">
-              Our materials
-            </span>
-          </Reveal>
-          <Reveal delay={0.05} y={14}>
-            <h1 className="title-page mt-2 max-w-3xl">
-              From plant to plate
-            </h1>
-          </Reveal>
-          <Reveal delay={0.14} y={12}>
-            <p className="mt-2 text-base text-cream-muted max-w-2xl">
-              Explore the fibres, leaves and paper behind each piece. Check the material and lining of each item before choosing how to dispose of it.
-            </p>
-          </Reveal>
-        </div>
-      </section>
+    <div className={s.page}>
+      <MaterialFlow chapters={materialFlow} />
 
-      {/* Material Deep-Dive Cards */}
-      <div className="w-full px-5 sm:px-8 lg:px-12 xl:px-16 py-12 space-y-8">
+      <section className={s.notes} aria-labelledby="material-notes">
+        <header className={s.head}>
+          <h2 id="material-notes">Before you serve</h2>
+          <p>
+            What each material suits, and what to do with it after the meal.
+          </p>
+        </header>
+
         {db.materials.map((mat) => {
-          const vis = MATERIAL_VISUALS[mat.id];
-          const mainSrc = vis?.main || mat.image;
-          const refSrc = vis?.ref;
+          const chapter = materialFlow.find((c) => c.slug === mat.slug);
+          const { pieces, packs, every } = used(mat.id);
           return (
-            <Reveal key={mat.id} y={24}>
-              <section
-                id={mat.slug}
-                className="scroll-mt-24 card overflow-hidden grid grid-cols-1 lg:grid-cols-12"
-              >
-                <div className="lg:col-span-4 bg-sand p-6 flex flex-col justify-between gap-4">
-                  <MediaCurtain className="aspect-[4/3] rounded-xl overflow-hidden bg-tile">
-                    <img
-                      src={mainSrc}
-                      alt={shopName(mat.name)}
-                      className="w-full h-full object-contain"
-                    />
-                  </MediaCurtain>
-                {refSrc && (
-                  <div className="flex items-center gap-3.5 bg-white rounded-xl p-2.5 border border-line">
-                    <div className="w-14 h-14 rounded-lg overflow-hidden bg-sand shrink-0 flex items-center justify-center">
-                      <img
-                        src={refSrc}
-                        alt={vis?.refLabel || mat.name}
-                        className="w-full h-full object-cover"
-                      />
-                    </div>
-                    <div className="text-xs text-muted">
-                      <div className="font-semibold text-ink">
-                        {vis?.refLabel || 'Product detail'}
-                      </div>
-                      Made from the same material
+            <article key={mat.id} id={mat.slug} className={s.note}>
+              {chapter ? (
+                <div className={s.picture} style={{ background: chapter.tone }}>
+                  <Image
+                    src={`/images/materials/${chapter.key}.webp`}
+                    alt={chapter.shown}
+                    width={1200}
+                    height={960}
+                    sizes="(max-width: 900px) 92vw, 40vw"
+                  />
+                </div>
+              ) : (
+                <h3 className={s.aside}>{shopName(mat.name)}</h3>
+              )}
+              <div className={s.body}>
+                {chapter && <h3>{chapter.word}</h3>}
+                <p className={s.story}>{customerText(mat.description)}</p>
+
+                {mat.safetyNotice && (
+                  <div className={s.safety}>
+                    <ShieldAlert size={22} aria-hidden="true" />
+                    <div>
+                      <h4>Safety note</h4>
+                      <p>{customerText(mat.safetyNotice)}</p>
+                      {mat.id === 'mat-areca' && (
+                        <a
+                          href="https://www.accessdata.fda.gov/cms_ia/importalert_1139.html"
+                          target="_blank"
+                          rel="noreferrer"
+                        >
+                          Read the FDA import alert
+                        </a>
+                      )}
                     </div>
                   </div>
                 )}
-              </div>
 
-              <div className="lg:col-span-8 p-6 sm:p-8 flex flex-col justify-between gap-5">
-                <div>
-                  <div className="flex flex-wrap items-center justify-between gap-3">
-                    <div className="eyebrow">
-                      <Leaf className="w-4 h-4" /> Material family
-                    </div>
+                <dl className={s.facts}>
+                  <div>
+                    <dt>How to use</dt>
+                    <dd>{customerText(mat.useGuidance)}</dd>
                   </div>
-
-                  <h2 className="title-section text-ink mt-2">{shopName(mat.name)}</h2>
-                  <p className="text-sm font-medium text-leaf mt-1">{customerText(mat.tagline)}</p>
-                  <p className="text-base text-ink mt-3 leading-relaxed">{customerText(mat.description)}</p>
-                  <p className="text-sm text-muted mt-2 leading-relaxed">{customerText(mat.sourceStory)}</p>
-
-                  {mat.safetyNotice && (
-                    <div className="mt-4 rounded-lg bg-clay-tint border border-clay-line p-4 flex items-start gap-3">
-                      <ShieldAlert className="w-5 h-5 text-clay shrink-0 mt-0.5" />
-                      <div className="text-sm text-clay leading-relaxed">
-                        <h3 className="font-bold">Safety note</h3>
-                        <p className="mt-1">{customerText(mat.safetyNotice)}</p>
-                        {mat.id === 'mat-areca' && (
-                          <a
-                            href="https://www.accessdata.fda.gov/cms_ia/importalert_1139.html"
-                            target="_blank"
-                            rel="noreferrer"
-                            className="mt-2 inline-block font-semibold underline underline-offset-4"
-                          >
-                            Read the FDA import alert
-                          </a>
-                        )}
-                      </div>
-                    </div>
-                  )}
-
-                  <div className="mt-5">
-                    <div className="rounded-lg bg-sage/70 border border-line p-4">
-                      <div className="text-sm font-semibold text-ink flex items-center gap-1.5 mb-2">
-                        <CheckCircle2 className="w-3.5 h-3.5 text-leaf" /> Material details
-                      </div>
-                      <ul className="space-y-1.5 text-sm text-ink">
-                        {mat.approvedClaims.map((c, i) => (
-                          <li key={i}>• {customerText(c)}</li>
+                  <div>
+                    <dt>After use</dt>
+                    <dd>{customerText(mat.disposalGuidance)}</dd>
+                  </div>
+                  <div>
+                    <dt>Pieces</dt>
+                    <dd>
+                      <ul>
+                        {pieces.map((p) => (
+                          <li key={p.id}>{shopName(p.name)}</li>
                         ))}
                       </ul>
-                    </div>
+                    </dd>
                   </div>
-                </div>
+                </dl>
 
-                <div className="pt-4 border-t border-line grid grid-cols-1 sm:grid-cols-2 gap-4 text-sm text-muted">
-                  <div>
-                    <span className="font-bold text-ink">How to use: </span>
-                    {customerText(mat.useGuidance)}
-                  </div>
-                  <div>
-                    <span className="font-bold text-ink">After use: </span>
-                    {customerText(mat.disposalGuidance)}
-                  </div>
+                <div className={s.packs}>
+                  <h4>{every ? 'Comes in every pack' : 'Comes in'}</h4>
+                  {every ? (
+                    <Link href="/packs">
+                      See all packs <ArrowRight size={15} />
+                    </Link>
+                  ) : (
+                    packs.map((pack) => (
+                      <Link key={pack.href} href={pack.href}>
+                        {pack.name}
+                        {pack.style && <small>{pack.style}</small>}
+                      </Link>
+                    ))
+                  )}
                 </div>
               </div>
-              </section>
-            </Reveal>
+            </article>
           );
         })}
-
-        <div className="flex justify-center pt-2">
-          <Link
-            href="/packs"
-            className="btn btn-primary"
-          >
-            Browse packages <ArrowRight className="w-4 h-4" />
-          </Link>
-        </div>
-      </div>
+      </section>
     </div>
   );
 }

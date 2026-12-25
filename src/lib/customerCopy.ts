@@ -8,6 +8,8 @@
  */
 const rewrites: Record<string, string> = {
   // Areca palm-leaf
+  'Referred to colloquially as "Arka" / Areca palm-leaf tableware. Each plate and bowl carries a distinct organic wood-like grain pressed from naturally shed sheaths.':
+    'Also called “arka”. Every plate and bowl keeps the natural grain of the fallen sheath it was pressed from.',
   'Zero trees are felled. Shed palm sheaths are washed, dried and heat-pressed into strong dinnerware prized for traditional poojas, weddings and grand feasts.':
     'No trees are cut down. Fallen palm sheaths are washed, dried and heat-pressed into plates and bowls for poojas and festive meals.',
   'High-Priority Compliance Gate: On 8 May 2025, the US FDA issued an import alert regarding naturally occurring alkaloids in Areca catechu sheath dinnerware. This is not a determination of Indian legal status, and does not apply to sugarcane bagasse or wood products. DINE DURA displays Areca items with provisional verification status and withholds unsubstantiated "non-toxic" or "food-safe" badges pending species confirmation and NABL/regulatory testing.':
@@ -29,7 +31,19 @@ const rewrites: Record<string, string> = {
   'Unlaminated moulded fibre (confirm batch oil-barrier additive)':
     'Unlaminated moulded fibre. We have not yet confirmed whether an oil-barrier additive is used.',
 
+  // Cutlery and napkins
+  'Sturdy 140mm wooden-style spoons and forks matched to meal trays and party bowls, alongside lightweight paper cutlery alternatives.':
+    'Wooden spoons and forks, 140 mm long, sized for our trays, plates and bowls.',
+  '15-pull pocket handkerchief tissues tailored for the Travel Pack and full-size table napkins included in Prasad, Pooja, Snacks and Meal bundles.':
+    'Two-ply table napkins for meals at home and gatherings, and pocket tissues in the travel packs.',
+  'Dispose soiled napkins in dry/wet waste stream as per local municipal segregation rules.':
+    'Put used napkins in dry or wet waste, whichever your local rules ask for.',
+  'Dispose with dry organic waste only where local guidelines permit wood utensils.':
+    'Put them in dry organic waste only if your local rules accept wooden cutlery.',
+
   // Paper cups
+  'Brown ribbed 210ml ripple cups and 150ml double-wall cups designed for comfortable handling of tea, coffee, buttermilk and festive beverages.':
+    'Ribbed 210 ml ripple cups and smooth 150 ml double-wall cups for tea, coffee and buttermilk.',
   'Inner cup barrier/lining dictates whether the cup is recyclable or compostable under local facilities. Do not assume plastic-free until lining certificate is verified.':
     'Disposal depends on the inner lining. Until we confirm it, please do not assume the cups are plastic-free, recyclable or compostable.',
   'Internal beverage barrier specification pending lab confirmation.':
@@ -38,6 +52,8 @@ const rewrites: Record<string, string> = {
     'We have not yet confirmed what the inner lining is made of.',
 
   // Waste bag
+  'The signature DINE DURA promise: every single package arrives with a sized waste disposal liner so post-meal cleanup is effortless and responsible.':
+    'Garbage bags are easy to forget, so every pack brings its own, sized for the number of guests.',
   'Mandatory cleanup essential included inside every box':
     'One in every pack, so cleanup is covered',
   'Disposable tableware creates mess if you forget garbage bags. We treat the dustbin liner as a mandatory first-class component of every bundle template.':

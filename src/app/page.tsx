@@ -1,6 +1,6 @@
 import { packName } from '@/lib/catalogNames';
 import { computePackageBreakdown, formatINR } from '@/lib/domain';
-import { stories } from '@/lib/materialStories';
+import { homePacks } from '@/lib/homePacks';
 import { readDb } from '@/lib/store';
 import { occasionPhotos } from '@/lib/occasionPhotos';
 import { packPoster, packView } from '@/lib/studio';
@@ -222,27 +222,7 @@ export default async function HomePage() {
       ];
     });
 
-  // Only pieces that come in a pack are shown, because nothing is sold singly.
-  const packed = new Set(
-    db.packages
-      .filter((p) => p.publishStatus === 'published')
-      .flatMap((p) => p.variants.filter((v) => v.active))
-      .flatMap((v) => v.items.map((item) => item.productVariantId)),
+  return (
+    <HomeShowcase occasions={occasions} packs={packs} range={homePacks(db)} />
   );
-  const pieces = stories.flatMap((story) => {
-    const p = db.products.find(
-      (p) => p.active && p.sku === story.sku && packed.has(p.id),
-    );
-    return p
-      ? [
-          {
-            ...story,
-            size: p.sizeLabel,
-            photo: p.realImage || p.image,
-          },
-        ]
-      : [];
-  });
-
-  return <HomeShowcase occasions={occasions} packs={packs} pieces={pieces} />;
 }

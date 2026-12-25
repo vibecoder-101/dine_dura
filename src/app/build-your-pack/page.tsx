@@ -38,28 +38,6 @@ export default function BuildYourPackPage() {
   const [submittedQuote, setSubmittedQuote] = useState<{ id: string; estimatedTotal: number } | null>(null);
   const [error, setError] = useState('');
 
-  useEffect(() => {
-    fetch('/api/products')
-      .then((r) => r.json())
-      .then((d) => {
-        const list: ProdOption[] = (d.products || []).map((p: ProdOption) => ({
-          ...p,
-          name: shopName(p.name),
-        }));
-        setProducts(list);
-        // Smart starter recommendation for 30 guests
-        setQuantities({
-          'sku-bag-11-plt': 30,
-          'sku-bag-7-plt': 30,
-          'sku-bag-180-bwl': 30,
-          'sku-cup-210-rip': 30,
-          'sku-spn-wood-140': 30,
-          'sku-frk-wood-140': 30,
-          'sku-nap-tbl': 50,
-        });
-      });
-  }, []);
-
   const applyPresetRatio = (count: number) => {
     setGuestCount(count);
     setQuantities({
@@ -72,6 +50,21 @@ export default function BuildYourPackPage() {
       'sku-nap-tbl': Math.ceil(count * 1.6),
     });
   };
+
+  useEffect(() => {
+    fetch('/api/products')
+      .then((r) => r.json())
+      .then((d) => {
+        const list: ProdOption[] = (d.products || []).map((p: ProdOption) => ({
+          ...p,
+          name: shopName(p.name),
+        }));
+        setProducts(list);
+        // Start from the number chosen on the home page, or 30 guests.
+        const asked = Number(new URLSearchParams(window.location.search).get('guests'));
+        applyPresetRatio(asked >= 4 && asked <= 250 ? Math.round(asked) : 30);
+      });
+  }, []);
 
   // A waste bag is always added, scaled to the number of guests
   const linerProduct =

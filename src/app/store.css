@@ -116,7 +116,6 @@ button {
 .eyeline,
 .shopFooter,
 .shopFooter nav,
-.bespoke,
 .kicker {
   display: flex;
   align-items: center;
@@ -449,8 +448,7 @@ button {
   top: 34%;
   transform: rotate(34deg);
 }
-.sectionHeading,
-.bespoke {
+.sectionHeading {
   justify-content: space-between;
 }
 .sectionHeading {
@@ -463,9 +461,6 @@ button {
   gap: 14px;
   font-weight: 550;
   font-size: var(--text-sm);
-}
-.bespoke {
-  padding: 5% 6%;
 }
 .shopFooter {
   padding-block: 54px;
@@ -585,7 +580,6 @@ button {
     gap: 6px;
     font-size: var(--text-sm);
   }
-  .bespoke,
   .shopFooter {
     flex-direction: column;
     align-items: flex-start;
