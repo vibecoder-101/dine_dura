@@ -1,3 +1,4 @@
+import { packEdition, packName } from './catalogNames';
 import { studioPiece } from './studio';
 import type { Order, OrderItem } from './types';
 
@@ -57,44 +58,23 @@ export function shortStickerItemName(
     .trim();
 }
 
+/** The title is the exact billing name. Orders placed earlier get it too. */
 function formatBoxTitle(item: OrderItem): { title: string; subtitle: string } {
-  const cleanName = item.nameSnapshot
-    .replace(/^DD\s+/i, '')
-    .replace(/\s+Pack$/i, ' Pack')
-    .trim();
-
-  if (item.lineType === 'addon') {
-    return { title: 'EXTRA ITEMS', subtitle: cleanName };
-  }
-
-  const lowerName = cleanName.toLowerCase();
-  if (lowerName.includes('snacks')) {
-    const edition = item.variantLabelSnapshot.split('—')[0]?.trim() || 'Classic';
-    return { title: 'SNACKS PARTY', subtitle: edition };
-  }
-  if (lowerName.includes('meal')) {
-    const rawEd = item.variantLabelSnapshot.split('—')[0]?.trim() || 'Classic';
-    const edition = /mixed|fusion/i.test(rawEd) ? 'Mixed' : rawEd;
-    return { title: 'MEAL PARTY', subtitle: edition };
-  }
-  if (lowerName.includes('travel')) {
-    const isRound = item.variantLabelSnapshot.toLowerCase().includes('circular');
+  const label = item.variantLabelSnapshot;
+  const title = packName(item.nameSnapshot, label);
+  if (/TRAVEL/i.test(title)) {
     return {
-      title: 'TRAVEL PACK',
-      subtitle: isRound ? 'Round Bagasse Set' : 'Square 3CT Bagasse',
+      title,
+      subtitle: /circular/i.test(label) ? 'Round Bagasse Set' : 'Square 3CT Bagasse',
     };
   }
-  if (lowerName.includes('pooja')) {
-    return { title: 'POOJA PACK', subtitle: 'Areca + Bagasse' };
-  }
-  if (lowerName.includes('prasad')) {
-    return { title: 'PRASAD PACK', subtitle: 'Bagasse + Areca' };
-  }
-
-  return {
-    title: cleanName.toUpperCase(),
-    subtitle: item.variantLabelSnapshot.replace(/Persons/i, 'Guests'),
+  if (/POOJA|PRASAD/i.test(title)) return { title, subtitle: 'Bagasse + Areca' };
+  const materials: Record<string, string> = {
+    Classic: 'Sugarcane Bagasse',
+    Elite: 'Areca Palm Leaf',
+    'Eco Fusion': 'Areca + Bagasse',
   };
+  return { title, subtitle: materials[packEdition(label)] ?? label };
 }
 
 export function buildOrderStickerBoxes(order: Order): StickerBox[] {
@@ -114,8 +94,10 @@ export function buildOrderStickerBoxes(order: Order): StickerBox[] {
   for (const item of packLines) {
     const count = Math.max(1, item.quantity || 1);
     const { title, subtitle } = formatBoxTitle(item);
-    const packSizeLabel = item.servesCountSnapshot
-      ? `Pack Size: ${item.servesCountSnapshot} ${item.servesCountSnapshot === 1 ? 'Person' : 'Persons'}`
+    // The order stores guests for the whole line; a sticker is for one box.
+    const persons = Math.round((item.servesCountSnapshot ?? 0) / count);
+    const packSizeLabel = persons
+      ? `Pack Size: ${persons} ${persons === 1 ? 'Person' : 'Persons'}`
       : 'Custom Box Contents';
 
     // Exact per-box item quantities (divide order-line total snapshot by pack count)

@@ -6,6 +6,7 @@ import {
   getAvailableStock,
   lookupPincode,
 } from './domain';
+import { packName } from './catalogNames';
 import { DatabaseState } from './types';
 
 export const cartItemSchema = z.object({
@@ -98,8 +99,8 @@ export function evaluateCart(
         packageTemplateId: parent.id,
         packageVariantId: variant.id,
         sku: variant.sku,
-        name: parent.name,
-        variantLabel: variant.label,
+        name: packName(parent.name, variant.edition),
+        variantLabel: variant.label.replace(/Mixed Edition/i, 'Eco Fusion'),
         servesCount: variant.servesCount * item.quantity,
         quantity: item.quantity,
         unitPrice: variant.basePrice,

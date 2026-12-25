@@ -4,7 +4,7 @@
  * Names in the database were written at different times ("Dustbin Liner",
  * "Waste Disposal Bag"). Only exact matches are replaced, so a name saved in
  * the admin console is always shown as written. Stored orders, box stickers and
- * the admin console keep the original database names.
+ * the admin console keep the original database names for single items.
  */
 const names: Record<string, string> = {
   '7" Sugarcane Bagasse Snack Plate': 'Sugarcane plate, 7 inch',
@@ -32,19 +32,68 @@ const names: Record<string, string> = {
   'Waste Disposal Bag (Large)': 'Waste bag, large',
   'Waste Disposal Bags (Large)': 'Waste bag, large',
   'Waste Disposal Bag (Dustbin Liner)': 'Waste bag',
-
-  'DD Travel Pack': 'Travel Pack',
-  'DD Prasad Pack': 'Prasad Pack',
-  'DD Pooja Pack': 'Pooja Pack',
-  'DD Snacks Pack': 'Snacks Party Pack',
-  'DD Meal Pack': 'Meal Party Pack',
-  'DD Solo Meal Pack': 'Solo Pack',
-  'DD Family Gathering Pack': 'Family Pack',
-  'DD Function & Event Pack': 'Function Pack',
 };
 
 export function shopName(name: string) {
   return names[name] ?? name;
+}
+
+/**
+ * Pack names word for word from the client's sheet of 23-12-2026. Barcodes and
+ * GST bills use the same words, so never shorten or restyle them.
+ * "*" is the edition. Solo, Family and Function are not in the sheet yet.
+ */
+const packNames: Record<string, string> = {
+  'DD Travel Pack': 'DD TRAVEL PACK',
+  'DD Prasad Pack': 'DD PRASAD PACK',
+  'DD Pooja Pack': 'DD POOJA PACK',
+  'DD Snacks Pack': 'DD SNACKS * PARTY PACK',
+  'DD Meal Pack': 'DD MEAL * PARTY PACK',
+  'DD Solo Meal Pack': 'DD SOLO PACK',
+  'DD Family Gathering Pack': 'DD FAMILY PACK',
+  'DD Function & Event Pack': 'DD FUNCTION PACK',
+};
+
+/** Older data calls the Eco Fusion edition "Mixed". */
+export function packEdition(edition = '') {
+  if (/mixed|fusion/i.test(edition)) return 'Eco Fusion';
+  return /classic|elite/i.exec(edition)?.[0] ?? '';
+}
+
+/** The official name of a pack. Takes the edition, or a label that holds it. */
+export function packName(name: string, edition?: string) {
+  return (packNames[name] ?? name)
+    .replace('*', packEdition(edition).toUpperCase())
+    .replace('  ', ' ');
+}
+
+/** Carts saved in a browser before the sheet names keep working under them. */
+const earlierNames: Record<string, string> = {
+  'Travel Pack': 'DD Travel Pack',
+  'Prasad Pack': 'DD Prasad Pack',
+  'Pooja Pack': 'DD Pooja Pack',
+  'Snacks Party Pack': 'DD Snacks Pack',
+  'Meal Party Pack': 'DD Meal Pack',
+  'Solo Pack': 'DD Solo Meal Pack',
+  'Family Pack': 'DD Family Gathering Pack',
+  'Function Pack': 'DD Function & Event Pack',
+};
+export function officialCartLine<
+  T extends { lineType: string; name: string; variantLabel: string; image: string },
+>(line: T): T {
+  if (line.lineType !== 'package') return line;
+  const variantLabel = line.variantLabel.replace(/^Mixed\b/, 'Eco Fusion');
+  return {
+    ...line,
+    variantLabel,
+    name: packName(earlierNames[line.name] ?? line.name, variantLabel),
+    image: line.image.replace('/images/packs/', '/images/sets/'),
+  };
+}
+
+/** Tells apart the two travel packs, which share one name in the sheet. */
+export function travelStyle(edition = '') {
+  return /circular|round/i.test(edition) ? 'Round plate and bowl' : 'Meal tray';
 }
 
 /** "Classic Bagasse — 15 Persons" becomes "Classic, 15 guests". */
@@ -52,7 +101,7 @@ export function shopLabel(label: string) {
   return label
     .replace(/Classic Bagasse/i, 'Classic')
     .replace(/Elite Areca/i, 'Elite')
-    .replace(/Mixed Edition|Eco Fusion/i, 'Mixed')
+    .replace(/Mixed Edition/i, 'Eco Fusion')
     .replace(/3CT Meal Tray/i, 'meal tray')
     .replace(/Circular Plate & Bowl/i, 'round plate and bowl')
     .replace(/Single Meal Set/i, 'one meal set')

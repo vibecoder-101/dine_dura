@@ -1,30 +1,26 @@
-﻿// Retail box + foreground tableware hero photographs per package edition.
-export function deliveryBox(variantId?: string) {
-  if (!variantId) return undefined;
+/** Packs with a box picture. Made by Catalog/source/boxes/compose.py. */
+const boxes = new Set([
+  'travel-4-3ct',
+  'travel-4-cir',
+  'prasad-25',
+  'prasad-50',
+  'pooja-25',
+  'pooja-50',
+  'snacks-cls-15',
+  'snacks-cls-25',
+  'snacks-elt-15',
+  'snacks-elt-25',
+  'meal-cls-15',
+  'meal-cls-25',
+  'meal-mix-15',
+  'meal-elt-15',
+  'solo-1',
+  'family-6',
+  'func-50-cls',
+]);
 
-  // Travel Pack
-  if (variantId === 'var-travel-4-3ct')
-    return '/brand/box-travel-3ct-4.webp';
-  if (variantId === 'var-travel-4-cir')
-    return '/brand/box-travel-circular-4.webp';
-
-  // Prasad Pack (base edition box hero reused across guest counts)
-  if (variantId.startsWith('var-prasad-'))
-    return '/brand/box-prasad-25.webp';
-
-  // Pooja Pack (base edition box hero reused across guest counts)
-  if (variantId.startsWith('var-pooja-'))
-    return '/brand/box-pooja-25.webp';
-
-  // Snacks Party
-  if (variantId.startsWith('var-snacks-cls-'))
-    return '/brand/box-snacks-classic-15.webp';
-  if (variantId.startsWith('var-snacks-elt-'))
-    return '/brand/box-snacks-elite-15.webp';
-
-  // Meal Party (Elite & Mixed box heroes pending image quota reset)
-  if (variantId.startsWith('var-meal-cls-'))
-    return '/brand/box-meal-classic-15.webp';
-
-  return undefined;
+/** The printed box, labelled with the exact pack name, guests and contents. */
+export function deliveryBox(variantId = '') {
+  const id = variantId.replace(/^var-/, '');
+  return boxes.has(id) ? '/brand/boxes/' + id + '.webp' : undefined;
 }

@@ -61,6 +61,8 @@ export type OccasionCapacityOption = {
 
 export type OccasionPackStyle = {
   id: string;
+  /** Exact name from the client's sheet. */
+  name: string;
   title: string;
   subtitle: string;
   materialTag: string;
@@ -90,7 +92,6 @@ const OCCASION_META: Record<
   string,
   {
     sidebarDesc: string;
-    eyebrow: string;
     headline: string;
     styleHeading: string;
     styleHint: string;
@@ -98,35 +99,30 @@ const OCCASION_META: Record<
 > = {
   travel: {
     sidebarDesc: 'On-the-go meals for 4 guests',
-    eyebrow: 'TRAVEL PACK',
     headline: 'Effortless dining on every journey.',
     styleHeading: 'Choose Your Pack Style',
     styleHint: 'Pick your preferred tray format',
   },
   prasad: {
     sidebarDesc: 'Ideal for 25 or 50 guests',
-    eyebrow: 'PRASAD PACK',
     headline: 'Thoughtful sets for temple offerings.',
     styleHeading: "What's Inside This Pack",
     styleHint: 'Balanced for sweet & liquid prasad',
   },
   pooja: {
     sidebarDesc: 'Complete set for poojas & rituals',
-    eyebrow: 'POOJA PACK',
     headline: 'Ceremonial tableware made effortless.',
     styleHeading: "What's Inside This Pack",
     styleHint: 'Coordinated Areca & bagasse set',
   },
   snacks: {
     sidebarDesc: 'Perfect for birthdays & casual gatherings',
-    eyebrow: 'SNACKS PARTY',
     headline: 'Easy serving for birthdays & tea-time.',
     styleHeading: 'Choose Your Pack Style',
     styleHint: 'Choose bagasse or natural Areca',
   },
   meal: {
     sidebarDesc: 'Serve a full meal for 15 or 25 guests',
-    eyebrow: 'MEAL PARTY',
     headline: 'A complete dining solution for gatherings.',
     styleHeading: 'Choose Your Pack Style',
     styleHint: 'Different materials for your serving style',
@@ -169,7 +165,7 @@ export function OccasionPicker({ choices }: { choices: Choice[] }) {
     Record<string, number>
   >({});
   const [viewMode, setViewMode] = useState<'experience' | 'contents'>(
-    'contents',
+    'experience',
   );
   const [slideIndex, setSlideIndex] = useState(0);
   const [isPaused, setIsPaused] = useState(false);
@@ -218,7 +214,6 @@ export function OccasionPicker({ choices }: { choices: Choice[] }) {
 
   const meta = OCCASION_META[slug] ?? {
     sidebarDesc: pack.guests,
-    eyebrow: current.shortTitle.toUpperCase(),
     headline: `Complete ${current.shortTitle.toLowerCase()} essentials.`,
     styleHeading: 'Choose Your Pack Style',
     styleHint: 'Select your preferred edition',
@@ -237,7 +232,7 @@ export function OccasionPicker({ choices }: { choices: Choice[] }) {
     if (nextSlug === slug) return;
     setSelectedSlug(nextSlug);
     setSlideIndex(0);
-    setViewMode('contents');
+    setViewMode('experience');
   };
 
   const handleSelectStyle = (styleId: string) => {
@@ -410,7 +405,7 @@ export function OccasionPicker({ choices }: { choices: Choice[] }) {
                       <div className={s.studioBannerGrid}>
                         <div className={s.studioBannerCopy}>
                           <span className={s.bannerEyebrowDark}>
-                            {meta.eyebrow} · {activeStyle.title.toUpperCase()}
+                            {activeStyle.name}
                           </span>
                           <h3 className={s.bannerHeadlineDark}>
                             {meta.headline}
@@ -459,7 +454,7 @@ export function OccasionPicker({ choices }: { choices: Choice[] }) {
                                   src={currentSlide?.src || activeStyle.image}
                                   alt={
                                     currentSlide?.alt ||
-                                    `${current.shortTitle} — ${activeStyle.title}`
+                                    activeStyle.name
                                   }
                                   fill
                                   unoptimized
@@ -477,10 +472,7 @@ export function OccasionPicker({ choices }: { choices: Choice[] }) {
                         <div className={s.bannerBottomBar}>
                           <div className={s.bannerContent}>
                             <span className={s.bannerEyebrow}>
-                              {meta.eyebrow}
-                              {isMultipleStyles
-                                ? ` · ${activeStyle.title.toUpperCase()}`
-                                : ''}
+                              {activeStyle.name}
                             </span>
                             <h3 className={s.bannerHeadline}>{meta.headline}</h3>
                             <div className={s.featureRow}>
@@ -572,7 +564,7 @@ export function OccasionPicker({ choices }: { choices: Choice[] }) {
                     <div className={s.contentsVisual}>
                       <Image
                         src={activeStyle.image}
-                        alt={`${current.shortTitle} ${activeStyle.title} tableware set`}
+                        alt={`${activeStyle.name} tableware set`}
                         fill
                         unoptimized
                         sizes="(max-width: 960px) 100vw, 32vw"
@@ -585,7 +577,7 @@ export function OccasionPicker({ choices }: { choices: Choice[] }) {
                         EXACT CONTENTS · {activeCapacity.label.toUpperCase()}
                       </span>
                       <h3 className={s.contentsTitle}>
-                        {current.shortTitle} — {activeStyle.title}
+                        {activeStyle.name}
                       </h3>
                       <ul className={s.contentsList}>
                         {activeCapacity.contents.map((item) => (

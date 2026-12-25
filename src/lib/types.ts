@@ -109,7 +109,7 @@ export interface PackageVariant {
   templateId: string;
   sku: string;
   label: string; // e.g., "4 Persons (3CT Meal Tray)"
-  edition?: string; // e.g., "Classic", "Elite", "Mixed"
+  edition?: string; // e.g., "Classic", "Elite", "Eco Fusion"
   servesCount: number;
   servingAssumption: string; // e.g., "1 complete meal per person"
   basePrice: number;

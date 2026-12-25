@@ -1,4 +1,5 @@
 'use client';
+import { packName } from '@/lib/catalogNames';
 import { useState, useEffect, type FormEvent } from 'react';
 import Link from 'next/link';
 import {
@@ -146,7 +147,7 @@ function OrderDetails({ order: o, save }: { order: Order; save: Save }) {
       {o.items.map((l) => (
         <section key={l.id}>
           <h3>
-            {l.quantity} × {l.nameSnapshot} · {l.variantLabelSnapshot}
+            {l.quantity} × {packName(l.nameSnapshot, l.variantLabelSnapshot)} · {l.variantLabelSnapshot}
           </h3>
           <div className="dd-checks">
             {l.components.map((c) => (

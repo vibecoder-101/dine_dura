@@ -1,3 +1,4 @@
+import { occasionPhotos } from '@/lib/occasionPhotos';
 import Link from 'next/link';
 import Image from 'next/image';
 import { ArrowUpRight } from 'lucide-react';
@@ -11,14 +12,17 @@ const spreads = [
   { title: 'Travel & solo', scene: 'travel', occasions: ['travel', 'individual'] },
 ];
 
-function tableware(style: PlaceSetting) {
-  const parts = style.pieces.map((piece) => {
-    const material = piece.kind === 'cup' ? 'paper' : piece.areca ? 'areca' : 'sugarcane';
-    const kind = piece.kind === 'tray' ? '3-compartment tray' : piece.kind;
-    return piece.size + ' ' + material + ' ' + kind;
-  });
-  if (style.spoon) parts.push(style.fork ? 'Wooden spoon and fork' : 'Wooden spoon');
-  return parts;
+/** Everything in the box, with a count for each guest number. */
+export function PackContents({ style }: { style: PlaceSetting }) {
+  return (
+    <ul>
+      {style.contents.map((item) => (
+        <li key={item.sku}>
+          {item.name} <b>{item.counts.join(' / ')}</b>
+        </li>
+      ))}
+    </ul>
+  );
 }
 
 export default function PackBrowser({ packs }: { packs: CatalogPack[] }) {
@@ -31,18 +35,29 @@ export default function PackBrowser({ packs }: { packs: CatalogPack[] }) {
   return (
     <section className="catBrowser" aria-labelledby="cat-packs">
       <header>
-        <h2 id="cat-packs">Packs by occasion</h2>
-        <p>Compare tableware sizes and guest counts. Open a pack for quantities and pricing.</p>
+        <h2 id="cat-packs">Packs</h2>
+        <p>Every pack by its exact name, with everything that is in the box.</p>
       </header>
       {sections.map(({ title, scene, occasions }, index) => {
         const group = occasions.flatMap((occasion) =>
           packs.filter((pack) => pack.occasion === occasion),
         );
         if (!group.length) return null;
+        const views: Record<string, string[]> = {
+          meal: ['meal-classic', 'meal-elite'],
+          snacks: ['snacks-classic', 'family'],
+          prasad: ['prasad', 'pooja'],
+          travel: ['travel-circular', 'travel-3ct'],
+        };
+        const scenes = (views[scene] ?? ['pooja']).map((view) => occasionPhotos(view)[0]);
         return (
           <PlayOnView className="catSpread" key={scene}>
             <div className="catServing">
-              <Image src={'/images/atelier/scene-' + scene + '.webp'} fill unoptimized alt="" />
+              {scenes.map((photo) => (
+                <div key={photo.src}>
+                  <Image src={photo.src} fill unoptimized alt={photo.alt} />
+                </div>
+              ))}
             </div>
             <div className="catSpecs">
               <h3><span>0{index + 1}</span>{title}</h3>
@@ -52,16 +67,17 @@ export default function PackBrowser({ packs }: { packs: CatalogPack[] }) {
                   href={'/pack/' + pack.slug + '?variant=' + encodeURIComponent(style.sku)}
                   className="catSpec"
                 >
-                  <Image src={style.poster} width={150} height={165} alt="" sizes="(max-width: 600px) 30vw, 150px" />
+                  <Image src={style.poster} width={300} height={240} alt="" sizes="(max-width: 600px) 30vw, 150px" />
                   <div>
                     <h4>
-                      {pack.name}{pack.styles.length > 1 && ' \u00b7 ' + style.name}
+                      {style.title}
                       <ArrowUpRight size={18} aria-hidden="true" />
                     </h4>
-                    <strong>{guestLabel(style.guests)}</strong>
-                    <ul>
-                      {tableware(style).map((piece) => <li key={piece}>{piece}</li>)}
-                    </ul>
+                    <strong>
+                      {pack.occasion === 'travel' && style.name + ', '}
+                      {guestLabel(style.guests)}
+                    </strong>
+                    <PackContents style={style} />
                   </div>
                 </Link>
               )))}

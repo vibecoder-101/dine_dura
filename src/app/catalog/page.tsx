@@ -7,7 +7,6 @@ import { DineDuraLogo } from '@/components/Logo';
 import { PlayOnView } from '@/components/PlayOnView';
 import { catalogue } from '@/lib/catalogue';
 import { PARTNER_STANDARDS } from '@/lib/partnerStandards';
-import { groupPieces } from '@/lib/pieceGroups';
 import {
   catalogPacks,
   guestLabel,
@@ -15,7 +14,8 @@ import {
   type SettingPiece,
 } from '@/lib/placeSettings';
 import { readDb } from '@/lib/store';
-import PackBrowser from './PackBrowser';
+import { packOccasions } from '@/lib/studio';
+import PackBrowser, { PackContents } from './PackBrowser';
 import './catalog.css';
 
 export const dynamic = 'force-dynamic';
@@ -135,9 +135,12 @@ function Steps({ steps, from = 1 }: { steps: Step[]; from?: number }) {
 
 /** Pieces without a product photo yet use a drawing in the catalog's style. */
 const drawn: Record<string, string> = {
-  'pocket-tissues': ART + 'piece-tissues.svg',
-  'waste-bag': ART + 'piece-bag.svg',
+  'DD-NAP-PKT15': ART + 'piece-tissues.svg',
+  'DD-LIN-MED': ART + 'piece-bag.svg',
+  'DD-LIN-LRG': ART + 'piece-bag.svg',
 };
+
+const shelf = ['plate', 'tray', 'bowl', 'cup', 'cutlery', 'napkin', 'dustbin-liner'];
 
 const iconSize = {
   tray: [134, 112],
@@ -177,12 +180,12 @@ function PieceIcon({ piece }: { piece: SettingPiece }) {
   );
 }
 
-function Setting({ style, pack }: { style: PlaceSetting; pack: string }) {
+function Setting({ style, label }: { style: PlaceSetting; label: string }) {
   const of = (...kinds: SettingPiece['kind'][]) =>
     style.pieces.filter((piece) => kinds.includes(piece.kind));
   return (
-    <li className="catSetting" aria-label={pack + (style.name ? ', ' + style.name : '')}>
-      {style.name && <b>{style.name}</b>}
+    <li className="catSetting" aria-label={style.title}>
+      {label && <b>{label}</b>}
       <div className="catPlates">
         {of('tray', 'plate').map((piece) => (
           <PieceIcon key={piece.sku} piece={piece} />
@@ -223,12 +226,14 @@ export default async function CatalogPage() {
   const packs = catalogPacks(db);
   const posters = packs.flatMap((pack) => pack.styles.map((style) => ({
     ...style,
-    title: pack.name + (pack.styles.length > 1 ? ' \u00b7 ' + style.name : ''),
+    note: pack.occasion === 'travel' ? style.name + ', ' : '',
     href: '/pack/' + pack.slug + '?variant=' + encodeURIComponent(style.sku),
   })));
-  const pieces = groupPieces(products).filter(
-    (group) => group.key !== 'sugarcane-plate' && group.key !== 'areca-plate',
-  );
+  const place = (category: string) => {
+    const index = shelf.indexOf(category);
+    return index < 0 ? shelf.length : index;
+  };
+  const pieces = [...products].sort((a, b) => place(a.category) - place(b.category));
   return (
     <div className="catPage">
       <section className="catLibrary" aria-labelledby="catalogues">
@@ -250,7 +255,10 @@ export default async function CatalogPage() {
             </article>
           ))}
         </div>
-        <a className="link" href="#cat-packs">Browse packs by occasion <ArrowDown size={16} /></a>
+        <nav className="catJump" aria-label="In this catalog">
+          <a className="btn btn-outline" href="#cat-range">Individual products <ArrowDown size={16} /></a>
+          <a className="btn btn-outline" href="#cat-packs">Packs <ArrowDown size={16} /></a>
+        </nav>
       </section>
       <section className="catSheet catCover">
         <div className="catCoverCopy">
@@ -377,32 +385,29 @@ export default async function CatalogPage() {
 
       <section className="catSheet catRange" aria-labelledby="cat-range">
         <header className="catHead">
-          <h2 id="cat-range">Trays, bowls, cups and the rest</h2>
-          <p>Sold by the piece, or already counted inside a pack.</p>
+          <h2 id="cat-range">Individual products</h2>
+          <p>Every plate, tray, bowl, cup and extra on its own, sold by the piece.</p>
         </header>
         <ul>
-          {pieces.map((group) => (
-            <li key={group.key} className={'catItem catItem-' + group.key}>
-              <Link href={'/products/' + group.options[0].piece.slug}>
-                <Image
-                  src={drawn[group.key] ?? group.image}
-                  unoptimized={group.key in drawn}
-                  width={1200}
-                  height={900}
-                  sizes="(min-width: 900px) 24vw, 46vw"
-                  alt=""
-                />
-                <h3>{group.name}</h3>
-                <p>
-                  {group.choice === 'Size'
-                    ? group.options
-                        .map((option, i) => (i ? option.label.toLowerCase() : option.label))
-                        .join(' or ')
-                    : group.options[0].piece.size.replace(/^Standard$/, 'Standard size')}
-                </p>
-              </Link>
-            </li>
-          ))}
+          {pieces.map((piece) => {
+            const [name, detail] = piece.name.split(', ');
+            return (
+              <li key={piece.id}>
+                <Link href={'/products/' + piece.slug}>
+                  <Image
+                    src={drawn[piece.sku] ?? piece.photo}
+                    unoptimized={piece.sku in drawn}
+                    width={1200}
+                    height={900}
+                    sizes="(min-width: 900px) 18vw, 46vw"
+                    alt=""
+                  />
+                  <h3>{name}</h3>
+                  <p>{detail ? detail[0].toUpperCase() + detail.slice(1) : piece.size}</p>
+                </Link>
+              </li>
+            );
+          })}
         </ul>
       </section>
 
@@ -410,15 +415,18 @@ export default async function CatalogPage() {
       {Array.from({ length: Math.ceil(posters.length / 4) }, (_, index) => (
         <section key={index} className="catSheet catPacks catPrintOnly">
           <header className="catHead">
-            <h2>Packs by occasion</h2>
-            <p>Choose a style to see the full contents and available guest counts.</p>
+            <h2>Packs</h2>
+            <p>Every pack by its exact name, with everything that is in the box.</p>
           </header>
           <div className="catPackGrid">
             {posters.slice(index * 4, index * 4 + 4).map((style) => (
               <Link key={style.key} href={style.href} className="catPack">
-                <Image src={style.poster} width={1000} height={1100} alt="" unoptimized />
-                <h3>{style.title}</h3>
-                <p>{guestLabel(style.guests)}</p>
+                <Image src={style.poster} width={1200} height={960} alt="" unoptimized />
+                <div>
+                  <h3>{style.title}</h3>
+                  <p>{style.note}{guestLabel(style.guests)}</p>
+                  <PackContents style={style} />
+                </div>
               </Link>
             ))}
           </div>
@@ -434,19 +442,23 @@ export default async function CatalogPage() {
           </p>
         </header>
         <div className="catChart">
-          {packs.map((pack) => (
-            <div key={pack.slug} className="catChartPack">
-              <div className="catChartName">
-                <h3>{pack.name}</h3>
-                <p>{guestLabel(pack.guests)}</p>
+          {packs.map((pack) => {
+            const names = new Set(pack.styles.map((style) => style.title));
+            const heading = names.size > 1 ? packOccasions[pack.occasion] : [...names][0];
+            return (
+              <div key={pack.slug} className="catChartPack">
+                <div className="catChartName">
+                  <h3>{heading}</h3>
+                  <p>{guestLabel(pack.guests)}</p>
+                </div>
+                <ul>
+                  {pack.styles.map((style) => (
+                    <Setting key={style.key} style={style} label={names.size > 1 ? style.title : pack.styles.length > 1 ? style.name : ''} />
+                  ))}
+                </ul>
               </div>
-              <ul>
-                {pack.styles.map((style) => (
-                  <Setting key={style.key} style={style} pack={pack.name} />
-                ))}
-              </ul>
-            </div>
-          ))}
+            );
+          })}
         </div>
       </section>
 

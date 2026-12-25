@@ -3,7 +3,7 @@ import React from 'react';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { CheckCircle2, Lock, Package, Trash2, Truck } from 'lucide-react';
-import { cartUnit, shopLabel, shopName } from '@/lib/catalogNames';
+import { cartUnit, packName, shopLabel, shopName } from '@/lib/catalogNames';
 import { formatINR } from '@/lib/domain';
 import { findOrder } from '@/lib/store';
 
@@ -85,7 +85,7 @@ export default async function OrderStatusPage({
                 <div className="px-4 py-3 bg-paper flex items-center justify-between">
                   <div>
                     <div className="font-bold text-sm text-ink">
-                      {item.quantity / cartUnit(item)}× {shopName(item.nameSnapshot)}
+                      {item.quantity / cartUnit(item)}× {item.lineType === 'addon' ? shopName(item.nameSnapshot) : packName(item.nameSnapshot, item.variantLabelSnapshot)}
                     </div>
                     <div className="text-xs text-muted">{shopLabel(item.variantLabelSnapshot)} · SKU {item.sku}</div>
                   </div>

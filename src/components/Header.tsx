@@ -97,7 +97,7 @@ export function Header() {
                       </Link>
                       {Object.entries(packOccasions).map(([s, label]) => (
                         <Link key={s} href={'/packs?occasion=' + s} onClick={close}>
-                          {label} Pack
+                          {label}
                         </Link>
                       ))}
                     </motion.div>

@@ -39,11 +39,11 @@
 }
 .art {
   position: relative;
-  aspect-ratio: 10 / 11;
+  aspect-ratio: 5 / 4;
   background: var(--color-sand);
 }
 .art img {
-  object-fit: contain;
+  object-fit: cover;
 }
 .info {
   padding: 16px 16px 14px;
@@ -53,6 +53,12 @@
   font: 650 clamp(16px, 1.2vw, 20px)/1.3 var(--font-inter), sans-serif;
   letter-spacing: -.025em;
   color: var(--color-pine);
+}
+.style {
+  display: block;
+  margin-top: 4px;
+  font-size: 14px;
+  color: var(--color-muted);
 }
 .meta, .bottom, .bottom b {
   display: flex;

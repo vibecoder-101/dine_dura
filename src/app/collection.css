@@ -31,20 +31,11 @@
   aspect-ratio: 4 / 3;
   border-radius: var(--radius-field);
 }
-.largePhoto:not(.widePhoto) {
+.largePhoto {
   aspect-ratio: 1.08;
 }
-.pieceTile.packPoster,
-.largePhoto.packPoster {
-  aspect-ratio: 10 / 11;
-}
-.packPoster .zoomIcon {
-  top: auto;
-  right: 10px;
-  bottom: 10px;
-}
-.pieceCard a:hover .packPoster img {
-  transform: none;
+.pieceTile.packPoster {
+  aspect-ratio: 5 / 4;
 }
 .priceRow b,
 .unitCost strong {
@@ -157,9 +148,6 @@
     grid-template-columns: 1.12fr 1fr;
     gap: 7%;
   }
-  .pieceGallery:has(.packPoster) {
-    position: static;
-  }
   .pieceGallery {
     max-width: 80vh;
     width: 100%;
@@ -194,50 +182,4 @@
 }
 .pieceInfo .packLine span {
   font-variant-numeric: tabular-nums;
-}
-
-.packSwitch {
-  display: flex;
-  gap: 12px;
-  margin-top: 15px;
-}
-.packSwitch button {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 12px;
-  flex: 1;
-  padding: 10px 6px;
-  font-size: var(--text-sm);
-  font-weight: 520;
-  border: 1px solid var(--color-line);
-  border-radius: var(--radius-field);
-}
-.packSwitch button[aria-pressed='true'] {
-  border-color: var(--color-pine);
-  background: var(--color-sage);
-}
-.packSwitch img {
-  height: 40px;
-  width: 50px;
-  object-fit: contain;
-  border-radius: 3px;
-}
-@media (max-width: 1100px) {
-  .packSwitch button {
-    flex-direction: column;
-  }
-}
-@media (max-width: 500px) {
-  .packSwitch {
-    gap: 7px;
-  }
-  .packSwitch button {
-    font-size: var(--text-xs);
-    gap: 6px;
-  }
-  .packSwitch img {
-    width: 34px;
-    height: 30px;
-  }
 }

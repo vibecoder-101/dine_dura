@@ -126,7 +126,7 @@
 .occThumb img {
   width: 100%;
   height: 100%;
-  object-fit: contain;
+  object-fit: cover;
   border-radius: 8px;
 }
 
@@ -502,7 +502,7 @@
 .studioBannerVisual {
   position: relative;
   height: clamp(240px, 23vw, 320px);
-  aspect-ratio: 10 / 11;
+  aspect-ratio: 5 / 4;
   justify-self: end;
   border-radius: 18px;
   overflow: hidden;
@@ -511,7 +511,7 @@
 }
 
 .studioBannerImg {
-  object-fit: contain;
+  object-fit: cover;
   object-position: center;
 }
 
@@ -528,7 +528,7 @@
 .contentsVisual {
   position: relative;
   height: clamp(240px, 23vw, 320px);
-  aspect-ratio: 10 / 11;
+  aspect-ratio: 5 / 4;
   justify-self: center;
   border-radius: 18px;
   overflow: hidden;
@@ -538,7 +538,7 @@
 }
 
 .contentsImg {
-  object-fit: contain;
+  object-fit: cover;
   object-position: center;
 }
 
@@ -840,7 +840,7 @@
 }
 
 .styleThumbImg {
-  object-fit: contain;
+  object-fit: cover;
   object-position: center;
   transition: transform 0.35s ease;
 }
@@ -1108,7 +1108,7 @@
   .studioBannerVisual {
     height: min(75vw, 340px);
     width: auto;
-    aspect-ratio: 10 / 11;
+    aspect-ratio: 5 / 4;
     justify-self: center;
   }
   .featureRowDark {
@@ -1193,5 +1193,36 @@
   }
   .priceBlock {
     align-items: flex-start;
+  }
+}
+
+/* Keep the family and the table visible on narrow screens. */
+@media (max-width: 740px) {
+  .bannerDark .bannerInner {
+    padding-top: 66px;
+    height: auto;
+  }
+  .bannerDark .modeToggle {
+    top: 11px;
+    right: 50%;
+    transform: translateX(50%);
+    white-space: nowrap;
+  }
+  .slideStage {
+    position: relative;
+    aspect-ratio: 1.65;
+    overflow: hidden;
+  }
+  .slideStage > div:first-child { transform: none !important; }
+  .bannerScrim { display: none; }
+  .bannerBottomBar {
+    padding: 16px 18px;
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .slideControls {
+    flex-direction: row;
+    justify-content: space-between;
+    align-items: center;
   }
 }

@@ -4,6 +4,7 @@ import React, { useEffect, useRef } from 'react';
 import {
   AnimatePresence,
   motion,
+  useInView,
   useMotionValue,
   useScroll,
   useSpring,
@@ -168,11 +169,14 @@ export function StaggerGroup({
   stagger?: number;
   delayChildren?: number;
 }) {
+  const ref = useRef<HTMLDivElement>(null);
+  const seen = useInView(ref, { once: true });
+  // `animate`, not `whileInView`: cards added later by a filter also read it.
   return (
     <motion.div
+      ref={ref}
       initial="hidden"
-      whileInView="visible"
-      viewport={{ once: true, amount: 'some' }}
+      animate={seen ? 'visible' : 'hidden'}
       variants={{
         hidden: {},
         visible: {

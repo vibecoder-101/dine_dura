@@ -165,7 +165,7 @@ export default function AboutPage() {
           </Reveal>
           <Reveal delay={0.14} y={14}>
             <p>
-              Compare Classic bagasse, Elite areca, or Mixed editions for your
+              Compare Classic bagasse, Elite areca, or Eco Fusion editions for your
               occasion — or build a custom kit for larger gatherings and bulk
               events with exact counts calculated automatically.
             </p>

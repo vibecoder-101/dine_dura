@@ -54,10 +54,10 @@ export function packView(occasion: string, edition = '') {
       return undefined;
   }
 }
-/** Grouped tableware poster for the selected edition, shared across guest counts. */
+/** Grouped tableware picture for the selected edition, shared across guest counts. */
 export function packPoster(occasion: string, edition?: string) {
   const view = packView(occasion, edition);
-  return view ? '/images/packs/' + view + '.webp' : undefined;
+  return view ? '/images/sets/' + view + '.webp' : undefined;
 }
 
 export const packOccasions: Record<string, string> = {

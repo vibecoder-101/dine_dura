@@ -1,4 +1,4 @@
-import { shopLabel, shopName } from './catalogNames';
+import { packEdition, packName, shopName, travelStyle } from './catalogNames';
 import { computePackageBreakdown } from './domain';
 import { packPoster } from './studio';
 import type { DatabaseState } from './types';
@@ -16,27 +16,23 @@ export type PlaceSetting = {
   sku: string;
   poster: string;
   guests: number[];
+  /** Exact name from the client's sheet. */
+  title: string;
+  /** Edition, or the tray or plate of a travel pack. Empty for single styles. */
   name: string;
   /** One of each of these goes to every guest. */
   pieces: SettingPiece[];
   fork: boolean;
   spoon: boolean;
+  /** Everything in the box. One count for each entry in `guests`. */
+  contents: { sku: string; name: string; counts: number[] }[];
 };
 export type CatalogPack = {
   slug: string;
-  name: string;
   occasion: string;
   guests: number[];
   styles: PlaceSetting[];
 };
-
-/** Short names for the two travel boxes, which the shop lists by box edition. */
-function styleName(edition?: string) {
-  if (!edition) return '';
-  if (/3CT/i.test(edition)) return 'Meal tray';
-  if (/circular/i.test(edition)) return 'Round plate';
-  return shopLabel(edition).replace(/ Edition$/i, '');
-}
 
 const order = { tray: 0, plate: 1, bowl: 2, cup: 3 } as const;
 const isTableware = (kind: string): kind is keyof typeof order => kind in order;
@@ -49,13 +45,20 @@ export function catalogPacks(db: DatabaseState): CatalogPack[] {
       const variants = pkg.variants.filter((v) => v.active);
       const styles = new Map<string, PlaceSetting>();
       for (const variant of variants) {
-        const style = styleName(variant.edition);
+        const style =
+          pkg.occasionSlug === 'travel'
+            ? travelStyle(variant.edition)
+            : packEdition(variant.edition);
         const existing = styles.get(style);
+        const items = computePackageBreakdown(db, variant, 1).items;
         if (existing) {
           existing.guests.push(variant.servesCount);
+          for (const row of existing.contents) {
+            row.counts.push(items.find((item) => item.sku === row.sku)?.quantityPerPack ?? 0);
+          }
           continue;
         }
-        const each = computePackageBreakdown(db, variant, 1).items.filter(
+        const each = items.filter(
           (item) => item.quantityPerPack === variant.servesCount,
         );
         styles.set(style, {
@@ -63,6 +66,7 @@ export function catalogPacks(db: DatabaseState): CatalogPack[] {
           sku: variant.sku,
           guests: [variant.servesCount],
           poster: packPoster(pkg.occasionSlug, variant.edition) || pkg.studioImage,
+          title: packName(pkg.name, variant.edition),
           name: style,
           pieces: each
             .flatMap((item) => {
@@ -85,11 +89,15 @@ export function catalogPacks(db: DatabaseState): CatalogPack[] {
             ),
           fork: each.some((item) => /-FRK-/.test(item.sku)),
           spoon: each.some((item) => /-SPN-/.test(item.sku)),
+          contents: items.map((item) => ({
+            sku: item.sku,
+            name: shopName(item.name),
+            counts: [item.quantityPerPack],
+          })),
         });
       }
       return {
         slug: pkg.slug,
-        name: shopName(pkg.name),
         occasion: pkg.occasionSlug,
         guests: [...new Set(variants.map((v) => v.servesCount))].sort(
           (a, b) => a - b,

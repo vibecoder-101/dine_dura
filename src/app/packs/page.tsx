@@ -1,6 +1,6 @@
 'use client';
 
-import { packMaterials, shopName } from '@/lib/catalogNames';
+import { packMaterials, packName, travelStyle } from '@/lib/catalogNames';
 import { descriptions, guestSetting, packOccasions, packPoster } from '@/lib/studio';
 import styles from './packs.module.css';
 import React, { Suspense, useEffect, useState } from 'react';
@@ -67,25 +67,22 @@ function packCards(pkg: PackageListItem, material: string) {
     variants.sort((a, b) => a.servesCount - b.servesCount);
     const available = variants.filter((v) => v.maxAvailablePacks > 0);
     const first = available.sort((a, b) => a.basePrice - b.basePrice)[0] ?? variants[0];
-    const name = shopName(pkg.name);
-    const style = pkg.occasionSlug === 'travel'
-      ? (edition.startsWith('Circular') ? 'Round plate & bowl' : 'Meal tray')
-      : pkg.occasionSlug === 'function' ? '' : edition;
-    const title = style ? name + ' \u00b7 ' + style : name;
+    const title = packName(pkg.name, edition);
+    const style = pkg.occasionSlug === 'travel' ? travelStyle(edition) : '';
     const materials = packMaterials(variants);
     // A package tagline can mention other editions in the same family.
-    const occasionText = pkg.tagline.replace(/\b(classic|mixed|elite)\b/gi, '');
+    const occasionText = pkg.tagline.replace(/\b(classic|mixed|eco fusion|elite)\b/gi, '');
     const setting = guestSetting(first);
     const guests = variants.map((v) => v.servesCount).join(' or ') +
       (variants.length === 1 && first.servesCount === 1 ? ' guest' : ' guests');
     return {
-      title, materials, setting, guests,
+      title, style, materials, setting, guests,
       price: first.basePrice,
       available: first.maxAvailablePacks > 0,
       multiple: available.length > 1,
       image: packPoster(pkg.occasionSlug, edition) || pkg.studioImage,
       href: '/pack/' + pkg.slug + '?variant=' + encodeURIComponent(first.sku),
-      keywords: [title, pkg.name, occasionText, pkg.occasionSlug, edition, materials,
+      keywords: [title, style, pkg.name, occasionText, pkg.occasionSlug, edition, materials,
         guests, setting, ...variants.map((v) => v.label)].join(' ').toLowerCase(),
     };
   });
@@ -158,7 +155,7 @@ function PacksCatalogContent() {
       <section className="catalogBanner piecesIntro">
         <div>
           <h1 className="title-page">
-            {activeOccasion ? packTab(activeOccasion) + ' Pack' : 'Tableware packs'}
+            {activeOccasion ? packTab(activeOccasion) + ' packs' : 'Tableware packs'}
           </h1>
           <p>
             {activeOccasion
@@ -272,6 +269,7 @@ function PacksCatalogContent() {
                   </div>
                   <div className={styles.info}>
                     <h2>{card.title}</h2>
+                    {card.style && <span className={styles.style}>{card.style}</span>}
                     <div className={styles.meta}>
                       <Users size={16} aria-hidden="true" />
                       {card.guests}

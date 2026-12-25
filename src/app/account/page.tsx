@@ -1,4 +1,5 @@
-﻿import Link from 'next/link';
+﻿import { packName } from '@/lib/catalogNames';
+import Link from 'next/link';
 import Image from 'next/image';
 import { ArrowRight, Package } from 'lucide-react';
 import { currentCustomer } from '@/lib/customer';
@@ -37,7 +38,7 @@ export default async function AccountPage({
       </div>
     );
   const { rows } = await database().query(
-    `SELECT order_number,status,total,payment_status,data->>'createdAt' AS placed,data->>'trackingRef' AS tracking,data->'items'->0->>'nameSnapshot' AS first_item,jsonb_array_length(data->'items') AS lines FROM orders WHERE customer_id=$1 ORDER BY position`,
+    `SELECT order_number,status,total,payment_status,data->>'createdAt' AS placed,data->>'trackingRef' AS tracking,data->'items'->0->>'nameSnapshot' AS first_item,data->'items'->0->>'variantLabelSnapshot' AS first_label,jsonb_array_length(data->'items') AS lines FROM orders WHERE customer_id=$1 ORDER BY position`,
     [customer.id],
   );
   return (
@@ -76,7 +77,7 @@ export default async function AccountPage({
             >
               <div>
                 <strong>
-                  {o.first_item}
+                  {packName(o.first_item, o.first_label)}
                   {o.lines > 1 ? ' + ' + (o.lines - 1) + ' more' : ''}
                 </strong>
                 <p>

@@ -1,7 +1,7 @@
 import { notFound } from 'next/navigation';
 import Link from 'next/link';
 import { ArrowRight, ChevronRight } from 'lucide-react';
-import { shopName } from '@/lib/catalogNames';
+import { packName, travelStyle } from '@/lib/catalogNames';
 import { catalogue } from '@/lib/catalogue';
 import { groupPieces } from '@/lib/pieceGroups';
 import { readDb } from '@/lib/store';
@@ -33,14 +33,17 @@ export default async function Detail({ params }: Props) {
     .filter((g) => g !== group)
     .sort((a, b) => sameMaterial(b) - sameMaterial(a))
     .slice(0, 4);
-  const packs = (await readDb()).packages.filter(
-    (pack) =>
-      pack.publishStatus === 'published' &&
-      pack.variants.some(
-        (v) =>
-          v.active && v.items.some((item) => item.productVariantId === p.id),
-      ),
-  );
+  // One link per edition, so every pack goes by its exact name.
+  const packs = new Map<string, string>();
+  for (const pack of (await readDb()).packages) {
+    if (pack.publishStatus !== 'published') continue;
+    for (const v of pack.variants) {
+      if (!v.active || !v.items.some((item) => item.productVariantId === p.id)) continue;
+      const name = packName(pack.name, v.edition);
+      const label = pack.occasionSlug === 'travel' ? name + ', ' + travelStyle(v.edition).toLowerCase() : name;
+      if (!packs.has(label)) packs.set(label, '/pack/' + pack.slug + '?variant=' + encodeURIComponent(v.sku));
+    }
+  }
   return (
     <div className="pieceWrap detailWrap">
       <nav aria-label="Breadcrumb" className="pieceCrumbs">
@@ -51,17 +54,17 @@ export default async function Detail({ params }: Props) {
         <span>{p.name}</span>
       </nav>
       <PieceDetail key={p.id} piece={p} group={group} />
-      {packs.length > 0 && (
+      {packs.size > 0 && (
         <section className="piecePacks">
           <h2>Find it in a pack</h2>
           <div>
             <p>
-              Selected editions include this item. Check the contents for your
-              guest count.
+              These packs include this item. Check the contents for your guest
+              count.
             </p>
-            {packs.map((pack) => (
-              <Link key={pack.slug} href={'/pack/' + pack.slug}>
-                {shopName(pack.name)} <ArrowRight size={16} />
+            {[...packs].map(([name, href]) => (
+              <Link key={name} href={href}>
+                {name} <ArrowRight size={16} />
               </Link>
             ))}
           </div>

@@ -2,7 +2,7 @@
 
 import { deliveryBox } from '@/lib/packaging';
 import Image from 'next/image';
-import { Gallery } from './PieceDetail';
+import PackGallery from './PackGallery';
 import {
   descriptions,
   guestSetting,
@@ -11,7 +11,7 @@ import {
   settingImage,
   studioPiece,
 } from '@/lib/studio';
-import { shopLabel, shopName } from '@/lib/catalogNames';
+import { packName, shopLabel, shopName } from '@/lib/catalogNames';
 import type { PublicProduct } from '@/lib/publicProduct';
 import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
@@ -148,7 +148,7 @@ export function PackageDetailClient({
     setDeliveryInfo(data);
   };
 
-  const title = shopName(pkg.name);
+  const title = packName(pkg.name, selectedVariant.edition);
 
   const handleAddToCart = () => {
     const linerLine = selectedVariant.breakdown.find((b) => b.isLiner);
@@ -234,14 +234,13 @@ export function PackageDetailClient({
           <span>{title}</span>
         </nav>
         <div className="pieceDetail">
-          <Gallery
-            key={poster || packaging || setting}
-            poster={poster}
-            wide
+          <PackGallery
+            key={view || selectedVariant.id}
+            view={view}
+            poster={poster || setting}
             name={title}
-            image={setting}
             packaging={packaging}
-            caption="Illustration of one place setting. Napkins and waste bags are not shown."
+            variant={selectedVariant}
           />
           <div className="pieceInfo">
             <div className="packEyebrow">
@@ -320,7 +319,7 @@ export function PackageDetailClient({
                   if (raw.includes('mixed') || raw.includes('fusion'))
                     return {
                       key: 'mixed',
-                      title: 'Mixed',
+                      title: 'Eco Fusion',
                       subtitle: 'Areca and sugarcane',
                       order: 1,
                     };
