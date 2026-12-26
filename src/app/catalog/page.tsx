@@ -51,11 +51,11 @@ function Opening({ bleached }: { bleached: boolean }) {
           <Link href="/catalog?edition=bleached" aria-current={bleached ? 'page' : undefined}>Bleached catalog</Link>
         </nav>
         <div className="catMasthead">
-          <span className="catEyebrow">{bleached ? 'Bleached catalog' : 'Occasion pack catalog'}</span>
-          <h1>{bleached ? <>White sugarcane <em>tableware</em></> : <>A table for <em>every occasion</em></>}</h1>
+          <span className="catEyebrow">{bleached ? 'Occasion packs · Bleached edition' : 'Occasion pack catalog'}</span>
+          <h1>{bleached ? <>Complete packs for <em>every gathering</em></> : <>A table for <em>every occasion</em></>}</h1>
         </div>
         <p>{bleached
-          ? 'Explore white sugarcane pieces in packs for breakfast, picnics and celebrations.'
+          ? 'Tableware, cups, cutlery and waste bags — counted for 4 to 50 guests across family meals, functions, poojas and travel.'
           : 'A first birthday, a temple gathering, a lunch stop in the hills. We count and pack the tableware for the people you bring together.'}</p>
         <div className="catActions">
           <a href={'/downloads/' + file} download className="btn btn-primary">Download {bleached ? 'bleached' : 'full'} PDF <Download size={17} /></a>
