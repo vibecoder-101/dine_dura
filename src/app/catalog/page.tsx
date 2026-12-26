@@ -4,8 +4,6 @@ import {
   ArrowDown, ArrowUpRight, ChevronDown, ClipboardCheck, Download, HandHeart,
   Leaf, Lightbulb, PackageCheck, Sprout, Truck, Utensils,
 } from 'lucide-react';
-import { CatalogModeShell } from '@/components/catalog/CatalogModeShell';
-import { MaterialJourneyArcs } from '@/components/catalog/MaterialJourneyArcs';
 import { DineDuraLogo } from '@/components/Logo';
 import { Reveal } from '@/components/MotionPrimitives';
 import {
@@ -49,6 +47,10 @@ function Opening({ bleached }: { bleached: boolean }) {
     <section className="catSheet catCover">
       <div className="catIntro">
         <div className="catPrintLogo"><DineDuraLogo variant="dark" /></div>
+        <nav aria-label="Catalog editions" className="catTabs">
+          <Link href="/catalog" aria-current={!bleached ? 'page' : undefined}>Full catalog</Link>
+          <Link href="/catalog?edition=bleached" aria-current={bleached ? 'page' : undefined}>Bleached catalog</Link>
+        </nav>
         <div className="catMasthead">
           <span className="catEyebrow">{bleached ? 'Occasion packs · Bleached edition' : 'Occasion pack catalog'}</span>
           <h1>{bleached ? <>Complete packs for <em>every gathering</em></> : <>A table for <em>every occasion</em></>}</h1>
@@ -199,44 +201,12 @@ function PackRow({ pack }: { pack: CatalogPack | null }) {
   );
 }
 
-const FULL_PDF_PAGES = [
-  { src: '/images/catalog/pdf-pages/full/01.webp', label: 'Cover' },
-  { src: '/images/catalog/pdf-pages/full/02.webp', label: 'Sugarcane bagasse arc' },
-  { src: '/images/catalog/pdf-pages/full/03.webp', label: 'Areca palm leaf arc' },
-  { src: '/images/catalog/pdf-pages/full/04.webp', label: 'Our story & values' },
-  { src: '/images/catalog/pdf-pages/full/05.webp', label: 'Two plants, one box' },
-  { src: '/images/catalog/pdf-pages/full/06.webp', label: 'Meal party packs' },
-  { src: '/images/catalog/pdf-pages/full/07.webp', label: 'Meals & functions' },
-  { src: '/images/catalog/pdf-pages/full/08.webp', label: 'Snacks party packs' },
-  { src: '/images/catalog/pdf-pages/full/09.webp', label: 'Pooja & prasad' },
-  { src: '/images/catalog/pdf-pages/full/10.webp', label: 'Travel packs' },
-  { src: '/images/catalog/pdf-pages/full/11.webp', label: 'Family & custom packs' },
-];
-
-const BLEACHED_PDF_PAGES = [
-  { src: '/images/catalog/pdf-pages/bleached/01.webp', label: 'Cover' },
-  { src: '/images/catalog/pdf-pages/bleached/02.webp', label: 'Sugarcane bagasse arc' },
-  { src: '/images/catalog/pdf-pages/bleached/03.webp', label: 'Areca palm leaf arc' },
-  { src: '/images/catalog/pdf-pages/bleached/04.webp', label: 'Our story & values' },
-  { src: '/images/catalog/pdf-pages/bleached/05.webp', label: 'Two plants, one box' },
-  { src: '/images/catalog/pdf-pages/bleached/06.webp', label: 'Meal party packs' },
-  { src: '/images/catalog/pdf-pages/bleached/07.webp', label: 'Functions & snacks' },
-  { src: '/images/catalog/pdf-pages/bleached/08.webp', label: 'Pooja & prasad' },
-  { src: '/images/catalog/pdf-pages/bleached/09.webp', label: 'Travel packs' },
-  { src: '/images/catalog/pdf-pages/bleached/10.webp', label: 'Family & custom packs' },
-];
-
 export default async function CatalogPage({
   searchParams,
 }: {
   searchParams: Promise<{ edition?: string }>;
 }) {
   const bleached = (await searchParams).edition === 'bleached';
-  const pdfUrl = bleached
-    ? '/downloads/Dine-Dura-Bleached-Catalogue.pdf'
-    : '/downloads/Dine-Dura-Catalog.pdf';
-  const pdfPages = bleached ? BLEACHED_PDF_PAGES : FULL_PDF_PAGES;
-  const editionLabel = bleached ? 'Bleached edition' : 'Full catalog';
   const packs = catalogPacks(await readDb(), bleached);
   const entries = [...packs, null];
   const spreads = Array.from({ length: Math.ceil(entries.length / 2) }, (_, i) => {
@@ -246,34 +216,26 @@ export default async function CatalogPage({
   });
 
   return (
-    <CatalogModeShell
-      bleached={bleached}
-      editionLabel={editionLabel}
-      pdfUrl={pdfUrl}
-      pdfPages={pdfPages}
-    >
-      <div className="catPage" data-edition={bleached ? 'Bleached catalog' : 'Full catalog'}>
-        <Opening bleached={bleached} />
-        <MaterialJourneyArcs bleached={bleached} />
-        <Story />
-        <Journey bleached={bleached} />
-        <nav className="catIndex" id="collection" aria-label="Browse by occasion">
-          {spreads.map(({ key, title }) => <a key={key} href={'#spread-' + key}>{title}</a>)}
-        </nav>
-        {spreads.map(({ pair, key, title }) => (
-          <section className="catSheet catSpread" key={key} id={'spread-' + key}>
-            <header>
-              <h2>{title}</h2>
-              <DineDuraLogo variant="dark" />
-            </header>
-            {pair.map(pack => <PackRow key={pack?.key ?? 'custom'} pack={pack} />)}
-          </section>
-        ))}
-        <div className="catEnd">
-          <Link href="/packs" className="btn btn-primary">Shop all packs <ArrowUpRight size={16} /></Link>
-          <Link href="/build-your-pack" className="link">Plan a custom pack <ArrowUpRight size={16} /></Link>
-        </div>
+    <div className="catPage" data-edition={bleached ? 'Bleached catalog' : 'Full catalog'}>
+      <Opening bleached={bleached} />
+      <Story />
+      <Journey bleached={bleached} />
+      <nav className="catIndex" id="collection" aria-label="Browse by occasion">
+        {spreads.map(({ key, title }) => <a key={key} href={'#spread-' + key}>{title}</a>)}
+      </nav>
+      {spreads.map(({ pair, key, title }) => (
+        <section className="catSheet catSpread" key={key} id={'spread-' + key}>
+          <header>
+            <h2>{title}</h2>
+            <DineDuraLogo variant="dark" />
+          </header>
+          {pair.map(pack => <PackRow key={pack?.key ?? 'custom'} pack={pack} />)}
+        </section>
+      ))}
+      <div className="catEnd">
+        <Link href="/packs" className="btn btn-primary">Shop all packs <ArrowUpRight size={16} /></Link>
+        <Link href="/build-your-pack" className="link">Plan a custom pack <ArrowUpRight size={16} /></Link>
       </div>
-    </CatalogModeShell>
+    </div>
   );
 }
