@@ -4,6 +4,7 @@ import {
   ArrowDown, ArrowUpRight, ChevronDown, ClipboardCheck, Download, HandHeart,
   Leaf, Lightbulb, PackageCheck, Sprout, Truck, Utensils,
 } from 'lucide-react';
+import { ViewPdfButton } from '@/components/catalog/ViewPdfButton';
 import { DineDuraLogo } from '@/components/Logo';
 import { Reveal } from '@/components/MotionPrimitives';
 import {
@@ -60,6 +61,7 @@ function Opening({ bleached }: { bleached: boolean }) {
           : 'A first birthday, a temple gathering, a lunch stop in the hills. We count and pack the tableware for the people you bring together.'}</p>
         <div className="catActions">
           <a href={'/downloads/' + file} download className="btn btn-primary">Download {bleached ? 'bleached' : 'full'} PDF <Download size={17} /></a>
+          <ViewPdfButton href={'/downloads/' + file} title={bleached ? 'Dine Dura Bleached Catalog' : 'Dine Dura Full Catalog'} />
           <a href="#collection" className="link">Browse packs <ArrowDown size={16} /></a>
         </div>
       </div>
