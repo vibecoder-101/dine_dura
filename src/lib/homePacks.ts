@@ -1,11 +1,7 @@
-import boxPlaces from './boxPlaces.json';
 import { packEdition, packName, travelStyle } from './catalogNames';
 import { computePackageBreakdown, formatINR } from './domain';
-import { packView } from './studio';
+import { packPoster, packView } from './studio';
 import type { ComputedPackageItem, DatabaseState } from './types';
-
-/** Middle, foot, width and height of a piece, as shares of the box picture. */
-export type Place = [x: number, foot: number, width: number, height: number];
 
 export type PackSize = {
   guests: number;
@@ -13,9 +9,7 @@ export type PackSize = {
   perGuest: string;
   value: number;
   href: string;
-  /** The box with its pieces on a clear background, when it has been drawn. */
-  box?: string;
-  pieces: { name: string; count: number; place?: Place }[];
+  pieces: { name: string; count: number }[];
 };
 export type HomePack = {
   key: string;
@@ -26,6 +20,10 @@ export type HomePack = {
   edition: string;
   made: string;
   photo: string;
+  /** The same tableware photographed at its occasion. */
+  scene: string;
+  /** The occasion poster, with the pack's exact name printed on it. */
+  poster?: string;
   sizes: PackSize[];
 };
 
@@ -88,8 +86,6 @@ export function homePacks(db: DatabaseState): HomePack[] {
       const items = computePackageBreakdown(db, v, 1).items;
       const travel = pkg.occasionSlug === 'travel';
       const style = travel ? travelStyle(v.edition) : '';
-      const id = v.id.replace(/^var-/, '');
-      const spots = (boxPlaces as Record<string, Record<string, number[]>>)[id];
       const areca = items.some((i) => i.materialId === 'mat-areca');
       const cane = items.some((i) => i.materialId === 'mat-bagasse');
       const key = packView(pkg.occasionSlug, v.edition) || pkg.slug;
@@ -108,6 +104,10 @@ export function homePacks(db: DatabaseState): HomePack[] {
         photo: order.includes(key)
           ? `/images/home/packs/${key}.webp`
           : pkg.studioImage,
+        scene: packPoster(pkg.occasionSlug, v.edition) ?? pkg.studioImage,
+        poster: order.includes(key)
+          ? `/images/occasion-posters/${key}.webp`
+          : undefined,
         sizes: [],
       };
       pack.sizes.push({
@@ -116,13 +116,7 @@ export function homePacks(db: DatabaseState): HomePack[] {
         perGuest: formatINR(Math.round(v.basePrice / v.servesCount)),
         value: v.basePrice,
         href: `/pack/${pkg.slug}?variant=${encodeURIComponent(v.sku)}`,
-        box: spots && `/images/home/boxes/${id}.webp`,
-        pieces: items.map((item) => ({
-          ...piece(item),
-          place: spots?.[
-            item.isLiner ? 'LIN' : item.sku.replace(/^DD-/, '')
-          ] as Place | undefined,
-        })),
+        pieces: items.map(piece),
       });
       pack.sizes.sort((a, b) => a.guests - b.guests);
       packs.set(pkg.id + key, pack);
