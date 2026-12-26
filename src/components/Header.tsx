@@ -36,7 +36,10 @@ export function Header() {
   const toggle = (id: string) => setPanel(panel === id ? '' : id);
 
   useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 24);
+    const onScroll = () => {
+      const next = window.scrollY > 24;
+      setScrolled((prev) => (prev === next ? prev : next));
+    };
     onScroll();
     window.addEventListener('scroll', onScroll, { passive: true });
     return () => window.removeEventListener('scroll', onScroll);
@@ -91,7 +94,11 @@ export function Header() {
                       transition={{ duration: 0.2, ease: EASE_SETTLE }}
                       className="storeMenu"
                     >
-                      <Link href="/packs" onClick={close}>
+                      <Link
+                        href="/packs"
+                        aria-current={path === '/packs' ? 'page' : undefined}
+                        onClick={close}
+                      >
                         All packages
                       </Link>
                       {Object.entries(packOccasions).map(([s, label]) => (
@@ -107,6 +114,7 @@ export function Header() {
               <Link
                 key={url}
                 href={url}
+                aria-current={active ? 'page' : undefined}
                 className={active ? 'navLinkMotion currentMotion' : 'navLinkMotion'}
                 onClick={close}
               >
@@ -192,11 +200,43 @@ export function Header() {
               ...navLinks,
               ['/account', 'My account'],
               ['/build-your-pack', 'Bulk orders'],
-            ].map(([url, label]) => (
-              <Link key={url} href={url} onClick={close}>
-                {label}
-              </Link>
-            ))}
+            ].map(([url, label]) => {
+              const active = isNavActive(url);
+              return (
+                <Link
+                  key={url}
+                  href={url}
+                  aria-current={active ? 'page' : undefined}
+                  onClick={close}
+                  style={
+                    active
+                      ? {
+                          fontWeight: 650,
+                          color: 'var(--color-pine)',
+                          background: 'var(--color-sage)',
+                          borderRadius: '6px',
+                        }
+                      : undefined
+                  }
+                >
+                  {active && (
+                    <span
+                      aria-hidden="true"
+                      style={{
+                        display: 'inline-block',
+                        width: 6,
+                        height: 6,
+                        borderRadius: '50%',
+                        background: 'var(--color-pine)',
+                        marginRight: 8,
+                        verticalAlign: 'middle',
+                      }}
+                    />
+                  )}
+                  {label}
+                </Link>
+              );
+            })}
           </motion.nav>
         )}
       </AnimatePresence>

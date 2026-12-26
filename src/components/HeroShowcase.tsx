@@ -3,7 +3,9 @@
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
+import { motion, useScroll, useTransform } from 'framer-motion';
 import { ArrowRight, ArrowUpRight, Pause, Play } from 'lucide-react';
+import { EASE_SETTLE } from './MotionPrimitives';
 
 interface HeroSlide {
   id: string;
@@ -93,7 +95,16 @@ export function HeroShowcase({
     () => window.matchMedia(motionQuery).matches,
     () => false,
   );
+  const heroRef = useRef<HTMLElement>(null);
   const videoRefs = useRef<(HTMLVideoElement | null)[]>([]);
+  const { scrollYProgress } = useScroll({
+    target: heroRef,
+    offset: ['start start', 'end start'],
+  });
+  const backdropY = useTransform(scrollYProgress, [0, 1], [0, 44]);
+  const backdropScale = useTransform(scrollYProgress, [0, 1], [1, 1.035]);
+  const quoteY = useTransform(scrollYProgress, [0, 1], [0, -16]);
+  const quoteOpacity = useTransform(scrollYProgress, [0, 1], [1, 0.9]);
 
   useEffect(() => {
     if (paused || reducedMotion) return;
@@ -124,57 +135,75 @@ export function HeroShowcase({
   void featured;
 
   return (
-    <section className="canopy gardenHero heroCarousel">
-      {SLIDES.map((s, idx) => {
-        const isCurrent = idx === active;
-        return (
-          <div
-            key={s.id}
-            className={`heroLayer ${isCurrent ? 'isActive' : ''}`}
-            aria-hidden={!isCurrent}
-          >
-            <Image
-              fill
-              unoptimized
-              loading="eager"
-              src={s.poster}
-              alt=""
-              className="heroPoster"
-              style={{ objectPosition: s.objectPos }}
-            />
-            {!reducedMotion && (
-              <video
-                ref={(el) => {
-                  videoRefs.current[idx] = el;
-                }}
-                className="heroVideo"
-                src={s.video}
-                poster={s.poster}
-                muted
-                playsInline
-                loop
-                preload={idx === 0 ? 'auto' : 'metadata'}
+    <section ref={heroRef} className="canopy gardenHero heroCarousel">
+      <motion.div
+        className={
+          reducedMotion
+            ? 'pointer-events-none absolute inset-0 -z-[2]'
+            : 'pointer-events-none absolute -top-12 inset-x-0 bottom-0 -z-[2]'
+        }
+        style={
+          reducedMotion
+            ? undefined
+            : { y: backdropY, scale: backdropScale }
+        }
+      >
+        {SLIDES.map((s, idx) => {
+          const isCurrent = idx === active;
+          return (
+            <div
+              key={s.id}
+              className={`heroLayer ${isCurrent ? 'isActive' : ''}`}
+              aria-hidden={!isCurrent}
+            >
+              <Image
+                fill
+                unoptimized
+                loading="eager"
+                src={s.poster}
+                alt=""
+                className="heroPoster"
                 style={{ objectPosition: s.objectPos }}
               />
-            )}
-          </div>
-        );
-      })}
+              {!reducedMotion && (
+                <video
+                  ref={(el) => {
+                    videoRefs.current[idx] = el;
+                  }}
+                  className="heroVideo"
+                  src={s.video}
+                  poster={s.poster}
+                  muted
+                  playsInline
+                  loop
+                  preload={idx === 0 ? 'auto' : 'metadata'}
+                  style={{ objectPosition: s.objectPos }}
+                />
+              )}
+            </div>
+          );
+        })}
+      </motion.div>
 
       {/* Clean top-right video pause/play control (no 3D button) */}
       <div className="heroTopBar">
-        <button
+        <motion.button
           type="button"
           className="filmToggleBtn"
           aria-label={paused ? 'Play background videos' : 'Pause background videos'}
+          whileTap={{ scale: 0.94 }}
+          transition={{ duration: 0.14, ease: EASE_SETTLE }}
           onClick={() => setPaused((p) => !p)}
         >
           {paused ? <Play size={16} /> : <Pause size={16} />}
-        </button>
+        </motion.button>
       </div>
 
       {/* Synced left quote block */}
-      <div className="intro heroQuoteWrap">
+      <motion.div
+        className="intro heroQuoteWrap"
+        style={reducedMotion ? undefined : { y: quoteY, opacity: quoteOpacity }}
+      >
         <div key={slide.id} className="heroQuote" aria-live="polite">
           <span className="eyeline">{slide.eyebrow}</span>
           <h1>
@@ -225,7 +254,7 @@ export function HeroShowcase({
             );
           })}
         </div>
-      </div>
+      </motion.div>
 
       {/* Dynamic Best-Selling Recommendation Card synced to the active hero slide */}
       <Link

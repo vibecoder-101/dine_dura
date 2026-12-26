@@ -1,11 +1,11 @@
 'use client';
 
-import React, { useEffect, useRef } from 'react';
+import React, { useRef } from 'react';
 import {
   AnimatePresence,
   motion,
   useInView,
-  useMotionValue,
+  useReducedMotion,
   useScroll,
   useSpring,
   useTransform,
@@ -15,12 +15,24 @@ import {
 export const EASE_SETTLE = [0.22, 1, 0.36, 1] as const;
 export const EASE_CURTAIN = [0.76, 0, 0.24, 1] as const;
 export const EASE_EDITORIAL = EASE_SETTLE;
+export const DURATIONS = {
+  micro: 0.18,
+  ui: 0.28,
+  enter: 0.4,
+  reveal: 0.62,
+  curtain: 0.78,
+} as const;
 export const SPRING_SNAPPY = {
   type: 'spring' as const,
   stiffness: 380,
   damping: 32,
   mass: 0.7,
 };
+export const SPRING_RAIL = {
+  stiffness: 150,
+  damping: 30,
+  mass: 0.45,
+} as const;
 
 /** 2px pine-to-sage reading progress hairline pinned to top viewport edge */
 export function ScrollProgressBar() {
@@ -44,7 +56,7 @@ export function ScrollProgressBar() {
 export function Reveal({
   children,
   delay = 0,
-  y = 28,
+  y = 24,
   className = '',
 }: {
   children: React.ReactNode;
@@ -57,8 +69,8 @@ export function Reveal({
       initial={{ opacity: 0, y }}
       whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true, amount: 'some' }}
-      transition={{ duration: 0.68, delay, ease: EASE_SETTLE }}
-      className={`will-change-[transform,opacity] ${className}`}
+      transition={{ duration: DURATIONS.reveal, delay, ease: EASE_SETTLE }}
+      className={className}
     >
       {children}
     </motion.div>
@@ -83,14 +95,14 @@ export function MaskedHeadline({
     ? { animate: { y: 0, opacity: 1 } }
     : {
         whileInView: { y: 0, opacity: 1 },
-        viewport: { once: true, amount: 0.05 },
+        viewport: { once: true, amount: 'some' as const },
       };
 
   const inner = (
     <motion.div
-      initial={{ y: 36, opacity: 0 }}
+      initial={{ y: 32, opacity: 0 }}
       {...animProps}
-      transition={{ duration: 0.68, delay, ease: EASE_SETTLE }}
+      transition={{ duration: DURATIONS.reveal, delay, ease: EASE_SETTLE }}
     >
       {as === 'h1' ? (
         <h1>{children}</h1>
@@ -121,15 +133,15 @@ export function MediaCurtain({
 }) {
   return (
     <motion.div
-      initial={{ clipPath: 'inset(0 0 100% 0)', scale: 1.05 }}
+      initial={{ clipPath: 'inset(0 0 100% 0)', scale: 1.04 }}
       {...(immediate
         ? { animate: { clipPath: 'inset(0 0 0% 0)', scale: 1 } }
         : {
             whileInView: { clipPath: 'inset(0 0 0% 0)', scale: 1 },
             viewport: { once: true, amount: 'some' as const },
           })}
-      transition={{ duration: 0.88, delay, ease: EASE_CURTAIN }}
-      className={`will-change-[clip-path,transform] ${className}`}
+      transition={{ duration: DURATIONS.curtain, delay, ease: EASE_CURTAIN }}
+      className={className}
     >
       {children}
     </motion.div>
@@ -150,7 +162,7 @@ export function HairlineDraw({
       initial={{ scaleX: 0 }}
       whileInView={{ scaleX: 1 }}
       viewport={{ once: true, amount: 'some' }}
-      transition={{ duration: 0.78, delay, ease: EASE_SETTLE }}
+      transition={{ duration: DURATIONS.curtain, delay, ease: EASE_CURTAIN }}
       style={{ transformOrigin: '0% 50%' }}
       className={className}
     />
@@ -170,7 +182,7 @@ export function StaggerGroup({
   delayChildren?: number;
 }) {
   const ref = useRef<HTMLDivElement>(null);
-  const seen = useInView(ref, { once: true });
+  const seen = useInView(ref, { once: true, amount: 'some' });
   // `animate`, not `whileInView`: cards added later by a filter also read it.
   return (
     <motion.div
@@ -200,11 +212,11 @@ export function StaggerItem({
   return (
     <motion.div
       variants={{
-        hidden: { opacity: 0, y: 24 },
+        hidden: { opacity: 0, y: 20 },
         visible: {
           opacity: 1,
           y: 0,
-          transition: { duration: 0.58, ease: EASE_SETTLE },
+          transition: { duration: 0.52, ease: EASE_SETTLE },
         },
       }}
       className={className}
@@ -225,6 +237,7 @@ export function ParallaxFrame({
   className?: string;
 }) {
   const ref = useRef<HTMLDivElement>(null);
+  const reduced = useReducedMotion();
   const { scrollYProgress } = useScroll({
     target: ref,
     offset: ['start end', 'end start'],
@@ -234,8 +247,8 @@ export function ParallaxFrame({
   return (
     <div ref={ref} className={`overflow-hidden ${className}`}>
       <motion.div
-        style={{ y }}
-        className="w-full h-[116%] -mt-[8%] relative will-change-transform"
+        style={reduced ? undefined : { y }}
+        className="w-full h-[116%] -mt-[8%] relative"
       >
         {children}
       </motion.div>
@@ -251,11 +264,6 @@ export function KineticCounter({
   value: string | number;
   className?: string;
 }) {
-  const y = useMotionValue(0);
-  useEffect(() => {
-    y.set(0);
-  }, [value, y]);
-
   return (
     <span className={`inline-flex overflow-hidden tabular-nums ${className}`}>
       <AnimatePresence mode="popLayout" initial={false}>
@@ -302,16 +310,17 @@ export function ScrollDepthBand({
   className?: string;
 }) {
   const ref = useRef<HTMLDivElement>(null);
+  const reduced = useReducedMotion();
   const { scrollYProgress } = useScroll({
     target: ref,
     offset: ['start end', 'end start'],
   });
-  const y = useTransform(scrollYProgress, [0, 0.35, 1], [36, 0, -18]);
-  const scale = useTransform(scrollYProgress, [0, 0.35, 1], [0.975, 1, 0.995]);
+  const y = useTransform(scrollYProgress, [0, 0.35, 1], [32, 0, -16]);
+  const scale = useTransform(scrollYProgress, [0, 0.35, 1], [0.98, 1, 0.995]);
 
   return (
     <div ref={ref} className={className}>
-      <motion.div style={{ y, scale }} className="will-change-transform">
+      <motion.div style={reduced ? undefined : { y, scale }}>
         {children}
       </motion.div>
     </div>

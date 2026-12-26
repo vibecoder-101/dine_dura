@@ -5,6 +5,7 @@ import {
   Leaf, Lightbulb, PackageCheck, Sprout, Truck, Utensils,
 } from 'lucide-react';
 import { DineDuraLogo } from '@/components/Logo';
+import { Reveal } from '@/components/MotionPrimitives';
 import {
   catalogPacks, contentsOf, gathering, materialsOf, type CatalogPack,
 } from '@/lib/catalogPacks';
@@ -75,7 +76,7 @@ function Story() {
     <section className="catSheet catStory">
       <div className="catPortrait">
         <Image src={gathering('story')} width={1024} height={1536} alt="A granddaughter serving her grandmother pulihora in a courtyard." sizes="(min-width: 900px) 40vw, 100vw" />
-        <div className="catLetter">
+        <Reveal y={16} className="catLetter print:opacity-100! print:transform-none!">
           <span className="catEyebrow">Our story</span>
           <h2>A seat for <em>the host.</em></h2>
           <p>The rice is hot. Someone asks for a second helping. Just as the family settles down, the person who brought everyone together is back in the kitchen looking for another bowl.</p>
@@ -85,19 +86,21 @@ function Story() {
             <div><h3>Our mission</h3><p>Bring the right pieces together in one counted box, from a meal for four to a function for fifty.</p></div>
           </div>
           <div className="catFounder">Dr. Uma Devi <span>Founder, Dine Dura</span></div>
-        </div>
+        </Reveal>
       </div>
-      <section className="catValues">
-        <h3 className="catEyebrow">Our values</h3>
-        <div>
-          {values.map(([Icon, title, text]) => (
-            <div key={title}>
-              <Icon aria-hidden="true" strokeWidth={1.45} />
-              <h4>{title}</h4><p>{text}</p>
-            </div>
-          ))}
-        </div>
-      </section>
+      <Reveal y={16} className="print:opacity-100! print:transform-none!">
+        <section className="catValues">
+          <h3 className="catEyebrow">Our values</h3>
+          <div>
+            {values.map(([Icon, title, text]) => (
+              <div key={title}>
+                <Icon aria-hidden="true" strokeWidth={1.45} />
+                <h4>{title}</h4><p>{text}</p>
+              </div>
+            ))}
+          </div>
+        </section>
+      </Reveal>
     </section>
   );
 }
@@ -105,8 +108,10 @@ function Story() {
 function Journey({ bleached }: { bleached: boolean }) {
   return (
     <section className="catSheet catJourney">
-      <span className="catEyebrow">The journey</span>
-      <h2>Two plants. <em>One box.</em></h2>
+      <Reveal y={16} className="print:opacity-100! print:transform-none!">
+        <span className="catEyebrow">The journey</span>
+        <h2>Two plants. <em>One box.</em></h2>
+      </Reveal>
       <div className="catOrigins">
         <div>
           <Image src={gathering('cane')} width={1536} height={1024} sizes="(min-width: 900px) 44vw, 92vw" alt="A spoonful of upma from a divided white tray beside freshly cut sugarcane." />
@@ -119,14 +124,16 @@ function Journey({ bleached }: { bleached: boolean }) {
           <p>The broad base of an areca leaf falls away from the palm naturally. Each sheath is washed, dried and pressed in a heated mould. The lines beneath the sweets are the grain of the leaf.</p>
         </div>
       </div>
-      <ol className="catSteps">
-        {journey.map(([Icon, title, text]) => (
-          <li key={title}>
-            <Icon aria-hidden="true" strokeWidth={1.45} />
-            <h4>{title}</h4><p>{text}</p>
-          </li>
-        ))}
-      </ol>
+      <Reveal y={16} delay={0.08} className="print:opacity-100! print:transform-none!">
+        <ol className="catSteps">
+          {journey.map(([Icon, title, text]) => (
+            <li key={title}>
+              <Icon aria-hidden="true" strokeWidth={1.45} />
+              <h4>{title}</h4><p>{text}</p>
+            </li>
+          ))}
+        </ol>
+      </Reveal>
       <p className="catNote">
         {bleached && 'This edition includes packs with white sugarcane pieces. Please confirm the bleaching process with Dine Dura before ordering. '}
         Food-contact testing for areca pieces is pending. <Link href="/materials#areca-palm-leaf">Read the material guidance.</Link>

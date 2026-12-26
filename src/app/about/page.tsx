@@ -1,6 +1,7 @@
 import Image from 'next/image';
 import Link from 'next/link';
 import { ArrowRight } from 'lucide-react';
+import { Reveal } from '@/components/MotionPrimitives';
 import { PackJourney } from '@/components/PackJourney';
 import { PlayOnView } from '@/components/PlayOnView';
 import s from './about.module.css';
@@ -102,7 +103,7 @@ export default function AboutPage() {
       </section>
 
       <section className={s.split} aria-labelledby="about-what">
-        <div>
+        <Reveal y={20}>
           <span className={s.pill}>What We Do</span>
           <h2 id="about-what">Complete Packs, Counted for Your Guests.</h2>
           <Swoosh />
@@ -112,36 +113,42 @@ export default function AboutPage() {
             trays, wooden cutlery, napkins or tissues and a waste bag. You choose
             the occasion and we do the counting.
           </p>
-        </div>
-        <div className={s.frame}>
-          <Image
-            src="/images/occasions/meal-mixed-2.webp"
-            alt="A family meal with stacks of palm leaf plates, sugarcane plates and bowls, paper cups and wooden cutlery on the table"
-            fill
-            sizes="(max-width: 899px) 92vw, 48vw"
-          />
-        </div>
+        </Reveal>
+        <Reveal delay={0.08} y={24}>
+          <div className={s.frame}>
+            <Image
+              src="/images/occasions/meal-mixed-2.webp"
+              alt="A family meal with stacks of palm leaf plates, sugarcane plates and bowls, paper cups and wooden cutlery on the table"
+              fill
+              sizes="(max-width: 899px) 92vw, 48vw"
+            />
+          </div>
+        </Reveal>
       </section>
 
       <section className={s.make} aria-labelledby="about-how">
-        <header>
-          <span className={s.pill}>How We Make It Happen</span>
-          <h2 id="about-how">Two Plants, One Box.</h2>
-          <Swoosh />
-          <p>
-            Follow the green cord for sugarcane and the brown cord for areca palm
-            leaf. They meet where Dine Dura packs your order.
-          </p>
-        </header>
+        <Reveal y={18}>
+          <header>
+            <span className={s.pill}>How We Make It Happen</span>
+            <h2 id="about-how">Two Plants, One Box.</h2>
+            <Swoosh />
+            <p>
+              Follow the green cord for sugarcane and the brown cord for areca palm
+              leaf. They meet where Dine Dura packs your order.
+            </p>
+          </header>
+        </Reveal>
         <PackJourney />
       </section>
 
       <section className={s.fit} aria-labelledby="about-fit">
-        <header>
-          <span className={s.pill}>Who We Pack For</span>
-          <h2 id="about-fit">A Pack for Every Gathering.</h2>
-          <Swoosh />
-        </header>
+        <Reveal y={18}>
+          <header>
+            <span className={s.pill}>Who We Pack For</span>
+            <h2 id="about-fit">A Pack for Every Gathering.</h2>
+            <Swoosh />
+          </header>
+        </Reveal>
         <PlayOnView className={s.photos}>
           {occasions.map((item) => (
             <Link key={item.photo} href={item.href}>
@@ -167,18 +174,20 @@ export default function AboutPage() {
           <path className={s.green} d="M0 32C230 130 520 102 800 98 1100 94 1390 138 1600 46V131H0Z" />
         </svg>
         <div>
-          <h2 id="about-start">Three Ways to Start.</h2>
-          <ul>
-            {ways.map((way) => (
-              <li key={way.href}>
-                <h3>{way.title}</h3>
-                <p>{way.text}</p>
-                <Link href={way.href}>
-                  {way.link} <ArrowRight size={17} aria-hidden="true" />
-                </Link>
-              </li>
-            ))}
-          </ul>
+          <Reveal y={18}>
+            <h2 id="about-start">Three Ways to Start.</h2>
+            <ul>
+              {ways.map((way) => (
+                <li key={way.href}>
+                  <h3>{way.title}</h3>
+                  <p>{way.text}</p>
+                  <Link href={way.href}>
+                    {way.link} <ArrowRight size={17} aria-hidden="true" />
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </Reveal>
         </div>
       </section>
     </div>

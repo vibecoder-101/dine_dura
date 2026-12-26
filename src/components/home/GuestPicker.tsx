@@ -3,8 +3,10 @@
 import { useState } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
+import { motion } from 'framer-motion';
 import { ArrowUpRight } from 'lucide-react';
 import type { HomePack } from '@/lib/homePacks';
+import { EASE_SETTLE, KineticCounter, Reveal } from '@/components/MotionPrimitives';
 import s from './GuestPicker.module.css';
 
 /** Starts from the guest count and lists the packs made for it. */
@@ -22,7 +24,7 @@ export function GuestPicker({ packs }: { packs: HomePack[] }) {
 
   return (
     <section className={s.guests} aria-labelledby="how-many">
-      <div className={s.left}>
+      <Reveal y={20} className={s.left}>
         <h2 id="how-many">How many are coming?</h2>
         <div className={s.picture} aria-hidden="true">
           {matches.map((p) => (
@@ -37,25 +39,27 @@ export function GuestPicker({ packs }: { packs: HomePack[] }) {
             />
           ))}
         </div>
-      </div>
-      <div className={s.right}>
+      </Reveal>
+      <Reveal delay={0.08} y={24} className={s.right}>
         <div className={s.numbers} role="group" aria-label="Number of guests">
           {counts.map((n) => (
-            <button
+            <motion.button
               key={n}
               type="button"
               aria-pressed={n === guests}
               aria-label={`${n} guests`}
+              whileTap={{ scale: 0.95 }}
+              transition={{ duration: 0.14, ease: EASE_SETTLE }}
               onClick={() => {
                 setGuests(n);
                 setShown('');
               }}
             >
               {n}
-            </button>
+            </motion.button>
           ))}
         </div>
-        <ul className={s.list} aria-live="polite" key={guests}>
+        <ul className={s.list} aria-live="polite">
           {matches.map((p, i) => (
             <li key={p.key} style={{ animationDelay: i * 0.05 + 's' }}>
               <Link
@@ -78,7 +82,9 @@ export function GuestPicker({ packs }: { packs: HomePack[] }) {
                   </small>
                 </span>
                 <span className={s.price}>
-                  <strong>{p.option.price}</strong>
+                  <strong>
+                    <KineticCounter value={p.option.price} />
+                  </strong>
                   <small>about {p.option.perGuest} a guest</small>
                 </span>
                 <ArrowUpRight size={22} aria-hidden="true" />
@@ -92,7 +98,7 @@ export function GuestPicker({ packs }: { packs: HomePack[] }) {
             <a href="#custom-pack">Another number of guests?</a>
           </li>
         </ul>
-      </div>
+      </Reveal>
     </section>
   );
 }

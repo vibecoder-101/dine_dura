@@ -46,6 +46,7 @@ export function HomeShowcase({
           <PackFinishes packs={range} />
         </>
       )}
+      <HairlineDraw className="h-px w-full bg-line" />
       <CustomPack />
     </div>
   );

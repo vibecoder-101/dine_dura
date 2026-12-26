@@ -2,7 +2,9 @@
 
 import { useState } from 'react';
 import Link from 'next/link';
+import { motion } from 'framer-motion';
 import { ArrowRight, Minus, Plus } from 'lucide-react';
+import { EASE_SETTLE, Reveal } from '@/components/MotionPrimitives';
 import s from './CustomPack.module.css';
 
 /** The same limits as the form on /build-your-pack. */
@@ -21,7 +23,7 @@ export function CustomPack() {
       className={s.custom}
       aria-labelledby="custom-title"
     >
-      <div className={s.copy}>
+      <Reveal y={20} className={s.copy}>
         <h2 id="custom-title">
           A table for <output htmlFor="custom-guests">{guests}</output>
         </h2>
@@ -30,13 +32,15 @@ export function CustomPack() {
           and we’ll come back with a price.
         </p>
         <div className={s.dial}>
-          <button
+          <motion.button
             type="button"
             aria-label="One guest fewer"
+            whileTap={{ scale: 0.92 }}
+            transition={{ duration: 0.14, ease: EASE_SETTLE }}
             onClick={() => set(guests - 1)}
           >
             <Minus size={18} />
-          </button>
+          </motion.button>
           <input
             id="custom-guests"
             type="range"
@@ -51,13 +55,15 @@ export function CustomPack() {
               } as React.CSSProperties
             }
           />
-          <button
+          <motion.button
             type="button"
             aria-label="One guest more"
+            whileTap={{ scale: 0.92 }}
+            transition={{ duration: 0.14, ease: EASE_SETTLE }}
             onClick={() => set(guests + 1)}
           >
             <Plus size={18} />
-          </button>
+          </motion.button>
         </div>
         <Link
           href={'/build-your-pack?guests=' + guests}
@@ -65,16 +71,18 @@ export function CustomPack() {
         >
           Build a pack for {guests} guests <ArrowRight size={18} />
         </Link>
-      </div>
-      <div
-        className={s.table}
-        aria-hidden="true"
-        style={{ gridTemplateColumns: `repeat(${across}, 1fr)` }}
-      >
-        {Array.from({ length: guests }, (_, i) => (
-          <span key={i} data-palm={(i * i * 31 + i * 17) % 101 < 36} />
-        ))}
-      </div>
+      </Reveal>
+      <Reveal delay={0.1} y={24}>
+        <div
+          className={s.table}
+          aria-hidden="true"
+          style={{ gridTemplateColumns: `repeat(${across}, 1fr)` }}
+        >
+          {Array.from({ length: guests }, (_, i) => (
+            <span key={i} data-palm={(i * i * 31 + i * 17) % 101 < 36} />
+          ))}
+        </div>
+      </Reveal>
     </section>
   );
 }

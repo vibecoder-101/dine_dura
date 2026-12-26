@@ -126,10 +126,15 @@
   font-weight: 550;
   transition:
     background-color 0.2s ease,
-    color 0.2s ease;
+    color 0.2s ease,
+    border-color 0.2s ease,
+    transform 0.16s cubic-bezier(0.22, 1, 0.36, 1);
 }
 .sizes button:hover {
   border-color: var(--color-pine);
+}
+.sizes button:active {
+  transform: scale(0.96);
 }
 .sizes button[aria-pressed='true'] {
   border-color: var(--color-pine);
@@ -154,6 +159,7 @@
   line-height: 1;
   letter-spacing: -0.03em;
   color: var(--color-ink);
+  font-variant-numeric: lining-nums tabular-nums;
 }
 
 .shelf {
@@ -161,24 +167,49 @@
   position: relative;
   margin: clamp(24px, 2.2vw, 40px) calc(-1 * var(--edge)) 0;
 }
+
+.shelfViewport {
+  overflow-x: auto;
+  overflow-y: visible;
+  scroll-snap-type: x proximity;
+  scroll-padding: var(--edge);
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: none;
+}
+.shelfViewport::-webkit-scrollbar {
+  display: none;
+}
+
+.shelf[data-scrub='true'] .shelfViewport {
+  overflow-x: clip;
+  overflow-y: visible;
+  scroll-snap-type: none;
+}
+
 .posters {
   --card: clamp(210px, 17.2vw, 330px);
   display: grid;
   grid-auto-flow: column;
   grid-auto-columns: var(--card);
   gap: clamp(14px, 1.4vw, 26px);
-  padding: 6px var(--edge) 8px;
-  overflow-x: auto;
-  scroll-snap-type: x proximity;
-  scroll-padding: var(--edge);
-  scrollbar-width: none;
+  width: max-content;
+  min-width: 100%;
+  padding: 12px var(--edge) 14px;
 }
+
+.shelf[data-scrub='true'] .posters {
+  will-change: transform;
+}
+
 .posters button {
   display: grid;
   gap: 12px;
   align-content: start;
   text-align: left;
   scroll-snap-align: start;
+}
+.posters button:focus-visible {
+  outline: none;
 }
 .posters img {
   width: 100%;
@@ -188,13 +219,21 @@
   border-radius: var(--radius-card);
   outline: 2px solid transparent;
   outline-offset: 3px;
-  transition: outline-color 0.2s ease;
+  transform: scale(1);
+  transition:
+    outline-color 0.22s ease,
+    transform 0.32s cubic-bezier(0.22, 1, 0.36, 1);
 }
 .posters button:hover img {
   outline-color: rgb(22 60 42 / 35%);
+  transform: scale(1.01);
+}
+.posters button:focus-visible img {
+  outline-color: var(--color-leaf);
 }
 .posters button[aria-pressed='true'] img {
   outline-color: var(--color-pine);
+  transform: scale(1.018);
 }
 .posters span {
   display: flex;
@@ -208,10 +247,32 @@
 .posters b {
   font-weight: 650;
   color: var(--color-ink);
+  font-variant-numeric: lining-nums tabular-nums;
 }
+
+.progressTrack {
+  height: 2px;
+  margin: 6px var(--edge) 0;
+  border-radius: 999px;
+  background: rgb(21 47 32 / 12%);
+  overflow: hidden;
+  opacity: 0;
+  transition: opacity 0.25s ease;
+}
+.progressTrack[data-visible='true'] {
+  opacity: 1;
+}
+.progressFill {
+  height: 100%;
+  width: 100%;
+  background: var(--color-pine);
+  transform-origin: 0 50%;
+}
+
 .arrow {
   position: absolute;
-  top: calc(6px + clamp(210px, 17.2vw, 330px) * 0.55);
+  top: calc(12px + clamp(210px, 17.2vw, 330px) * 0.55);
+  z-index: 2;
   translate: 0 -50%;
   display: grid;
   place-items: center;
@@ -223,7 +284,8 @@
   box-shadow: 0 4px 18px rgb(34 28 14 / 22%);
   transition:
     opacity 0.2s ease,
-    background-color 0.2s ease;
+    background-color 0.2s ease,
+    transform 0.16s cubic-bezier(0.22, 1, 0.36, 1);
 }
 .arrow[data-way='back'] {
   left: calc(var(--edge) - 26px);
@@ -234,6 +296,13 @@
 .arrow:hover {
   background: var(--color-lime);
 }
+.arrow:active {
+  transform: scale(0.94);
+}
+.arrow:focus-visible {
+  outline: 2px solid var(--color-pine);
+  outline-offset: 2px;
+}
 .arrow:disabled {
   opacity: 0;
   pointer-events: none;
@@ -241,14 +310,45 @@
 
 @media (prefers-reduced-motion: no-preference) {
   .photo img[data-ready='true']:not([data-first='true']) {
-    animation: arrive 0.45s ease;
+    animation: stage-arrive 0.42s cubic-bezier(0.22, 1, 0.36, 1) both;
   }
-  .pieces ul {
-    animation: arrive 0.45s ease;
+  .pieces li {
+    animation: piece-enter 0.28s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+    animation-delay: calc(var(--i, 0) * 28ms);
   }
-  @keyframes arrive {
+  .infoTitle,
+  .priceReadout {
+    animation: copy-settle 0.26s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+  }
+
+  @keyframes stage-arrive {
     from {
       opacity: 0;
+      transform: scale(1.02);
+    }
+    to {
+      opacity: 1;
+      transform: scale(1);
+    }
+  }
+  @keyframes piece-enter {
+    from {
+      opacity: 0;
+      transform: translate3d(0, 8px, 0);
+    }
+    to {
+      opacity: 1;
+      transform: translate3d(0, 0, 0);
+    }
+  }
+  @keyframes copy-settle {
+    from {
+      opacity: 0;
+      transform: translate3d(0, 4px, 0);
+    }
+    to {
+      opacity: 1;
+      transform: translate3d(0, 0, 0);
     }
   }
 }

@@ -293,11 +293,13 @@ export function OccasionPicker({ choices }: { choices: Choice[] }) {
                   const occMeta = OCCASION_META[c.slug];
                   return (
                     <StaggerItem key={c.slug}>
-                      <button
+                      <motion.button
                         type="button"
                         aria-pressed={isActive}
                         aria-controls="occasion-preview"
                         className={`${s.occItem} ${isActive ? s.occItemActive : ''}`}
+                        whileTap={{ scale: 0.985 }}
+                        transition={{ duration: 0.14, ease: EASE_SETTLE }}
                         onClick={() => handleSelectOccasion(c.slug)}
                       >
                         <span className={s.occThumb}>
@@ -325,7 +327,7 @@ export function OccasionPicker({ choices }: { choices: Choice[] }) {
                             aria-hidden="true"
                           />
                         </span>
-                      </button>
+                      </motion.button>
                     </StaggerItem>
                   );
                 })}
@@ -439,7 +441,7 @@ export function OccasionPicker({ choices }: { choices: Choice[] }) {
                         <div className={s.slideStage}>
                           <motion.div
                             style={{ y: bannerParallaxY, scale: 1.07 }}
-                            className="absolute inset-0 will-change-transform"
+                            className="absolute inset-0"
                           >
                             <AnimatePresence mode="wait">
                               <motion.div
@@ -619,7 +621,7 @@ export function OccasionPicker({ choices }: { choices: Choice[] }) {
                         ? 0
                         : style.slides.length;
                       return (
-                        <button
+                        <motion.button
                           key={style.id}
                           type="button"
                           role="radio"
@@ -627,6 +629,8 @@ export function OccasionPicker({ choices }: { choices: Choice[] }) {
                           className={`${s.dockStyleChip} ${
                             isSelected ? s.dockStyleChipActive : ''
                           }`}
+                          whileTap={{ scale: 0.985 }}
+                          transition={{ duration: 0.14, ease: EASE_SETTLE }}
                           onClick={() => handleSelectStyle(style.id)}
                         >
                           <span className={s.dockThumb}>
@@ -658,7 +662,7 @@ export function OccasionPicker({ choices }: { choices: Choice[] }) {
                                     .replace(' Palm-Leaf', '')}
                             </small>
                           </span>
-                        </button>
+                        </motion.button>
                       );
                     })}
                   </div>
@@ -715,11 +719,13 @@ export function OccasionPicker({ choices }: { choices: Choice[] }) {
                     const isSelected = activeCapacity.guests === count;
                     const isDisabled = !availableCap;
                     return (
-                      <button
+                      <motion.button
                         key={count}
                         type="button"
                         disabled={isDisabled}
                         aria-pressed={isSelected}
+                        whileTap={isDisabled ? undefined : { scale: 0.94 }}
+                        transition={{ duration: 0.14, ease: EASE_SETTLE }}
                         title={
                           isDisabled
                             ? `${count} Guests currently available in Classic Bagasse`
@@ -731,7 +737,7 @@ export function OccasionPicker({ choices }: { choices: Choice[] }) {
                         onClick={() => availableCap && handleSelectGuests(count)}
                       >
                         {count}
-                      </button>
+                      </motion.button>
                     );
                   })}
                 </div>
